@@ -140,6 +140,18 @@ function ClientForm({
   const isNew = !client.id
   const set = (k: keyof Client, v: unknown) => setF((p) => ({ ...p, [k]: v }))
 
+  const archive = async () => {
+    if (!client.id) return
+    if (!confirm(`Remove ${client.name} from your client list?\n\nThey'll be hidden from your Portal (their data is kept and can be restored later).`))
+      return
+    setBusy(true)
+    setErr(null)
+    const { error } = await supabase.from('clients').update({ status: 'inactive' }).eq('id', client.id)
+    setBusy(false)
+    if (error) return setErr(error.message)
+    onSaved()
+  }
+
   const save = async () => {
     if (!f.name?.trim()) return setErr('Name is required.')
     setBusy(true)
@@ -177,6 +189,11 @@ function ClientForm({
       title={isNew ? 'Add client' : `Edit ${client.name}`}
       footer={
         <>
+          {!isNew && (
+            <Button variant="danger" size="sm" onClick={archive} disabled={busy} className="mr-auto">
+              Remove
+            </Button>
+          )}
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
