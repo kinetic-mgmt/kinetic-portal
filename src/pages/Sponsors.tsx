@@ -64,8 +64,11 @@ export function Sponsors() {
   const moveTo = async (id: string, stage: SponsorStage) => {
     const s = sponsors.find((x) => x.id === id)
     if (!s || s.status === stage) return
-    setSponsors((prev) => prev.map((x) => (x.id === id ? { ...x, status: stage } : x))) // optimistic
-    const { error } = await supabase.from('sponsors').update({ status: stage }).eq('id', id)
+    // Moving to Sent stamps the sent date (starts the follow-up clock) if not already set.
+    const patch: { status: SponsorStage; sent_date?: string } = { status: stage }
+    if (stage === 'Sent' && !s.sent_date) patch.sent_date = new Date().toISOString().slice(0, 10)
+    setSponsors((prev) => prev.map((x) => (x.id === id ? { ...x, ...patch } : x))) // optimistic
+    const { error } = await supabase.from('sponsors').update(patch).eq('id', id)
     if (error && campaignId) loadSponsors(campaignId) // revert on failure
   }
 
