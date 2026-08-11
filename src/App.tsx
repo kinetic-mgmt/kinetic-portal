@@ -8,6 +8,7 @@ import { Dashboard } from './pages/Dashboard'
 import { Clients } from './pages/Clients'
 import { Leads } from './pages/Leads'
 import { Deals } from './pages/Deals'
+import { Sponsors } from './pages/Sponsors'
 import { Tasks } from './pages/Tasks'
 import { Spinner } from './components/ui'
 
@@ -43,6 +44,7 @@ function AppInner() {
         <Route path="/pipeline" element={<Protected><Leads /></Protected>} />
         <Route path="/clients" element={<Protected><Clients /></Protected>} />
         <Route path="/deals" element={<Protected><Deals /></Protected>} />
+        <Route path="/sponsors" element={<Protected><Sponsors /></Protected>} />
         <Route path="/tasks" element={<Protected><Tasks /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

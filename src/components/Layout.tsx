@@ -5,6 +5,7 @@ import {
   Target,
   Users,
   Handshake,
+  HandCoins,
   CheckSquare,
   FileText,
   Receipt,
@@ -22,6 +23,7 @@ const NAV = [
   { to: '/pipeline', label: 'Client Pipeline', icon: Target },
   { to: '/clients', label: 'Clients', icon: Users },
   { to: '/deals', label: 'Brand Deals', icon: Handshake },
+  { to: '/sponsors', label: 'Sponsors', icon: HandCoins },
   { to: '/tasks', label: 'Tasks', icon: CheckSquare },
 ]
 const SOON = [

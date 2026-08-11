@@ -117,3 +117,57 @@ export type Profile = {
   role: 'admin' | 'client' | 'staff'
   avatar_url: string | null
 }
+
+// ---- Sponsors: multi-tracker sponsorship pipeline ----
+export const SPONSOR_STAGES = [
+  'To Contact',
+  'Sent',
+  'Follow-up Due',
+  'Replied',
+  'Committed',
+  'Declined',
+  'Dropped',
+] as const
+export type SponsorStage = (typeof SPONSOR_STAGES)[number]
+
+export const SPONSOR_CATEGORIES = [
+  'Pet',
+  'Luxury',
+  'Food/Bev',
+  'Financial',
+  'Real estate-adjacent',
+  'Other',
+] as const
+
+export type SponsorCampaign = {
+  id: string
+  name: string
+  client_id: string | null
+  description: string | null
+  event_date: string | null
+  goal_amount: number | null
+  status: 'active' | 'archived'
+  created_at: string
+  updated_at: string
+}
+
+export type Sponsor = {
+  id: string
+  campaign_id: string | null
+  business: string
+  category: string | null
+  contact_name: string | null
+  email: string | null
+  phone: string | null
+  status: SponsorStage
+  level: string | null
+  amount: number | null
+  in_kind: string | null
+  sent_date: string | null
+  next_action: string | null
+  next_action_date: string | null
+  source: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}

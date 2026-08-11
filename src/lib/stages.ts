@@ -1,4 +1,4 @@
-import type { BookingStage, LeadStage } from './types'
+import type { BookingStage, LeadStage, SponsorStage } from './types'
 
 type Tone = 'neutral' | 'good' | 'warn' | 'danger' | 'info' | 'accent'
 
@@ -54,4 +54,23 @@ export const sourceTone = (s: string | null): 'good' | 'info' | 'neutral' => {
   if (s === 'Inbound') return 'good'
   if (s === 'Referral') return 'info'
   return 'neutral'
+}
+
+export const sponsorStageBar = (s: SponsorStage): string => {
+  switch (s) {
+    case 'To Contact':
+      return 'var(--faint)'
+    case 'Sent':
+      return 'var(--info)'
+    case 'Follow-up Due':
+      return 'var(--warn)'
+    case 'Replied':
+      return 'var(--accent)'
+    case 'Committed':
+      return 'var(--good)'
+    case 'Declined':
+      return 'var(--danger)'
+    case 'Dropped':
+      return 'var(--danger)'
+  }
 }
