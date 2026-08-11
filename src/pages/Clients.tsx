@@ -23,6 +23,8 @@ export function Clients() {
     supabase
       .from('clients')
       .select('*')
+      .eq('is_demo', false)
+      .neq('status', 'inactive')
       .order('name')
       .then(({ data }) => {
         setClients((data as Client[]) ?? [])

@@ -14,7 +14,7 @@ export function Dashboard() {
 
   useEffect(() => {
     Promise.all([
-      supabase.from('clients').select('*').eq('is_demo', false),
+      supabase.from('clients').select('*').eq('is_demo', false).neq('status', 'inactive'),
       supabase.from('bookings').select('*').order('created_at', { ascending: false }),
       supabase.from('tasks').select('*').eq('status', 'open'),
     ]).then(([c, b, t]) => {
