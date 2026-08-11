@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { Layout } from './components/Layout'
 import { Login } from './pages/Login'
+import { ResetPassword } from './pages/ResetPassword'
 import { Dashboard } from './pages/Dashboard'
 import { Clients } from './pages/Clients'
 import { Leads } from './pages/Leads'
@@ -29,21 +30,31 @@ function LoginRoute() {
   return <Login />
 }
 
+function AppInner() {
+  const { recovery } = useAuth()
+  // Arriving from a password-reset email puts us in recovery mode — force the
+  // set-new-password screen regardless of route.
+  if (recovery) return <ResetPassword />
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/login" element={<LoginRoute />} />
+        <Route path="/" element={<Protected><Dashboard /></Protected>} />
+        <Route path="/pipeline" element={<Protected><Leads /></Protected>} />
+        <Route path="/clients" element={<Protected><Clients /></Protected>} />
+        <Route path="/deals" element={<Protected><Deals /></Protected>} />
+        <Route path="/tasks" element={<Protected><Tasks /></Protected>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </HashRouter>
+  )
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <HashRouter>
-          <Routes>
-            <Route path="/login" element={<LoginRoute />} />
-            <Route path="/" element={<Protected><Dashboard /></Protected>} />
-            <Route path="/pipeline" element={<Protected><Leads /></Protected>} />
-            <Route path="/clients" element={<Protected><Clients /></Protected>} />
-            <Route path="/deals" element={<Protected><Deals /></Protected>} />
-            <Route path="/tasks" element={<Protected><Tasks /></Protected>} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </HashRouter>
+        <AppInner />
       </AuthProvider>
     </ThemeProvider>
   )

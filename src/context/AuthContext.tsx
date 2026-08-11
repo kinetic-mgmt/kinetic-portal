@@ -7,6 +7,8 @@ type Ctx = {
   session: Session | null
   profile: Profile | null
   loading: boolean
+  recovery: boolean
+  clearRecovery: () => void
   signOut: () => Promise<void>
 }
 const AuthCtx = createContext<Ctx>(null as unknown as Ctx)
@@ -16,13 +18,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [recovery, setRecovery] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoading(false)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s)
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
+    })
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -44,6 +50,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthCtx.Provider value={{ session, profile, loading, signOut }}>{children}</AuthCtx.Provider>
+    <AuthCtx.Provider
+      value={{ session, profile, loading, recovery, clearRecovery: () => setRecovery(false), signOut }}
+    >
+      {children}
+    </AuthCtx.Provider>
   )
 }

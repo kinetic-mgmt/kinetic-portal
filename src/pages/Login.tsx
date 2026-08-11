@@ -8,16 +8,31 @@ export function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [err, setErr] = useState<string | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const { resolved, toggle } = useTheme()
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErr(null)
+    setMsg(null)
     setBusy(true)
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setBusy(false)
     if (error) setErr(error.message)
+  }
+
+  const forgot = async () => {
+    setErr(null)
+    setMsg(null)
+    if (!email) return setErr('Enter your email above first, then tap “Forgot password.”')
+    setBusy(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + import.meta.env.BASE_URL,
+    })
+    setBusy(false)
+    if (error) return setErr(error.message)
+    setMsg('Check your email for a link to reset your password.')
   }
 
   return (
@@ -65,9 +80,20 @@ export function Login() {
           {err && (
             <div className="rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] text-danger">{err}</div>
           )}
+          {msg && (
+            <div className="rounded-[10px] bg-good-soft px-3 py-2 text-[13px] text-good">{msg}</div>
+          )}
           <Button type="submit" className="w-full" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </Button>
+          <button
+            type="button"
+            onClick={forgot}
+            disabled={busy}
+            className="w-full text-center text-[13px] font-medium text-muted hover:text-accent"
+          >
+            Forgot password?
+          </button>
         </form>
 
         <p className="mt-6 text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-faint">
