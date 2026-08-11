@@ -1,0 +1,50 @@
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
+import { Layout } from './components/Layout'
+import { Login } from './pages/Login'
+import { Dashboard } from './pages/Dashboard'
+import { Clients } from './pages/Clients'
+import { Leads } from './pages/Leads'
+import { Deals } from './pages/Deals'
+import { Tasks } from './pages/Tasks'
+import { Spinner } from './components/ui'
+
+function Protected({ children }: { children: React.ReactNode }) {
+  const { session, loading } = useAuth()
+  if (loading)
+    return (
+      <div className="grid h-full place-items-center">
+        <Spinner className="h-7 w-7" />
+      </div>
+    )
+  if (!session) return <Navigate to="/login" replace />
+  return <Layout>{children}</Layout>
+}
+
+function LoginRoute() {
+  const { session, loading } = useAuth()
+  if (loading) return null
+  if (session) return <Navigate to="/" replace />
+  return <Login />
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <HashRouter>
+          <Routes>
+            <Route path="/login" element={<LoginRoute />} />
+            <Route path="/" element={<Protected><Dashboard /></Protected>} />
+            <Route path="/pipeline" element={<Protected><Leads /></Protected>} />
+            <Route path="/clients" element={<Protected><Clients /></Protected>} />
+            <Route path="/deals" element={<Protected><Deals /></Protected>} />
+            <Route path="/tasks" element={<Protected><Tasks /></Protected>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </HashRouter>
+      </AuthProvider>
+    </ThemeProvider>
+  )
+}

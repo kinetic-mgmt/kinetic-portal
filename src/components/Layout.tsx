@@ -1,0 +1,120 @@
+import { type ReactNode } from 'react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  Target,
+  Users,
+  Handshake,
+  CheckSquare,
+  FileText,
+  Receipt,
+  Wallet,
+  Moon,
+  Sun,
+  LogOut,
+} from 'lucide-react'
+import { useTheme } from '../context/ThemeContext'
+import { useAuth } from '../context/AuthContext'
+import { Avatar } from './ui'
+
+const NAV = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/pipeline', label: 'Client Pipeline', icon: Target },
+  { to: '/clients', label: 'Clients', icon: Users },
+  { to: '/deals', label: 'Brand Deals', icon: Handshake },
+  { to: '/tasks', label: 'Tasks', icon: CheckSquare },
+]
+const SOON = [
+  { label: 'Invoices', icon: Receipt },
+  { label: 'Contracts', icon: FileText },
+  { label: 'Money', icon: Wallet },
+]
+
+export function Layout({ children }: { children: ReactNode }) {
+  const { resolved, toggle } = useTheme()
+  const { profile, signOut } = useAuth()
+  const navigate = useNavigate()
+
+  return (
+    <div className="flex h-full">
+      {/* Sidebar */}
+      <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-surface">
+        <div className="flex items-center gap-2.5 px-5 py-5">
+          <div className="grid h-8 w-8 place-items-center rounded-lg font-bold text-white [background-image:var(--grad3)]">K</div>
+          <div className="leading-tight">
+            <div className="text-sm font-semibold text-ink">Kinetic Portal</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">Talent · Ventures</div>
+          </div>
+        </div>
+
+        <nav className="flex flex-1 flex-col gap-0.5 px-3 py-2">
+          {NAV.map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              end={n.end}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'
+                }`
+              }
+            >
+              <n.icon size={18} />
+              {n.label}
+            </NavLink>
+          ))}
+
+          <div className="mt-5 mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-faint">
+            Coming soon
+          </div>
+          {SOON.map((s) => (
+            <div
+              key={s.label}
+              className="flex cursor-not-allowed items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-faint/70"
+            >
+              <s.icon size={18} />
+              {s.label}
+            </div>
+          ))}
+        </nav>
+
+        <div className="border-t border-border p-3 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
+          Powered by Kinetic Management
+        </div>
+      </aside>
+
+      {/* Main */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 shrink-0 items-center justify-end gap-2 border-b border-border bg-surface px-6">
+          <button
+            onClick={toggle}
+            className="grid h-9 w-9 place-items-center rounded-[10px] text-muted hover:bg-surface-2 hover:text-ink"
+            title={resolved === 'dark' ? 'Switch to light' : 'Switch to dark'}
+          >
+            {resolved === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <div className="mx-1 h-6 w-px bg-border" />
+          <div className="flex items-center gap-2.5">
+            <Avatar name={profile?.name || profile?.email || 'Craig'} size={32} />
+            <div className="leading-tight">
+              <div className="text-[13px] font-semibold text-ink">{profile?.name || 'Craig Rogers'}</div>
+              <div className="text-[11px] capitalize text-faint">{profile?.role || 'admin'}</div>
+            </div>
+          </div>
+          <button
+            onClick={async () => {
+              await signOut()
+              navigate('/login')
+            }}
+            className="ml-1 grid h-9 w-9 place-items-center rounded-[10px] text-muted hover:bg-surface-2 hover:text-ink"
+            title="Sign out"
+          >
+            <LogOut size={18} />
+          </button>
+        </header>
+
+        <main className="min-h-0 flex-1 overflow-y-auto px-6 py-6">{children}</main>
+      </div>
+    </div>
+  )
+}
