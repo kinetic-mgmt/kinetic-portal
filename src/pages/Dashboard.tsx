@@ -37,6 +37,7 @@ export function Dashboard() {
   const pipelineValue = open.reduce((s, b) => s + (b.value ?? 0), 0)
   const wonValue = won.reduce((s, b) => s + (b.value ?? 0), 0)
   const wonCommission = won.reduce((s, b) => s + (b.commission ?? 0), 0)
+  const mrr = clients.reduce((s, c) => s + (Number(c.retainer) || 0), 0)
   const overdue = tasks.filter((t) => t.due_date && (relDays(t.due_date) ?? 99) < 0)
 
   const byStage = BOOKING_STAGES.map((st) => ({
@@ -54,8 +55,9 @@ export function Dashboard() {
         <p className="mt-1 text-sm text-muted">Your book of business at a glance.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Stat label="Active Clients" value={clients.length} sub="Managed talent & brands" />
+        <Stat label="Monthly Recurring" value={money(mrr)} sub="From retainers" tone="good" />
         <Stat label="Open Pipeline" value={money(pipelineValue)} sub={`${open.length} live deals`} tone="accent" />
         <Stat label="Closed Won" value={money(wonValue)} sub={`${won.length} deals`} tone="good" />
         <Stat label="Your Commission" value={money(wonCommission)} sub="Earned on won deals" tone="good" />

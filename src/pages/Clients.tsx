@@ -170,6 +170,8 @@ function ClientForm({
       youtube: f.youtube || null,
       youtube_subscribers: f.youtube_subscribers ? Number(f.youtube_subscribers) : null,
       commission_rate: f.commission_rate ? Number(f.commission_rate) : 15,
+      billing_type: f.billing_type || null,
+      retainer: f.retainer ? Number(f.retainer) : null,
       next_action: f.next_action || null,
       notes: f.notes || null,
     }
@@ -246,6 +248,18 @@ function ClientForm({
         </Field>
         <Field label="Commission rate (%)">
           <Input type="number" value={f.commission_rate ?? 15} onChange={(e) => set('commission_rate', e.target.value)} />
+        </Field>
+        <Field label="Billing type">
+          <Select value={f.billing_type ?? ''} onChange={(e) => set('billing_type', e.target.value)}>
+            <option value="">—</option>
+            <option value="retainer">Monthly retainer</option>
+            <option value="commission">Commission only</option>
+            <option value="hybrid">Retainer + commission</option>
+            <option value="one_off">One-off / project</option>
+          </Select>
+        </Field>
+        <Field label="Monthly retainer ($)" hint="What this client pays you each month">
+          <Input type="number" value={f.retainer ?? ''} onChange={(e) => set('retainer', e.target.value)} placeholder="1500" />
         </Field>
       </div>
       <div className="mt-4 grid gap-4">
