@@ -27,6 +27,7 @@ import {
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
 import { Avatar } from './ui'
+import { NotificationBell } from './NotificationBell'
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -108,6 +109,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 shrink-0 items-center justify-end gap-2 border-b border-border bg-surface px-6">
+          <NotificationBell />
           <button
             onClick={toggle}
             className="grid h-9 w-9 place-items-center rounded-[10px] text-muted hover:bg-surface-2 hover:text-ink"

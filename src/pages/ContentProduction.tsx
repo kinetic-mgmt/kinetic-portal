@@ -10,6 +10,7 @@ import {
 } from '../lib/types'
 import { shortDate } from '../lib/format'
 import { uploadToMedia } from '../lib/storage'
+import { onContentStatusChange } from '../lib/notify'
 import { Button, Spinner, Modal, Field, Input, Select, Textarea, EmptyState, Stat } from '../components/ui'
 import { FileSlot } from '../components/FileSlot'
 
@@ -42,7 +43,8 @@ export function ContentProduction() {
     const is_done = status === 'Done'
     setItems((prev) => prev.map((x) => (x.id === id ? { ...x, status, is_done } : x)))
     const { error } = await supabase.from('content_items').update({ status, is_done }).eq('id', id)
-    if (error) load()
+    if (error) { load(); return }
+    onContentStatusChange(it, status)
   }
 
   if (loading)
@@ -215,6 +217,8 @@ function ContentForm({
       : await supabase.from('content_items').update(payload).eq('id', item.id!)
     setBusy(false)
     if (res.error) return setErr(res.error.message)
+    const newStatus = f.status || 'Not Started'
+    if (newStatus !== item.status) onContentStatusChange({ title: f.title!, brand: f.brand ?? null }, newStatus)
     onSaved()
   }
 

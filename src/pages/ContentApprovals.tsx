@@ -9,6 +9,7 @@ import {
 } from '../lib/types'
 import { shortDate, relDays } from '../lib/format'
 import { approvalTone } from '../lib/stages'
+import { onApprovalStatusChange } from '../lib/notify'
 import { Button, Spinner, Modal, Field, Input, Select, Textarea, Badge, EmptyState, Stat } from '../components/ui'
 
 const emptyApproval: Partial<ContentApproval> = { title: '', status: 'Draft' }
@@ -40,7 +41,8 @@ export function ContentApprovals() {
     const approved_at = status === 'Approved' ? new Date().toISOString() : r.approved_at
     setRows((prev) => prev.map((x) => (x.id === id ? { ...x, status, approved_at } : x)))
     const { error } = await supabase.from('content_approvals').update({ status, approved_at }).eq('id', id)
-    if (error) load()
+    if (error) { load(); return }
+    onApprovalStatusChange(r, status)
   }
 
   if (loading)
@@ -200,6 +202,12 @@ function ApprovalForm({
       : await supabase.from('content_approvals').update(payload).eq('id', row.id!)
     setBusy(false)
     if (res.error) return setErr(res.error.message)
+    if (status !== row.status) {
+      onApprovalStatusChange(
+        { client_id: f.client_id ?? null, brand: f.brand ?? null, title: f.title!, heyorca_link: f.heyorca_link ?? null },
+        status,
+      )
+    }
     onSaved()
   }
 
