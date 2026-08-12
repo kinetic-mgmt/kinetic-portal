@@ -3,6 +3,8 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Target,
+  Database,
+  TrendingUp,
   Users,
   Handshake,
   HandCoins,
@@ -21,6 +23,8 @@ import { Avatar } from './ui'
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/pipeline', label: 'Client Pipeline', icon: Target },
+  { to: '/lead-bank', label: 'Lead Bank', icon: Database },
+  { to: '/sales', label: 'Sales Pipeline', icon: TrendingUp },
   { to: '/clients', label: 'Clients', icon: Users },
   { to: '/deals', label: 'Brand Deals', icon: Handshake },
   { to: '/sponsors', label: 'Sponsors', icon: HandCoins },

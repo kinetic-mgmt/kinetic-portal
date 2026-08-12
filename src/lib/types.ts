@@ -118,6 +118,82 @@ export type Profile = {
   avatar_url: string | null
 }
 
+// ---- Lead Bank: raw weekly sourced-lead inbox (migrated from monday.com) ----
+export const LEAD_BANK_STATUSES = [
+  'New',
+  'Claimed',
+  'Contacted',
+  'Call Booked',
+  'Moved to Pipeline',
+  'Dead',
+] as const
+export type LeadBankStatus = (typeof LEAD_BANK_STATUSES)[number]
+
+export const LEAD_BANK_INDUSTRIES = [
+  'Coaching & Consulting',
+  'Local Services',
+  'Health & Wellness',
+  'Home Services',
+  'Hospitality',
+  'Staffing',
+  'Lending & Finance',
+  'Professional Services',
+  'DTC Brand',
+] as const
+
+// ---- Sales Pipeline: closer deals + commission (migrated from monday.com) ----
+export const SALES_STAGES = [
+  'Lead',
+  'Contacted',
+  'Discovery',
+  'Proposal',
+  'Closed Won',
+  'Closed Lost',
+] as const
+export type SalesStage = (typeof SALES_STAGES)[number]
+export const SALES_PACKAGES = ['Starter', 'Growth', 'Pro'] as const
+export const COMMISSION_STATES = ['Not yet', 'Partial', 'Paid'] as const
+
+export type SalesDeal = {
+  id: string
+  monday_item_id: number | null
+  name: string
+  closer: string | null
+  deal_value_mo: number | null
+  sign_on_bonus: number | null
+  residual_pct: number | null
+  sign_on_vest_date: string | null
+  client_email: string | null
+  stage: SalesStage
+  package: (typeof SALES_PACKAGES)[number] | null
+  commission_paid: (typeof COMMISSION_STATES)[number] | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type LeadBankItem = {
+  id: string
+  monday_item_id: number | null
+  name: string
+  status: LeadBankStatus
+  claimed_by: string | null
+  industry: string | null
+  contact_name: string | null
+  email: string | null
+  phone: string | null
+  website: string | null
+  social: string | null
+  location: string | null
+  fit_score: number | null
+  angle: string | null
+  week_label: string | null
+  lead_id: string | null
+  added_at: string | null
+  created_at: string
+  updated_at: string
+}
+
 // ---- Sponsors: multi-tracker sponsorship pipeline ----
 export const SPONSOR_STAGES = [
   'To Contact',

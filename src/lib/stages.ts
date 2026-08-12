@@ -1,4 +1,4 @@
-import type { BookingStage, LeadStage, SponsorStage } from './types'
+import type { BookingStage, LeadStage, SponsorStage, LeadBankStatus, SalesStage } from './types'
 
 type Tone = 'neutral' | 'good' | 'warn' | 'danger' | 'info' | 'accent'
 
@@ -47,6 +47,44 @@ export const leadStageBar = (s: LeadStage): string => {
       return 'var(--warn)'
     case 'Signed':
       return 'var(--good)'
+  }
+}
+
+export const salesStageBar = (s: SalesStage): string => {
+  switch (s) {
+    case 'Lead':
+      return 'var(--faint)'
+    case 'Contacted':
+      return 'var(--info)'
+    case 'Discovery':
+      return 'var(--accent)'
+    case 'Proposal':
+      return 'var(--warn)'
+    case 'Closed Won':
+      return 'var(--good)'
+    case 'Closed Lost':
+      return 'var(--danger)'
+  }
+}
+
+export const leadBankTone = (
+  s: LeadBankStatus,
+): 'neutral' | 'good' | 'warn' | 'danger' | 'info' | 'accent' => {
+  switch (s) {
+    case 'New':
+      return 'neutral'
+    case 'Claimed':
+      return 'info'
+    case 'Contacted':
+      return 'warn'
+    case 'Call Booked':
+      return 'accent'
+    case 'Moved to Pipeline':
+      return 'good'
+    case 'Dead':
+      return 'danger'
+    default:
+      return 'neutral'
   }
 }
 

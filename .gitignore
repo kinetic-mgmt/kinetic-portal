@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Internal planning docs — keep out of the public repo
+MONDAY_MIGRATION_SPEC.md

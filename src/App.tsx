@@ -7,6 +7,8 @@ import { ResetPassword } from './pages/ResetPassword'
 import { Dashboard } from './pages/Dashboard'
 import { Clients } from './pages/Clients'
 import { Leads } from './pages/Leads'
+import { LeadBank } from './pages/LeadBank'
+import { SalesPipeline } from './pages/SalesPipeline'
 import { Deals } from './pages/Deals'
 import { Sponsors } from './pages/Sponsors'
 import { Tasks } from './pages/Tasks'
@@ -42,6 +44,8 @@ function AppInner() {
         <Route path="/login" element={<LoginRoute />} />
         <Route path="/" element={<Protected><Dashboard /></Protected>} />
         <Route path="/pipeline" element={<Protected><Leads /></Protected>} />
+        <Route path="/lead-bank" element={<Protected><LeadBank /></Protected>} />
+        <Route path="/sales" element={<Protected><SalesPipeline /></Protected>} />
         <Route path="/clients" element={<Protected><Clients /></Protected>} />
         <Route path="/deals" element={<Protected><Deals /></Protected>} />
         <Route path="/sponsors" element={<Protected><Sponsors /></Protected>} />
