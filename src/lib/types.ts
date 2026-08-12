@@ -118,6 +118,83 @@ export type Profile = {
   avatar_url: string | null
 }
 
+// ---- Media Pitches (Qwoted / Connectively) ----
+export const MEDIA_PITCH_STATUSES = ['Working on it', 'Awaiting Brooke', 'Done', 'Stuck'] as const
+export type MediaPitchStatus = (typeof MEDIA_PITCH_STATUSES)[number]
+
+export type MediaPitch = {
+  id: string
+  monday_item_id: number | null
+  client_id: string | null
+  title: string
+  status: MediaPitchStatus | null
+  outlet: string | null
+  platform: string | null
+  deadline: string | null
+  pitch_type: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+// ---- B-Roll Library ----
+export const BROLL_STATUSES = ['New', 'Good To Use', 'Used'] as const
+export type BrollStatus = (typeof BROLL_STATUSES)[number]
+export const BROLL_SETTINGS = ['Desk / Office', 'Car', 'Outdoor', 'Closing / Client', 'Lifestyle / Personal', 'Event'] as const
+
+export type BrollAsset = {
+  id: string
+  monday_item_id: number | null
+  client_id: string | null
+  title: string
+  file_url: string | null
+  date_filmed: string | null
+  notes: string | null
+  setting_vibe: string | null
+  status: BrollStatus | null
+  created_at: string
+  updated_at: string
+}
+
+// ---- Workflow Playbook (per-client delivery steps) ----
+export type PlaybookStep = {
+  id: string
+  monday_item_id: number | null
+  client_id: string | null
+  brand: string | null
+  step_order: number | null
+  name: string
+  stage: string | null
+  owner: string | null
+  tool: string | null
+  cadence: string | null
+  where_link: string | null
+  how_to: string | null
+  created_at: string
+  updated_at: string
+}
+
+// ---- Phased trackers (AEO&GEO, LLC name change) ----
+export const TRACKERS = [
+  { key: 'AEO_GEO', label: 'AEO & GEO' },
+  { key: 'LLC_NAME_CHANGE', label: 'LLC Name Change' },
+] as const
+
+export type TrackerItem = {
+  id: string
+  monday_item_id: number | null
+  tracker: string
+  phase: string | null
+  name: string
+  status: string | null
+  owner: string | null
+  assignee: string | null
+  details: string | null
+  sort_order: number | null
+  created_at: string
+  updated_at: string
+}
+
 // ---- Shows / Episodes: BIAM (live) + Your Move (recorded) ----
 export const SHOWS = ['BIAM', 'Your Move'] as const
 export type Show = (typeof SHOWS)[number]

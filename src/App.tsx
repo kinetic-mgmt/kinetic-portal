@@ -13,6 +13,10 @@ import { ContentProduction } from './pages/ContentProduction'
 import { ContentApprovals } from './pages/ContentApprovals'
 import { Episodes } from './pages/Episodes'
 import { PromoReels } from './pages/PromoReels'
+import { MediaPitches } from './pages/MediaPitches'
+import { Broll } from './pages/Broll'
+import { Playbook } from './pages/Playbook'
+import { Trackers } from './pages/Trackers'
 import { Deals } from './pages/Deals'
 import { Sponsors } from './pages/Sponsors'
 import { Tasks } from './pages/Tasks'
@@ -54,6 +58,10 @@ function AppInner() {
         <Route path="/approvals" element={<Protected><ContentApprovals /></Protected>} />
         <Route path="/episodes" element={<Protected><Episodes /></Protected>} />
         <Route path="/reels" element={<Protected><PromoReels /></Protected>} />
+        <Route path="/media-pitches" element={<Protected><MediaPitches /></Protected>} />
+        <Route path="/broll" element={<Protected><Broll /></Protected>} />
+        <Route path="/playbook" element={<Protected><Playbook /></Protected>} />
+        <Route path="/trackers" element={<Protected><Trackers /></Protected>} />
         <Route path="/clients" element={<Protected><Clients /></Protected>} />
         <Route path="/deals" element={<Protected><Deals /></Protected>} />
         <Route path="/sponsors" element={<Protected><Sponsors /></Protected>} />
