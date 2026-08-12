@@ -80,7 +80,7 @@ export function ContentProduction() {
 
       <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="In Production" value={inFlight} sub="Not yet posted" />
-        <Stat label="Uploaded" value={uploaded} sub="Clip in, ready to schedule" tone="info" />
+        <Stat label="Uploaded" value={uploaded} sub="Clip in, ready to schedule" tone="accent" />
         <Stat label="Needs Attention" value={stuck} sub="Stuck or refilm" tone="danger" />
         <Stat label="Total" value={shown.length} sub={brand || 'All brands'} />
       </div>
