@@ -9,9 +9,8 @@ import {
   type ContentStatus,
 } from '../lib/types'
 import { shortDate } from '../lib/format'
-import { contentStatusTone } from '../lib/stages'
 import { uploadToMedia, openMediaFile } from '../lib/storage'
-import { Button, Spinner, Modal, Field, Input, Select, Textarea, Badge, EmptyState, Stat } from '../components/ui'
+import { Button, Spinner, Modal, Field, Input, Select, Textarea, EmptyState, Stat } from '../components/ui'
 
 const emptyItem: Partial<ContentItem> = { title: '', status: 'Not Started', platforms: [] }
 
