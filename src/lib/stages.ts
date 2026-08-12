@@ -1,6 +1,47 @@
-import type { BookingStage, LeadStage, SponsorStage, LeadBankStatus, SalesStage } from './types'
+import type {
+  BookingStage,
+  LeadStage,
+  SponsorStage,
+  LeadBankStatus,
+  SalesStage,
+  ContentStatus,
+  ApprovalStatus,
+} from './types'
 
 type Tone = 'neutral' | 'good' | 'warn' | 'danger' | 'info' | 'accent'
+
+export const contentStatusTone = (s: ContentStatus | null): Tone => {
+  switch (s) {
+    case 'Done':
+      return 'good'
+    case 'Uploaded':
+      return 'info'
+    case 'Filmed':
+      return 'accent'
+    case 'Working on it':
+      return 'warn'
+    case 'Stuck':
+    case 'refilm':
+      return 'danger'
+    default:
+      return 'neutral'
+  }
+}
+
+export const approvalTone = (s: ApprovalStatus): Tone => {
+  switch (s) {
+    case 'Approved':
+      return 'good'
+    case 'Awaiting Approval':
+      return 'warn'
+    case 'Revise':
+      return 'danger'
+    case 'Draft':
+      return 'neutral'
+    default:
+      return 'neutral'
+  }
+}
 
 export const stageTone = (s: BookingStage): Tone => {
   switch (s) {

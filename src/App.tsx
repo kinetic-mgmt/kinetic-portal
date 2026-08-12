@@ -9,6 +9,8 @@ import { Clients } from './pages/Clients'
 import { Leads } from './pages/Leads'
 import { LeadBank } from './pages/LeadBank'
 import { SalesPipeline } from './pages/SalesPipeline'
+import { ContentProduction } from './pages/ContentProduction'
+import { ContentApprovals } from './pages/ContentApprovals'
 import { Deals } from './pages/Deals'
 import { Sponsors } from './pages/Sponsors'
 import { Tasks } from './pages/Tasks'
@@ -46,6 +48,8 @@ function AppInner() {
         <Route path="/pipeline" element={<Protected><Leads /></Protected>} />
         <Route path="/lead-bank" element={<Protected><LeadBank /></Protected>} />
         <Route path="/sales" element={<Protected><SalesPipeline /></Protected>} />
+        <Route path="/production" element={<Protected><ContentProduction /></Protected>} />
+        <Route path="/approvals" element={<Protected><ContentApprovals /></Protected>} />
         <Route path="/clients" element={<Protected><Clients /></Protected>} />
         <Route path="/deals" element={<Protected><Deals /></Protected>} />
         <Route path="/sponsors" element={<Protected><Sponsors /></Protected>} />

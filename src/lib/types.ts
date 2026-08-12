@@ -118,6 +118,65 @@ export type Profile = {
   avatar_url: string | null
 }
 
+// ---- Content Production + Approvals (migrated from monday.com) ----
+export const CONTENT_BRANDS = ['Optimal WorkLife', 'Bank on Brooke', 'Kinetic Social'] as const
+export type ContentBrand = (typeof CONTENT_BRANDS)[number]
+
+export const CONTENT_STATUSES = [
+  'Not Started',
+  'Working on it',
+  'Filmed',
+  'Uploaded',
+  'refilm',
+  'Stuck',
+  'Done',
+] as const
+export type ContentStatus = (typeof CONTENT_STATUSES)[number]
+
+export const CONTENT_PLATFORMS = ['Instagram', 'Facebook', 'TikTok', 'LinkedIn'] as const
+
+export type ContentItem = {
+  id: string
+  monday_item_id: number | null
+  client_id: string | null
+  brand: string | null
+  title: string
+  assignee: string | null
+  who_films_it: string | null
+  due_by: string | null
+  status: ContentStatus | null
+  priority: string | null
+  script_card_url: string | null
+  clip_url: string | null
+  post_date: string | null
+  post_time: string | null
+  platforms: string[] | null
+  notes: string | null
+  posted_link: string | null
+  is_done: boolean
+  created_at: string
+  updated_at: string
+}
+
+export const APPROVAL_STATUSES = ['Draft', 'Awaiting Approval', 'Approved', 'Revise'] as const
+export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number]
+
+export type ContentApproval = {
+  id: string
+  monday_item_id: number | null
+  client_id: string | null
+  brand: string | null
+  title: string
+  status: ApprovalStatus
+  approve_by: string | null
+  heyorca_link: string | null
+  owner: string | null
+  notes: string | null
+  approved_at: string | null
+  created_at: string
+  updated_at: string
+}
+
 // ---- Lead Bank: raw weekly sourced-lead inbox (migrated from monday.com) ----
 export const LEAD_BANK_STATUSES = [
   'New',
