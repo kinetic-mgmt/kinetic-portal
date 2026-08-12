@@ -118,6 +118,89 @@ export type Profile = {
   avatar_url: string | null
 }
 
+// ---- Shows / Episodes: BIAM (live) + Your Move (recorded) ----
+export const SHOWS = ['BIAM', 'Your Move'] as const
+export type Show = (typeof SHOWS)[number]
+
+export const BIAM_STATUSES = [
+  'Booking',
+  'Confirmed',
+  'Promo Built',
+  'Live',
+  'Repurposed',
+  'Cancelled',
+] as const
+export const YOUR_MOVE_STATUSES = [
+  'Idea',
+  'Guest Confirmed',
+  'Scheduled',
+  'Recorded',
+  'Editing',
+  'Scheduled to Post',
+  'Published',
+] as const
+export const statusesForShow = (show: Show): readonly string[] =>
+  show === 'BIAM' ? BIAM_STATUSES : YOUR_MOVE_STATUSES
+
+export type Episode = {
+  id: string
+  monday_item_id: number | null
+  show: Show
+  title: string
+  guest: string | null
+  guest_org: string | null
+  guest_role: string | null
+  guest_email: string | null
+  guest_ig: string | null
+  guest_state: string | null
+  status: string | null
+  owner: string | null
+  air_date: string | null
+  record_date: string | null
+  publish_date: string | null
+  topic_hook: string | null
+  pre_show_copy: string | null
+  post_show_copy: string | null
+  run_of_show_url: string | null
+  calendly_link: string | null
+  recording_link: string | null
+  edited_cuts_link: string | null
+  posting_status: string | null
+  total_viewers: number | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+export const PROMO_REEL_STATUSES = [
+  'Not Started',
+  'Working on it',
+  'Filmed',
+  'In Approval',
+  'Done',
+  'Stuck',
+] as const
+export type PromoReelStatus = (typeof PROMO_REEL_STATUSES)[number]
+
+export type PromoReel = {
+  id: string
+  monday_item_id: number | null
+  episode_id: string | null
+  title: string
+  owner: string | null
+  due_by: string | null
+  status: PromoReelStatus | null
+  priority: string | null
+  script_card_url: string | null
+  caption: string | null
+  final_video_url: string | null
+  posted_link: string | null
+  asset_link: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
 // ---- Content Production + Approvals (migrated from monday.com) ----
 export const CONTENT_BRANDS = ['Optimal WorkLife', 'Bank on Brooke', 'Kinetic Social'] as const
 export type ContentBrand = (typeof CONTENT_BRANDS)[number]

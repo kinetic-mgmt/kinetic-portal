@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus, Clapperboard, Paperclip, Film, Upload } from 'lucide-react'
+import { Plus, Clapperboard, Paperclip, Film } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import {
   CONTENT_STATUSES,
@@ -9,8 +9,9 @@ import {
   type ContentStatus,
 } from '../lib/types'
 import { shortDate } from '../lib/format'
-import { uploadToMedia, openMediaFile } from '../lib/storage'
+import { uploadToMedia } from '../lib/storage'
 import { Button, Spinner, Modal, Field, Input, Select, Textarea, EmptyState, Stat } from '../components/ui'
+import { FileSlot } from '../components/FileSlot'
 
 const emptyItem: Partial<ContentItem> = { title: '', status: 'Not Started', platforms: [] }
 
@@ -321,44 +322,5 @@ function ContentForm({
         </Field>
       </div>
     </Modal>
-  )
-}
-
-function FileSlot({
-  label,
-  path,
-  uploading,
-  onPick,
-}: {
-  label: string
-  path: string | null
-  uploading: boolean
-  onPick: (file: File | undefined) => void
-}) {
-  return (
-    <div>
-      <span className="mb-1.5 block text-[13px] font-medium text-muted">{label}</span>
-      <div className="flex items-center gap-2">
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-border bg-surface-2 px-3 h-10 text-[13px] text-ink hover:bg-surface">
-          {uploading ? <Spinner className="h-4 w-4" /> : <Upload size={15} />}
-          {uploading ? 'Uploading…' : path ? 'Replace' : 'Upload'}
-          <input
-            type="file"
-            className="hidden"
-            onChange={(e) => onPick(e.target.files?.[0])}
-          />
-        </label>
-        {path && (
-          <button
-            type="button"
-            onClick={() => openMediaFile(path)}
-            className="text-[13px] font-medium text-accent hover:underline"
-          >
-            View
-          </button>
-        )}
-        {!path && !uploading && <span className="text-xs text-faint">None</span>}
-      </div>
-    </div>
   )
 }
