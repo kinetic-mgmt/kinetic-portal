@@ -24,7 +24,7 @@ export function Broll() {
   const load = async () => {
     const [{ data: a }, { data: c }] = await Promise.all([
       supabase.from('broll_assets').select('*').order('date_filmed', { ascending: false, nullsFirst: false }),
-      supabase.from('clients').select('id, name').eq('is_demo', false).order('name'),
+      supabase.from('clients').select('id, name').eq('is_demo', false).neq('status', 'inactive').order('name'),
     ])
     setRows((a as BrollAsset[]) ?? [])
     setClients((c as ClientLite[]) ?? [])
