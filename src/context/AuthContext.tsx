@@ -7,7 +7,8 @@ type Ctx = {
   session: Session | null
   profile: Profile | null
   loading: boolean
-  recovery: boolean
+  recovery: false | 'invite' | 'recovery'
+  linkError: string | null
   clearRecovery: () => void
   signOut: () => Promise<void>
 }
@@ -18,16 +19,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
-  const [recovery, setRecovery] = useState(false)
+  const [recovery, setRecovery] = useState<false | 'invite' | 'recovery'>(false)
+  const [linkError, setLinkError] = useState<string | null>(null)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setLoading(false)
-    })
+    // Invite and reset emails link here as ?token_hash=...&type=invite|recovery.
+    const qs = new URLSearchParams(window.location.search)
+    const tokenHash = qs.get('token_hash')
+    const type = qs.get('type')
+    const fromEmail = tokenHash && (type === 'invite' || type === 'recovery')
+    const start = fromEmail
+      ? supabase.auth.verifyOtp({ token_hash: tokenHash, type }).then(({ error }) => {
+          window.history.replaceState(null, '', window.location.pathname + window.location.hash)
+          if (error) setLinkError('That link has expired or was already used. Ask Craig to send a new one.')
+          else setRecovery(type)
+        })
+      : Promise.resolve()
+    start.then(() =>
+      supabase.auth.getSession().then(({ data }) => {
+        setSession(data.session)
+        setLoading(false)
+      }),
+    )
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
-      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
+      if (event === 'PASSWORD_RECOVERY') setRecovery('recovery')
     })
     return () => sub.subscription.unsubscribe()
   }, [])
@@ -51,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthCtx.Provider
-      value={{ session, profile, loading, recovery, clearRecovery: () => setRecovery(false), signOut }}
+      value={{ session, profile, loading, recovery, linkError, clearRecovery: () => setRecovery(false), signOut }}
     >
       {children}
     </AuthCtx.Provider>
