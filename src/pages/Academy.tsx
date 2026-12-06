@@ -11,7 +11,7 @@ import { findLesson } from '../lib/training'
 import { loadTeam, type TeamMember } from '../lib/sales'
 import {
   DAYS, ROLE_PLAYS, BOOTCAMP, useBootcamp, loadStatus, getQuiz, submitQuiz, startExam, submitAssignment,
-  reviewAssignment, gradeRoleplay, startVideo, completeVideo, completePractice, findStep, rpStart, rpSay, rpFinish, rpSessions, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
+  reviewAssignment, gradeRoleplay, startVideo, completeVideo, completePractice, findStep, rpStart, rpSay, rpFinish, rpExampleTurn, rpExampleGrade, rpSessions, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
   type BootItem, type BootStatus, type QuizQuestion, type QuizResult, type RpTurn, type RpFeedback, type RpResult, type RpSession,
 } from '../lib/bootcamp'
 import { Card, Button, Badge, Spinner, Avatar, Modal, Textarea } from '../components/ui'
@@ -1232,6 +1232,63 @@ function RpTranscript({ turns, ownerLabel, repLabel = 'You' }: { turns: RpTurn[]
   )
 }
 
+/** Craig only: watch the AI play a strong rep against the same AI owner, then see it graded. */
+function ExampleCall({ id, ownerLabel }: { id: string; ownerLabel: string }) {
+  const [turns, setTurns] = useState<RpTurn[]>([])
+  const [intro, setIntro] = useState<string | null>(null)
+  const [state, setState] = useState<'idle' | 'talking' | 'grading' | 'done'>('idle')
+  const [res, setRes] = useState<{ avg: number; passed: boolean; feedback: RpFeedback[]; summary: string } | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const run = async () => {
+    setErr(null)
+    setRes(null)
+    setTurns([])
+    setState('talking')
+    try {
+      let r = await rpExampleTurn(id)
+      setIntro(r.ctx.intro)
+      setTurns(r.transcript)
+      for (let i = 0; i < 14 && !r.ended; i++) {
+        r = await rpExampleTurn(id, r.ctx, r.transcript)
+        setTurns(r.transcript)
+      }
+      setState('grading')
+      setRes(await rpExampleGrade(id, r.ctx, r.transcript))
+      setState('done')
+    } catch (e) {
+      setErr((e as Error).message)
+      setState('idle')
+    }
+  }
+  return (
+    <Card>
+      <div className="mb-1 text-base font-semibold text-ink">Example call</div>
+      <p className="mb-4 text-[13px] text-muted">
+        Only you see this. The AI plays a strong rep against the same AI owner your reps get, then the call is graded on the real scorecard. Nothing is saved. Each run is a new owner and a new call.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={run} disabled={state === 'talking' || state === 'grading'}>
+          {state === 'talking' || state === 'grading' ? <Spinner className="h-4 w-4" /> : <PlayCircle size={15} />} {turns.length ? 'Run another example' : 'Watch an example call'}
+        </Button>
+        {state === 'talking' && <span className="text-[12px] text-faint">The call is playing out. About a minute.</span>}
+        {state === 'grading' && <span className="text-[12px] text-faint">Grading against the scorecard. About 30 seconds.</span>}
+      </div>
+      {err && <div className="mt-3 text-[13px] text-danger">{err}</div>}
+      {intro && <div className="mt-4 text-[13px] italic text-muted">{intro}</div>}
+      {turns.length > 0 && (
+        <div className="mt-3">
+          <RpTranscript turns={turns} ownerLabel={ownerLabel} repLabel="Rep" />
+        </div>
+      )}
+      {res && (
+        <div className="mt-5">
+          <RpScore res={res} />
+        </div>
+      )}
+    </Card>
+  )
+}
+
 export function RolePlay() {
   const { id = '' } = useParams()
   const { profile } = useAuth()
@@ -1482,6 +1539,8 @@ export function RolePlay() {
           ))}
         </ol>
       </Card>
+
+      {profile?.role === 'admin' && <ExampleCall id={id} ownerLabel={ownerLabel} />}
 
       {past && past.filter((p) => p.status === 'graded').length > 0 && (
         <Card>

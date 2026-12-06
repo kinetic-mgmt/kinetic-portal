@@ -194,6 +194,12 @@ async function rpCall<T>(body: Record<string, unknown>): Promise<T> {
 export const rpStart = (rp_id: string) => rpCall<{ session_id: string; intro: string; transcript: RpTurn[] }>({ action: 'start', rp_id })
 export const rpSay = (session_id: string, text: string) => rpCall<{ reply: string; ended: boolean }>({ action: 'say', session_id, text })
 export const rpFinish = (session_id: string) => rpCall<RpResult>({ action: 'finish', session_id })
+export type RpExampleCtx = { system: string; intro: string; facts: string }
+/** Admin only: the AI plays a strong rep against the AI owner, one exchange per call. */
+export const rpExampleTurn = (rp_id: string, ctx?: RpExampleCtx, transcript?: RpTurn[]) =>
+  rpCall<{ ctx: RpExampleCtx; transcript: RpTurn[]; ended: boolean }>({ action: 'example_turn', rp_id, ctx, transcript })
+export const rpExampleGrade = (rp_id: string, ctx: RpExampleCtx, transcript: RpTurn[]) =>
+  rpCall<{ avg: number; passed: boolean; feedback: RpFeedback[]; summary: string }>({ action: 'example_grade', rp_id, ctx, transcript })
 export const rpAbandon = (session_id: string) => rpCall<{ ok: true }>({ action: 'abandon', session_id })
 
 /** Past and open sessions for one role play, newest first. Admin can pass any user. */
