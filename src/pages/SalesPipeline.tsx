@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Plus, TrendingUp, Compass, CalendarClock } from 'lucide-react'
+import { Plus, TrendingUp, Compass, CalendarClock, Lock } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useBootcamp } from '../lib/bootcamp'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -78,6 +80,8 @@ export function SalesPipeline() {
   const { session, profile } = useAuth()
   const me = session?.user.id ?? null
   const isRep = profile?.team === 'sales'
+  const { status: boot } = useBootcamp(isRep ? undefined : null)
+  const bootLocked = isRep && !boot?.certified
   const [deals, setDeals] = useState<SalesDeal[]>([])
   const [team, setTeam] = useState<TeamMember[]>([])
   const [loading, setLoading] = useState(true)
@@ -160,11 +164,23 @@ export function SalesPipeline() {
               <option key={t.id} value={t.id}>{t.name || t.email}</option>
             ))}
           </Select>}
-          <Button onClick={() => setEditing({ ...emptyDeal, owner_id: me })}>
-            <Plus size={16} /> New deal
-          </Button>
+          {!bootLocked && (
+            <Button onClick={() => setEditing({ ...emptyDeal, owner_id: me })}>
+              <Plus size={16} /> New deal
+            </Button>
+          )}
         </div>
       </div>
+
+      {bootLocked && (
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-[12px] border border-warn/40 bg-warn-soft px-4 py-3 text-[13px] text-ink">
+          <Lock size={16} className="shrink-0 text-warn" />
+          <span className="flex-1">
+            <b>Locked until you are certified.</b> Deals, clients and activity open when you pass Boot Camp.
+          </span>
+          <Link to="/academy" className="font-semibold text-accent hover:underline">Go to Boot Camp</Link>
+        </div>
+      )}
 
       <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Open Pipeline" value={money(openVal)} sub={`${openDeals.length} deals, monthly value`} tone="accent" />
@@ -185,9 +201,11 @@ export function SalesPipeline() {
           title="No deals yet"
           sub="Deals appear here when you log a booked call from the Lead Bank, or add one by hand."
           action={
-            <Button onClick={() => setEditing({ ...emptyDeal, owner_id: me })}>
-              <Plus size={16} /> New deal
-            </Button>
+            bootLocked ? undefined : (
+              <Button onClick={() => setEditing({ ...emptyDeal, owner_id: me })}>
+                <Plus size={16} /> New deal
+              </Button>
+            )
           }
         />
       ) : (
