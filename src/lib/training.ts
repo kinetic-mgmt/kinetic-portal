@@ -79,7 +79,7 @@ export const MODULES: Module[] = [
             heading: 'What you own',
             body: [
               'You are the person who turns a stranger into a qualified opportunity. You find the right owners, start conversations, run the discovery call, qualify them, and book them with Craig, who closes. When Craig closes your deal, the commission is yours.',
-              'You do NOT write proposals or contracts, set prices, or deliver the work. Craig closes and sends the agreement, and the Kinetic delivery team does the content.',
+              'You do NOT write proposals or contracts, negotiate or change prices, or deliver the work. You do share the rate card, and Craig handles anything custom. Craig closes and sends the agreement, and the Kinetic delivery team does the content.',
             ],
           },
           {
