@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   GraduationCap, CheckCircle2, Clock, ArrowLeft, ArrowRight, Award, Target, Lightbulb, Lock,
-  PenLine, Mic, FileCheck2, Timer, AlertTriangle, XCircle, Swords, PlayCircle,
+  PenLine, Mic, FileCheck2, Timer, AlertTriangle, XCircle, Swords, PlayCircle, MousePointerClick,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -11,7 +11,7 @@ import { findLesson } from '../lib/training'
 import { loadTeam, type TeamMember } from '../lib/sales'
 import {
   DAYS, ROLE_PLAYS, BOOTCAMP, useBootcamp, loadStatus, getQuiz, submitQuiz, startExam, submitAssignment,
-  reviewAssignment, gradeRoleplay, startVideo, completeVideo, rpStart, rpSay, rpFinish, rpSessions, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
+  reviewAssignment, gradeRoleplay, startVideo, completeVideo, completePractice, findStep, rpStart, rpSay, rpFinish, rpSessions, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
   type BootItem, type BootStatus, type QuizQuestion, type QuizResult, type RpTurn, type RpFeedback, type RpResult, type RpSession,
 } from '../lib/bootcamp'
 import { Card, Button, Badge, Spinner, Avatar, Modal, Textarea } from '../components/ui'
@@ -24,7 +24,7 @@ function Bar({ pct }: { pct: number }) {
   )
 }
 
-const KIND_ICON = { video: PlayCircle, lesson: GraduationCap, drill: Target, assignment: PenLine, exam: FileCheck2, roleplay: Mic }
+const KIND_ICON = { video: PlayCircle, lesson: GraduationCap, drill: Target, assignment: PenLine, exam: FileCheck2, roleplay: Mic, practice: MousePointerClick }
 
 function Loading() {
   return (
@@ -169,6 +169,8 @@ export function Academy() {
                   const sub =
                     it.kind === 'video'
                       ? 'Watch to the end to unlock the next step.'
+                      : it.kind === 'practice'
+                      ? findStep(it.item_id)?.detail
                       : it.kind === 'lesson'
                       ? findLesson(it.item_id)?.summary
                       : it.kind === 'drill'
@@ -275,9 +277,72 @@ export function Lesson() {
           {(it.kind === 'lesson' || it.kind === 'drill') && <QuizBlock it={it} settings={status.settings} onDone={reload} onNext={goNext} />}
           {it.kind === 'exam' && <ExamBlock it={it} status={status} onDone={reload} />}
           {it.kind === 'assignment' && <AssignmentBlock it={it} onDone={reload} onNext={goNext} />}
+          {it.kind === 'practice' && <PracticeBlock it={it} onDone={reload} onNext={goNext} />}
         </>
       )}
     </div>
+  )
+}
+
+const STEP_LINKS: Record<string, { to: string; label: string }[]> = {
+  p1: [
+    { to: '/my-day', label: 'My Day' }, { to: '/lead-bank', label: 'Lead Bank' }, { to: '/sales', label: 'Pipeline' },
+    { to: '/my-clients', label: 'My Clients' }, { to: '/commissions', label: 'Commissions' }, { to: '/scripts', label: 'Scripts' },
+  ],
+  p2: [{ to: '/lead-bank', label: 'Open the Lead Bank' }],
+  p3: [{ to: '/lead-bank', label: 'Open the Lead Bank' }, { to: '/my-day', label: 'My Day' }],
+  p4: [{ to: '/sales', label: 'Open the Pipeline' }, { to: '/lead-bank', label: 'Lead Bank' }],
+  p5: [{ to: '/sales', label: 'Open the Pipeline' }],
+  p6: [{ to: '/my-clients', label: 'Open My Clients' }, { to: '/commissions', label: 'Commissions' }],
+}
+
+function PracticeBlock({ it, onDone, onNext }: { it: BootItem; onDone: () => void; onNext: () => void }) {
+  const step = findStep(it.item_id)
+  const [busy, setBusy] = useState(false)
+  const [why, setWhy] = useState<string | null>(null)
+  const check = async () => {
+    setBusy(true)
+    setWhy(null)
+    try {
+      const r = await completePractice(it.item_id)
+      if (r.passed) onDone()
+      else setWhy(r.why ?? 'Not yet.')
+    } catch (e) {
+      setWhy((e as Error).message)
+    }
+    setBusy(false)
+  }
+  return (
+    <Card>
+      <div className="mb-2 flex items-center gap-2 text-base font-semibold text-ink">
+        <MousePointerClick size={18} className="text-accent" /> Do it in the portal
+      </div>
+      <p className="text-[15px] text-ink">{step?.detail}</p>
+      <p className="mt-2 text-[13px] text-muted">
+        You are in practice mode until you are certified: the Lead Bank, Pipeline and My Clients show made up businesses in your own sandbox. Use the
+        real screens exactly as you will on day one. Nothing reaches Craig.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {(STEP_LINKS[it.item_id] ?? []).map((l) => (
+          <Link key={l.to} to={l.to} className="rounded-full border border-border px-3 py-1 text-[13px] font-medium text-ink hover:bg-surface-2">
+            {l.label}
+          </Link>
+        ))}
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+        {it.done ? (
+          <>
+            <Badge tone="good" dot>Done</Badge>
+            <Button onClick={onNext}>Next <ArrowRight size={15} /></Button>
+          </>
+        ) : (
+          <Button onClick={check} disabled={busy}>
+            {busy ? <Spinner className="h-4 w-4" /> : <CheckCircle2 size={15} />} Check my work
+          </Button>
+        )}
+      </div>
+      {why && <div className="mt-3 text-[13px] text-danger">{why}</div>}
+    </Card>
   )
 }
 

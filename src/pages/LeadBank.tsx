@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Plus, Database, Star, ExternalLink, Search, Hand, Lightbulb, Lock } from 'lucide-react'
 import { useBootcamp } from '../lib/bootcamp'
 import { supabase } from '../lib/supabase'
+import { T, practiceOn } from '../lib/practice'
 import { useAuth } from '../context/AuthContext'
 import {
   LEAD_BANK_STATUSES,
@@ -46,7 +47,7 @@ export function LeadBank() {
   const isRep = profile?.team === 'sales'
   // Reps cannot claim or add leads until they are certified (also enforced in the database).
   const { status: boot } = useBootcamp(isRep ? undefined : null)
-  const bootLocked = isRep && !boot?.certified
+  const bootLocked = isRep && !boot?.certified && !practiceOn()
   const [leads, setLeads] = useState<LeadBankItem[]>([])
   const [team, setTeam] = useState<TeamMember[]>([])
   const [loading, setLoading] = useState(true)
@@ -61,7 +62,7 @@ export function LeadBank() {
 
   const load = () =>
     supabase
-      .from('lead_bank')
+      .from(T('lead_bank'))
       .select('*')
       .order('fit_score', { ascending: false, nullsFirst: false })
       .order('added_at', { ascending: false, nullsFirst: false })
@@ -106,11 +107,11 @@ export function LeadBank() {
       return
     }
     const { error } = await supabase
-      .from('lead_bank')
+      .from(T('lead_bank'))
       .update({
         owner_id: me,
         claimed_at: new Date().toISOString(),
-        claimed_by: profile?.name ?? null,
+        claimed_by: me,
         status: l.status === 'New' ? 'Claimed' : l.status,
         next_follow_up: l.next_follow_up ?? today,
       })
@@ -336,7 +337,7 @@ const norm = (x: string | null | undefined) =>
 
 // Is this business already in the Lead Bank? Matches on name, email, phone or website.
 async function findDuplicate(f: Partial<LeadBankItem>): Promise<LeadBankItem | null> {
-  const { data } = await supabase.from('lead_bank').select('id, name, email, phone, website, owner_id, status')
+  const { data } = await supabase.from(T('lead_bank')).select('id, name, email, phone, website, owner_id, status')
   const rows = (data as LeadBankItem[]) ?? []
   const n = norm(f.name), e = (f.email ?? '').trim().toLowerCase(), p = digits(f.phone), w = domain(f.website)
   return (
@@ -375,7 +376,7 @@ export function LeadBankForm({
 
   const refresh = async () => {
     if (!lead.id) return
-    const { data } = await supabase.from('lead_bank').select('*').eq('id', lead.id).maybeSingle()
+    const { data } = await supabase.from(T('lead_bank')).select('*').eq('id', lead.id).maybeSingle()
     if (data) setF(data as LeadBankItem)
     onChanged()
   }
@@ -419,15 +420,15 @@ export function LeadBankForm({
       // A rep who adds a lead they found owns it.
       payload.owner_id = me
       payload.claimed_at = new Date().toISOString()
-      payload.claimed_by = profile?.name ?? null
+      payload.claimed_by = me
       payload.status = 'Claimed'
       payload.next_follow_up = f.next_follow_up || todayISO()
     } else if (isAdmin) {
       payload.owner_id = f.owner_id || null
     }
     const res = isNew
-      ? await supabase.from('lead_bank').insert(payload)
-      : await supabase.from('lead_bank').update(payload).eq('id', lead.id!)
+      ? await supabase.from(T('lead_bank')).insert(payload)
+      : await supabase.from(T('lead_bank')).update(payload).eq('id', lead.id!)
     setBusy(false)
     if (res.error) return setErr(res.error.message)
     onSaved()
@@ -437,7 +438,7 @@ export function LeadBankForm({
     if (!lead.id) return
     setBusy(true)
     await supabase
-      .from('lead_bank')
+      .from(T('lead_bank'))
       .update({ owner_id: null, claimed_at: null, claimed_by: null, status: f.status === 'Claimed' ? 'New' : f.status })
       .eq('id', lead.id)
     setBusy(false)
@@ -448,7 +449,7 @@ export function LeadBankForm({
     if (!lead.id) return
     setBusy(true)
     setErr(null)
-    const { error } = await supabase.from('sales_deals').insert({
+    const { error } = await supabase.from(T('sales_deals')).insert({
       name: f.name,
       client_email: f.email || null,
       stage: 'Contacted',
@@ -460,7 +461,7 @@ export function LeadBankForm({
       setBusy(false)
       return setErr(error.message)
     }
-    await supabase.from('lead_bank').update({ status: 'Moved to Pipeline' }).eq('id', lead.id)
+    await supabase.from(T('lead_bank')).update({ status: 'Moved to Pipeline' }).eq('id', lead.id)
     setBusy(false)
     onSaved()
   }
@@ -468,7 +469,7 @@ export function LeadBankForm({
   const markDead = async () => {
     if (!lead.id) return
     setBusy(true)
-    await supabase.from('lead_bank').update({ status: 'Dead', next_follow_up: null }).eq('id', lead.id)
+    await supabase.from(T('lead_bank')).update({ status: 'Dead', next_follow_up: null }).eq('id', lead.id)
     setBusy(false)
     onSaved()
   }

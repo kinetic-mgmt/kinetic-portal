@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { practiceOn } from './practice'
 
 type NotePayload = { title: string; body?: string | null; kind?: string; link?: string }
 
@@ -17,6 +18,7 @@ async function insertNotes(userIds: string[], n: NotePayload) {
 
 // Admins only (Craig). Used for sales events the reps should not be spammed with.
 export async function notifyAdmins(n: NotePayload) {
+  if (practiceOn()) return // practice mode never pings Craig
   const { data } = await supabase.from('profiles').select('id, email').eq('role', 'admin')
   await insertNotes((data ?? []).filter((p) => !/^demo/i.test(p.email ?? '')).map((p) => p.id), n)
 }

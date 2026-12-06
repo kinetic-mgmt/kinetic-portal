@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Phone, Mail, MessageSquare, AtSign, Users, StickyNote } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { T } from '../lib/practice'
 import { useAuth } from '../context/AuthContext'
 import {
   ACTIVITY_KINDS,
@@ -66,7 +67,7 @@ export function ActivityLog({
   const [msg, setMsg] = useState<string | null>(null)
 
   const load = () => {
-    let q = supabase.from('sales_activities').select('*').order('created_at', { ascending: false }).limit(50)
+    let q = supabase.from(T('sales_activities')).select('*').order('created_at', { ascending: false }).limit(50)
     if (client?.id) q = q.eq('client_id', client.id)
     else if (lead?.id && deal?.id) q = q.or(`lead_bank_id.eq.${lead.id},deal_id.eq.${deal.id}`)
     else if (lead?.id) q = q.eq('lead_bank_id', lead.id)
@@ -90,7 +91,7 @@ export function ActivityLog({
       setBusy(false)
       return setMsg('Write what is wrong so Craig can help fix it.')
     }
-    const { error } = await supabase.from('sales_activities').insert(
+    const { error } = await supabase.from(T('sales_activities')).insert(
       client
         ? { kind, outcome, notes: notes.trim() || null, client_id: client.id }
         : {
@@ -148,7 +149,7 @@ export function ActivityLog({
       if (!lead.owner_id && me) {
         patch.owner_id = me
         patch.claimed_at = new Date().toISOString()
-        patch.claimed_by = profile?.name ?? null
+        patch.claimed_by = me
       }
       if (isTouch && (lead.status === 'New' || lead.status === 'Claimed')) patch.status = 'Contacted'
       if (outcome === 'not_interested') {
@@ -157,9 +158,9 @@ export function ActivityLog({
         note = 'Logged. Lead marked Dead. On to the next one.'
       }
       if (outcome === 'call_booked' && lead.status !== 'Moved to Pipeline') {
-        const { data: existing } = await supabase.from('sales_deals').select('id').eq('lead_bank_id', lead.id).maybeSingle()
+        const { data: existing } = await supabase.from(T('sales_deals')).select('id').eq('lead_bank_id', lead.id).maybeSingle()
         if (!existing) {
-          await supabase.from('sales_deals').insert({
+          await supabase.from(T('sales_deals')).insert({
             name: lead.name,
             client_email: lead.email || null,
             stage: 'Discovery',
@@ -179,14 +180,14 @@ export function ActivityLog({
           link: '/sales',
         })
       }
-      await supabase.from('lead_bank').update(patch).eq('id', lead.id)
+      await supabase.from(T('lead_bank')).update(patch).eq('id', lead.id)
     }
 
     // Deal side effects
     if (deal?.id) {
       const patch: Record<string, unknown> = {}
       if (follow) patch.next_step_date = follow
-      if (Object.keys(patch).length) await supabase.from('sales_deals').update(patch).eq('id', deal.id)
+      if (Object.keys(patch).length) await supabase.from(T('sales_deals')).update(patch).eq('id', deal.id)
       if (outcome === 'proposal' || outcome === 'won')
         note = profile?.role === 'admin' ? 'Logged.' : 'They are ready. Book Craig\'s closing call, then click "Hand off to Craig" on this deal.'
     }
@@ -281,7 +282,7 @@ export function ActivityLog({
                   <Icon size={14} className="mt-0.5 shrink-0 text-faint" />
                   <div className="min-w-0 flex-1">
                     <div className="text-ink">
-                      <b className="font-semibold capitalize">{a.kind}</b>
+                      <b className="font-semibold">{ACTIVITY_KINDS.find((k) => k.key === a.kind)?.label ?? a.kind}</b>
                       {a.kind !== 'note' && <> · {a.client_id ? clientOutcomeLabel(a.outcome) : outcomeLabel(a.kind, a.outcome)}</>}
                       <span className="ml-2 text-faint">{timeAgo(a.created_at)}</span>
                     </div>

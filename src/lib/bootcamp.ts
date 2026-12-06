@@ -3,12 +3,12 @@
 // exam timer all happen on the server; this file only asks and displays.
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import { DAYS, ROLE_PLAYS, BOOTCAMP } from './bootcamp.gen'
+import { DAYS, ROLE_PLAYS, BOOTCAMP, PORTAL_STEPS, WALKTHROUGH_TITLES } from './bootcamp.gen'
 import { findLesson } from './training'
 
-export { DAYS, ROLE_PLAYS, BOOTCAMP }
+export { DAYS, ROLE_PLAYS, BOOTCAMP, PORTAL_STEPS }
 
-export type ItemKind = 'video' | 'lesson' | 'drill' | 'assignment' | 'exam' | 'roleplay'
+export type ItemKind = 'video' | 'lesson' | 'drill' | 'assignment' | 'exam' | 'roleplay' | 'practice'
 export type BootItem = {
   item_id: string
   day: number
@@ -129,10 +129,12 @@ export async function gradeRoleplay(user: string, rp: string, scores: number[], 
 
 // ---- display helpers ---------------------------------------------------------
 export const findRolePlay = (id: string) => ROLE_PLAYS.find((r) => r.id === id)
+export const findStep = (id: string) => PORTAL_STEPS.find((p) => p.id === id)
 export const findAssignment = (id: string) => DAYS.find((d) => d.assignment?.id === id)?.assignment ?? null
 
 export function itemTitle(item: Pick<BootItem, 'item_id' | 'kind' | 'day'>): string {
-  if (item.kind === 'video') return VIDEO_TITLES[item.item_id] ?? 'Video'
+  if (item.kind === 'video') return VIDEO_TITLES[item.item_id] ?? WALKTHROUGH_TITLES[item.item_id] ?? 'Video'
+  if (item.kind === 'practice') return findStep(item.item_id)?.title ?? 'Portal practice'
   if (item.kind === 'lesson') return findLesson(item.item_id)?.title ?? item.item_id
   if (item.kind === 'drill') return `Day ${item.day} drill`
   if (item.kind === 'exam') return 'Final exam'
@@ -208,4 +210,11 @@ export async function rpSessions(rpId: string | null, userId: string): Promise<(
     for (const x of g ?? []) notes[x.session_id as string] = ((x.notes as string | null) ?? '').replace(/^AI graded\.\s*/, '') || null
   }
   return rows.map((r) => ({ ...r, summary: notes[r.id] ?? null }))
+}
+
+/** Portal practice steps: the database checks the rep's sandbox and marks the step done. */
+export async function completePractice(item: string): Promise<{ passed: boolean; why?: string }> {
+  const { data, error } = await supabase.rpc('complete_practice', { p_item: item })
+  if (error) throw new Error(msg(error))
+  return data
 }

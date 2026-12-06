@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Send, CalendarCheck, UserCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { T } from '../lib/practice'
 import { useAuth } from '../context/AuthContext'
 import { notifyAdmins } from '../lib/notify'
 import { BOOKING_LINK, TARGET_TYPES, targetType } from '../lib/sales'
@@ -59,7 +60,7 @@ export function HandoffForm({ deal, onClose, onDone }: { deal: Partial<SalesDeal
     setErr(null)
     const callIso = new Date(call).toISOString()
     const { error } = await supabase
-      .from('sales_deals')
+      .from(T('sales_deals'))
       .update({
         stage: 'With Craig',
         handoff: h,
@@ -73,7 +74,7 @@ export function HandoffForm({ deal, onClose, onDone }: { deal: Partial<SalesDeal
       setBusy(false)
       return setErr(error.message)
     }
-    await supabase.from('sales_activities').insert({
+    await supabase.from(T('sales_activities')).insert({
       kind: 'note',
       outcome: 'note',
       notes: `Handed to Craig. Closing call ${fmtCall(callIso)}.`,

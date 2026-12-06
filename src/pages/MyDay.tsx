@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Sun, HeartHandshake, PhoneCall, CalendarCheck, MessagesSquare, GraduationCap, ArrowRight, Flame, Trophy } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { T } from '../lib/practice'
 import { useAuth } from '../context/AuthContext'
 import type { LeadBankItem, SalesDeal } from '../lib/types'
 import { money, shortDate, relDays } from '../lib/format'
@@ -80,9 +81,9 @@ export function MyDay() {
     if (!me) return
     const weekStart = startOfWeek().toISOString()
     Promise.all([
-      supabase.from('sales_activities').select('*').gte('created_at', weekStart),
-      supabase.from('lead_bank').select('*').not('owner_id', 'is', null),
-      supabase.from('sales_deals').select('*'),
+      supabase.from(T('sales_activities')).select('*').gte('created_at', weekStart),
+      supabase.from(T('lead_bank')).select('*').not('owner_id', 'is', null),
+      supabase.from(T('sales_deals')).select('*'),
       loadTeam(),
       loadMyClients(),
     ]).then(([a, l, d, tm, cl]) => {
@@ -159,7 +160,7 @@ export function MyDay() {
           </h1>
           <p className="mt-1 text-sm text-muted">
             {boot && !boot.certified
-              ? 'Boot Camp comes first. Finish today\'s steps below. The Lead Bank unlocks when you are certified.'
+              ? 'Boot Camp comes first. Finish today\'s steps below. Until you are certified, your leads and deals here are practice.'
               : due.length + dealsDue.length + clientsDue.length === 0
               ? 'You are caught up. Claim new leads and start fresh conversations.'
               : `You have ${clientsDue.length ? `${clientsDue.length} client check in${clientsDue.length === 1 ? '' : 's'}, ` : ''}${due.length} follow up${due.length === 1 ? '' : 's'} and ${dealsDue.length} deal${dealsDue.length === 1 ? '' : 's'} waiting on you. Start at the top.`}
@@ -256,7 +257,7 @@ export function MyDay() {
             <Link to="/lead-bank" className="text-[13px] font-medium text-accent hover:underline">All my leads →</Link>
           </div>
           <div className="divide-y divide-border border-t border-border">
-            {due.length === 0 && <div className="px-5 py-6 text-[13px] text-muted">{boot && !boot.certified ? 'Nothing yet. Your leads start once you pass Boot Camp.' : 'Nothing due. Go claim 10 fresh leads in "Up for grabs".'}</div>}
+            {due.length === 0 && <div className="px-5 py-6 text-[13px] text-muted">{boot && !boot.certified ? 'Nothing due. Claim practice leads in the Lead Bank and log your touches.' : 'Nothing due. Go claim 10 fresh leads in "Up for grabs".'}</div>}
             {due.slice(0, 25).map((l) => {
               const n = l.next_follow_up ? relDays(l.next_follow_up + 'T12:00:00') : null
               return (
@@ -318,7 +319,7 @@ export function MyDay() {
               ) : (
                 <div className="mt-3 text-[13px] text-muted">Today is done. The next day opens tomorrow morning.</div>
               )}
-              <div className="mt-2 text-[12px] text-faint">The Lead Bank unlocks when you are certified.</div>
+              <div className="mt-2 text-[12px] text-faint">Real leads unlock when you are certified. Until then you work practice leads.</div>
             </Card>
           )}
 

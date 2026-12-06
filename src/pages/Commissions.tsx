@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Wallet, Calculator } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { T } from '../lib/practice'
 import { useAuth } from '../context/AuthContext'
 import type { SalesDeal } from '../lib/types'
 import { money, shortDate } from '../lib/format'
@@ -32,7 +33,7 @@ export function Commissions() {
   useEffect(() => {
     if (!owner) return
     supabase
-      .from('sales_deals')
+      .from(T('sales_deals'))
       .select('*')
       .eq('owner_id', owner)
       .eq('stage', 'Closed Won')

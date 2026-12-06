@@ -1,6 +1,7 @@
 // Sales team logic: commission tiers, daily targets, stage guidance, activity kinds.
 // Numbers mirror the Velocity Partner pay sheet (Kinetic_Velocity_Partner_Pay).
 import { supabase } from './supabase'
+import { clientsRpc } from './practice'
 import type { SalesStage } from './types'
 
 export type Tier = { tier: number; from: number; to: number | null; signOnPct: number; residualPct: number }
@@ -216,7 +217,7 @@ export type SalesClient = {
 
 // A rep's own clients (admins: everyone's, or one rep's).
 export async function loadMyClients(owner?: string | null): Promise<SalesClient[]> {
-  const { data } = await supabase.rpc('my_sales_clients', owner ? { p_owner: owner } : {})
+  const { data } = await supabase.rpc(clientsRpc(), owner ? { p_owner: owner } : {})
   return (data as SalesClient[]) ?? []
 }
 

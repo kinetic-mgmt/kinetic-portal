@@ -3,6 +3,7 @@ import { Plus, TrendingUp, Compass, CalendarClock, Lock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useBootcamp } from '../lib/bootcamp'
 import { supabase } from '../lib/supabase'
+import { T, practiceOn } from '../lib/practice'
 import { useAuth } from '../context/AuthContext'
 import {
   SALES_STAGES,
@@ -40,7 +41,7 @@ export async function closeWon(deal: Partial<SalesDeal>, ownerName: string): Pro
   let prior = 0
   if (deal.owner_id) {
     const { count } = await supabase
-      .from('sales_deals')
+      .from(T('sales_deals'))
       .select('id', { count: 'exact', head: true })
       .eq('owner_id', deal.owner_id)
       .eq('stage', 'Closed Won')
@@ -50,7 +51,7 @@ export async function closeWon(deal: Partial<SalesDeal>, ownerName: string): Pro
   const t = tierFor(prior + 1)
   const now = new Date()
   const { error } = await supabase
-    .from('sales_deals')
+    .from(T('sales_deals'))
     .update({
       stage: 'Closed Won',
       deal_value_mo: value,
@@ -81,7 +82,7 @@ export function SalesPipeline() {
   const me = session?.user.id ?? null
   const isRep = profile?.team === 'sales'
   const { status: boot } = useBootcamp(isRep ? undefined : null)
-  const bootLocked = isRep && !boot?.certified
+  const bootLocked = isRep && !boot?.certified && !practiceOn()
   const [deals, setDeals] = useState<SalesDeal[]>([])
   const [team, setTeam] = useState<TeamMember[]>([])
   const [loading, setLoading] = useState(true)
@@ -94,7 +95,7 @@ export function SalesPipeline() {
 
   const load = () =>
     supabase
-      .from('sales_deals')
+      .from(T('sales_deals'))
       .select('*')
       .order('created_at', { ascending: false })
       .then(({ data }) => {
@@ -129,7 +130,7 @@ export function SalesPipeline() {
       return
     }
     setDeals((prev) => prev.map((x) => (x.id === id ? { ...x, stage } : x)))
-    const { error } = await supabase.from('sales_deals').update({ stage }).eq('id', id)
+    const { error } = await supabase.from(T('sales_deals')).update({ stage }).eq('id', id)
     if (error) load()
   }
 
@@ -373,14 +374,14 @@ export function DealForm({
     }
     let id = deal.id
     if (isNew) {
-      const { data, error } = await supabase.from('sales_deals').insert(payload).select('id').single()
+      const { data, error } = await supabase.from(T('sales_deals')).insert(payload).select('id').single()
       if (error) {
         setBusy(false)
         return setErr(error.message)
       }
       id = (data as { id: string }).id
     } else {
-      const { error } = await supabase.from('sales_deals').update(payload).eq('id', id!)
+      const { error } = await supabase.from(T('sales_deals')).update(payload).eq('id', id!)
       if (error) {
         setBusy(false)
         return setErr(error.message)
@@ -400,7 +401,7 @@ export function DealForm({
     if (!deal.id || !confirm('Mark this deal Closed Lost as a duplicate or mistake?')) return
     setBusy(true)
     const { error } = await supabase
-      .from('sales_deals')
+      .from(T('sales_deals'))
       .update({ stage: 'Closed Lost', lost_reason: 'Duplicate or added by mistake' })
       .eq('id', deal.id)
     setBusy(false)

@@ -1,5 +1,5 @@
-import { type ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Target,
@@ -33,6 +33,52 @@ import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
 import { Avatar } from './ui'
 import { NotificationBell } from './NotificationBell'
+import { useBootcamp } from '../lib/bootcamp'
+import { setPracticeAvailable, setPracticeOn, usePractice, seedSandbox, recordVisit } from '../lib/practice'
+import { FlaskConical } from 'lucide-react'
+
+const VISIT_PAGES: Record<string, string> = {
+  '/my-day': 'my-day', '/lead-bank': 'lead-bank', '/sales': 'sales', '/my-clients': 'my-clients',
+  '/commissions': 'commissions', '/scripts': 'scripts',
+}
+
+/** Uncertified reps work the sales screens on private practice data. */
+function usePracticeMode(isRep: boolean) {
+  const { status } = useBootcamp(isRep ? undefined : null)
+  const practice = usePractice()
+  const loc = useLocation()
+  useEffect(() => {
+    if (!isRep || !status) return
+    // Seed first, so the screens open on a full sandbox.
+    if (status.certified) setPracticeAvailable(false)
+    else seedSandbox().catch(() => {}).finally(() => setPracticeAvailable(true))
+  }, [isRep, status?.certified])
+  useEffect(() => {
+    const page = VISIT_PAGES[loc.pathname]
+    if (page && practice.available) recordVisit(page)
+  }, [loc.pathname, practice.available])
+  return practice
+}
+
+function PracticeBanner({ on }: { on: boolean }) {
+  return on ? (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-warn/40 bg-warn-soft px-6 py-2 text-[13px] text-warn">
+      <FlaskConical size={15} />
+      <b>Practice mode.</b>
+      <span>Made up businesses in your private sandbox. Nothing here is real and Craig is not notified.</span>
+      <button onClick={() => setPracticeOn(false)} className="ml-auto font-semibold underline underline-offset-2">
+        View the real Lead Bank (read only)
+      </button>
+    </div>
+  ) : (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface-2 px-6 py-2 text-[13px] text-muted">
+      <span>You are looking at real data, read only, until you are certified.</span>
+      <button onClick={() => setPracticeOn(true)} className="ml-auto font-semibold text-accent underline underline-offset-2">
+        Back to practice
+      </button>
+    </div>
+  )
+}
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean }
 
@@ -73,6 +119,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth()
   const navigate = useNavigate()
   const isRep = profile?.team === 'sales'
+  const practice = usePracticeMode(isRep)
   const link = (n: NavItem) => (
     <NavLink
       key={n.to}
@@ -162,7 +209,10 @@ export function Layout({ children }: { children: ReactNode }) {
           </button>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto px-6 py-6">{children}</main>
+        {practice.available && <PracticeBanner on={practice.on} />}
+        <main key={practice.on ? 'practice' : 'real'} className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+          {children}
+        </main>
       </div>
     </div>
   )

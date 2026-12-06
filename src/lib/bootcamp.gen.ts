@@ -301,4 +301,58 @@ export const ROLE_PLAYS: RolePlay[] = [
   }
 ]
 
+export type PortalStep = { day: number; video: string; id: string; title: string; detail: string }
+export const PORTAL_STEPS: PortalStep[] = [
+  {
+    "day": 1,
+    "video": "w1",
+    "id": "p1",
+    "title": "Portal practice: find your way around",
+    "detail": "Open My Day, Lead Bank, Pipeline, My Clients, Commissions and Scripts at least once."
+  },
+  {
+    "day": 4,
+    "video": "w2",
+    "id": "p2",
+    "title": "Portal practice: claim and add leads",
+    "detail": "Claim 3 practice leads from Up for grabs and add 1 new lead of your own, with your angle."
+  },
+  {
+    "day": 5,
+    "video": "w3",
+    "id": "p3",
+    "title": "Portal practice: log a full cadence",
+    "detail": "On one practice lead, log at least 3 touches of 2 or more kinds, with a next follow up date set."
+  },
+  {
+    "day": 6,
+    "video": "w4",
+    "id": "p4",
+    "title": "Portal practice: build a deal",
+    "detail": "Turn a practice lead into a Discovery deal with a next step and a date."
+  },
+  {
+    "day": 8,
+    "video": "w5",
+    "id": "p5",
+    "title": "Portal practice: hand off to Craig",
+    "detail": "Hand your practice deal to Craig with the full handoff form and a closing call time."
+  },
+  {
+    "day": 9,
+    "video": "w6",
+    "id": "p6",
+    "title": "Portal practice: client check ins and commissions",
+    "detail": "Log a check in on a practice client, then price 3 Growth clients in the Commissions calculator."
+  }
+]
+export const WALKTHROUGH_TITLES: Record<string, string> = {
+  "w1": "Walkthrough: your first login and My Day",
+  "w2": "Walkthrough: the Lead Bank",
+  "w3": "Walkthrough: logging touches and follow ups",
+  "w4": "Walkthrough: the Pipeline",
+  "w5": "Walkthrough: handing off to Craig",
+  "w6": "Walkthrough: My Clients and Commissions"
+}
+
 export const QUESTION_COUNTS: Record<string, number> = {"m1l1": 3, "m1l2": 3, "m1l3": 4, "d1": 5, "m2l1": 2, "m2l2": 3, "m2l3": 2, "d2": 5, "m3l1": 4, "m3l2": 2, "m3l3": 2, "d3": 5, "m4l0": 6, "m4l1": 3, "m4l2": 2, "m4l3": 6, "d4": 5, "m5l1": 3, "m5l2": 3, "m5l3": 3, "d5": 5, "m6l1": 3, "m6l2": 3, "d6": 5, "m7l1": 2, "m7l2": 1, "m8l1": 2, "d7": 5, "m8l2": 4, "m9l1": 4, "m9l2": 3, "d8": 5, "m9l3": 2, "m10l1": 2, "m10l2": 3, "m11l1": 3, "m11l2": 3, "d9": 5, "final_exam": 30}
