@@ -1,27 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { GraduationCap, CheckCircle2, Circle, Clock, ArrowLeft, ArrowRight, Award, Target, Lightbulb } from 'lucide-react'
+import {
+  GraduationCap, CheckCircle2, Circle, Clock, ArrowLeft, ArrowRight, Award, Target, Lightbulb, Lock,
+  PenLine, Mic, FileCheck2, Timer, AlertTriangle, XCircle, Swords,
+} from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import { MODULES, ALL_LESSONS, ROLE_PLAYS, PASS_SCORE, findLesson } from '../lib/training'
+import { findLesson } from '../lib/training'
 import { loadTeam, type TeamMember } from '../lib/sales'
-import { Card, Button, Badge, Spinner, Avatar } from '../components/ui'
-
-type Progress = { user_id: string; lesson_id: string; completed_at: string; quiz_score: number | null; signed_off_by: string | null }
-
-function useProgress(userId: string | null) {
-  const [rows, setRows] = useState<Progress[] | null>(null)
-  const load = () => {
-    if (!userId) return
-    supabase
-      .from('training_progress')
-      .select('*')
-      .eq('user_id', userId)
-      .then(({ data }) => setRows((data as Progress[]) ?? []))
-  }
-  useEffect(load, [userId])
-  return { rows, reload: load }
-}
+import {
+  DAYS, ROLE_PLAYS, BOOTCAMP, useBootcamp, loadStatus, getQuiz, submitQuiz, startExam, submitAssignment,
+  reviewAssignment, gradeRoleplay, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
+  type BootItem, type BootStatus, type QuizQuestion, type QuizResult,
+} from '../lib/bootcamp'
+import { Card, Button, Badge, Spinner, Avatar, Modal, Textarea } from '../components/ui'
 
 function Bar({ pct }: { pct: number }) {
   return (
@@ -31,259 +23,261 @@ function Bar({ pct }: { pct: number }) {
   )
 }
 
+const KIND_ICON = { lesson: GraduationCap, drill: Target, assignment: PenLine, exam: FileCheck2, roleplay: Mic }
+
+function Loading() {
+  return (
+    <div className="grid h-full place-items-center">
+      <Spinner className="h-7 w-7" />
+    </div>
+  )
+}
+
+/** One line of status on the right of an item row. */
+function ItemState({ it }: { it: BootItem }) {
+  if (it.kind === 'roleplay') {
+    if (it.done) return <Badge tone="good">Passed {it.score != null ? `${(it.score / 20).toFixed(1)} of 5` : ''}</Badge>
+    return <Badge tone={it.attempts ? 'warn' : 'neutral'}>Book with Craig</Badge>
+  }
+  if (it.kind === 'assignment') {
+    if (it.sub_status === 'approved') return <Badge tone="good">Approved</Badge>
+    if (it.sub_status === 'redo') return <Badge tone="danger">Redo</Badge>
+    if (it.sub_status === 'submitted') return <Badge tone="info">With Craig</Badge>
+  }
+  if (it.done) return <span className="text-[12px] font-semibold text-good">{it.score != null ? `${it.score}%` : 'Done'}</span>
+  if (it.retry_at) return <Badge tone="danger">Retry {fmtRetry(it.retry_at)}</Badge>
+  if (!it.unlocked) return <Lock size={14} className="text-faint" />
+  return <Badge tone="accent">Up next</Badge>
+}
+
+function dayState(s: BootStatus, day: number) {
+  const items = s.items.filter((i) => i.day === day && i.kind !== 'roleplay')
+  const complete = items.length > 0 && items.every((i) => i.done)
+  const open = items.some((i) => i.unlocked)
+  return { complete, open }
+}
+
+// =====================================================================
+// Boot Camp home
+// =====================================================================
 export function Academy() {
-  const { session, profile } = useAuth()
-  const me = session?.user.id ?? null
+  const { profile } = useAuth()
   const isAdmin = profile?.role === 'admin'
-  const { rows } = useProgress(me)
+  const { status, error } = useBootcamp()
 
-  if (!rows)
-    return (
-      <div className="grid h-full place-items-center">
-        <Spinner className="h-7 w-7" />
-      </div>
-    )
+  if (error) return <div className="text-sm text-danger">{error}</div>
+  if (!status) return <Loading />
 
-  const done = new Set(rows.map((r) => r.lesson_id))
-  const lessonsDone = ALL_LESSONS.filter((l) => done.has(l.id)).length
-  const rpDone = ROLE_PLAYS.filter((r) => done.has(r.id)).length
-  const pct = Math.round((lessonsDone / ALL_LESSONS.length) * 100)
-  const certified = lessonsDone === ALL_LESSONS.length && rpDone === ROLE_PLAYS.length
-  const next = ALL_LESSONS.find((l) => !done.has(l.id))
-  const totalMin = ALL_LESSONS.reduce((s, l) => s + l.minutes, 0)
+  const prog = progress(status)
+  const today = currentDay(status)
+  const next = status.items.find((i) => i.kind !== 'roleplay' && i.unlocked && !i.done && !i.retry_at)
+  const blocked = status.items.find((i) => i.kind !== 'roleplay' && !i.done && (i.retry_at || !i.unlocked))
+  const waiting = status.items.filter((i) => i.kind === 'assignment' && i.sub_status === 'submitted').length
+  const s = status.settings
 
   return (
     <div className="anim-in mx-auto max-w-5xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold text-ink">
-            <GraduationCap size={26} className="text-accent" /> Kinetic Sales Academy
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted">
-            Never sold before? Perfect. Work through these {MODULES.length} modules in order (about {Math.round(totalMin / 60)} hours total). Each lesson ends
-            with a quiz; score {PASS_SCORE}% to complete it. Finish every lesson plus four live role plays with Craig to get certified.
-          </p>
-        </div>
+      <div>
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-ink">
+          <GraduationCap size={26} className="text-accent" /> Kinetic Sales Boot Camp
+        </h1>
+        <p className="mt-1 max-w-3xl text-sm text-muted">
+          Ten days. Every lesson, drill and the final exam needs {s.pass_score}% to pass. Craig reads every written assignment and grades
+          every role play live. The Lead Bank unlocks the moment you are certified, not before.
+        </p>
       </div>
 
       <Card>
         <div className="flex flex-wrap items-center gap-6">
           <div className="min-w-[240px] flex-1">
             <div className="mb-2 flex items-center justify-between text-[13px]">
-              <span className="font-semibold text-ink">Your progress</span>
+              <span className="font-semibold text-ink">{status.certified ? 'Certified' : `Day ${today} of ${DAYS.length}`}</span>
               <span className="text-muted">
-                {lessonsDone} of {ALL_LESSONS.length} lessons · {rpDone} of {ROLE_PLAYS.length} role plays
+                {prog.done} of {prog.total} steps · {prog.pct}%
               </span>
             </div>
-            <Bar pct={pct} />
+            <Bar pct={prog.pct} />
+            {waiting > 0 && <div className="mt-2 text-[12px] text-info">{waiting} assignment{waiting > 1 ? 's' : ''} waiting on Craig's review.</div>}
           </div>
-          {certified ? (
+          {status.certified ? (
             <Badge tone="good" dot>
               <Award size={13} /> Certified Velocity Partner
             </Badge>
           ) : next ? (
-            <Link to={`/academy/${next.id}`}>
+            <Link to={`/academy/${next.item_id}`}>
               <Button>
-                {lessonsDone ? 'Continue' : 'Start'}: {next.title} <ArrowRight size={15} />
+                {prog.done ? 'Continue' : 'Start Day 1'}: {itemTitle(next)} <ArrowRight size={15} />
               </Button>
             </Link>
+          ) : blocked?.retry_at ? (
+            <Badge tone="danger" dot>Locked until {fmtRetry(blocked.retry_at)}. Review, then try again.</Badge>
           ) : (
-            <Badge tone="warn" dot>Lessons done. Book your role plays with Craig.</Badge>
+            <Badge tone="warn" dot>Today is done. The next day opens tomorrow morning.</Badge>
           )}
         </div>
       </Card>
 
+      <Card>
+        <div className="mb-2 flex items-center gap-2 text-base font-semibold text-ink">
+          <Swords size={18} className="text-accent" /> The rules
+        </div>
+        <ul className="grid gap-x-6 gap-y-1.5 text-[13px] text-ink/90 sm:grid-cols-2">
+          <li>Everything runs in order. You cannot skip ahead.</li>
+          <li>Pass mark is {s.pass_score}% on every quiz, drill and the exam.</li>
+          <li>Fail a quiz and it locks until tomorrow. Use the time to reread.</li>
+          <li>A new day opens the morning after you finish the one before.</li>
+          <li>When you fail, you see which answers were wrong, not the right ones.</li>
+          <li>Final exam: 30 questions, {s.exam_minutes} minutes, one sitting.</li>
+          <li>Role plays pass at an average of {s.roleplay_pass_avg} out of 5, nothing below {s.roleplay_min}.</li>
+          <li>Craig can send any assignment back. A redo blocks the next day until it is fixed.</li>
+        </ul>
+      </Card>
+
       <div className="space-y-4">
-        {MODULES.map((m, mi) => {
-          const mDone = m.lessons.filter((l) => done.has(l.id)).length
+        {DAYS.map((d) => {
+          const items = status.items.filter((i) => i.day === d.day)
+          const st = dayState(status, d.day)
+          const isToday = !status.certified && d.day === today
           return (
-            <Card key={m.id} pad={false}>
+            <Card key={d.day} pad={false} className={isToday ? 'border-accent/60' : !st.open && !st.complete ? 'opacity-70' : ''}>
               <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">Module {mi + 1}</div>
-                  <div className="text-base font-semibold text-ink">{m.title}</div>
-                  <div className="text-[13px] text-muted">{m.blurb}</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">Day {d.day}</div>
+                  <div className="text-base font-semibold text-ink">{d.title}</div>
+                  <div className="text-[13px] text-muted">{d.goal}</div>
                 </div>
-                <Badge tone={mDone === m.lessons.length ? 'good' : mDone ? 'warn' : 'neutral'}>
-                  {mDone}/{m.lessons.length}
-                </Badge>
+                {st.complete ? (
+                  <Badge tone="good">Done</Badge>
+                ) : isToday && st.open ? (
+                  <Badge tone="accent" dot>Today</Badge>
+                ) : (
+                  <Badge tone="neutral">
+                    <Lock size={12} /> Locked
+                  </Badge>
+                )}
               </div>
               <div className="divide-y divide-border">
-                {m.lessons.map((l) => {
-                  const r = rows.find((x) => x.lesson_id === l.id)
-                  return (
-                    <Link key={l.id} to={`/academy/${l.id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-surface-2/60">
-                      {r ? <CheckCircle2 size={18} className="shrink-0 text-good" /> : <Circle size={18} className="shrink-0 text-faint" />}
+                {items.map((it) => {
+                  const Icon = KIND_ICON[it.kind]
+                  const clickable = it.kind !== 'roleplay' && (it.unlocked || it.done)
+                  const sub =
+                    it.kind === 'lesson'
+                      ? findLesson(it.item_id)?.summary
+                      : it.kind === 'drill'
+                        ? 'Five scenario questions on today\'s lessons.'
+                        : it.kind === 'assignment'
+                          ? 'Written. Craig reads it and approves it or sends it back.'
+                          : it.kind === 'exam'
+                            ? `30 scenario questions across everything. ${s.exam_minutes} minutes.`
+                            : findRolePlay(it.item_id)?.detail
+                  const inner = (
+                    <>
+                      {it.done && (it.kind !== 'assignment' || it.sub_status === 'approved') ? (
+                        <CheckCircle2 size={18} className="shrink-0 text-good" />
+                      ) : (
+                        <Icon size={18} className={`shrink-0 ${it.unlocked ? 'text-accent' : 'text-faint'}`} />
+                      )}
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-medium text-ink">{l.title}</div>
-                        <div className="truncate text-[12px] text-muted">{l.summary}</div>
+                        <div className="text-sm font-medium text-ink">{itemTitle(it)}</div>
+                        <div className="truncate text-[12px] text-muted">{sub}</div>
                       </div>
-                      {r?.quiz_score != null && <span className="text-[12px] font-semibold text-good">{r.quiz_score}%</span>}
-                      <span className="flex shrink-0 items-center gap-1 text-[12px] text-faint">
-                        <Clock size={12} /> {l.minutes}m
-                      </span>
+                      {it.kind === 'lesson' && (
+                        <span className="hidden shrink-0 items-center gap-1 text-[12px] text-faint sm:flex">
+                          <Clock size={12} /> {findLesson(it.item_id)?.minutes}m
+                        </span>
+                      )}
+                      <ItemState it={it} />
+                    </>
+                  )
+                  return clickable ? (
+                    <Link key={it.item_id} to={`/academy/${it.item_id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-surface-2/60">
+                      {inner}
                     </Link>
+                  ) : (
+                    <div key={it.item_id} className="flex items-center gap-3 px-5 py-3">
+                      {inner}
+                    </div>
                   )
                 })}
               </div>
             </Card>
           )
         })}
-
-        <Card>
-          <div className="mb-1 text-base font-semibold text-ink">Certification role plays</div>
-          <p className="mb-3 text-[13px] text-muted">
-            Book these with Craig once your lessons are done. Craig signs each one off here after you pass it live.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {ROLE_PLAYS.map((r) => (
-              <div key={r.id} className="flex gap-3 rounded-[12px] border border-border bg-surface-2/50 p-3">
-                {done.has(r.id) ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-good" /> : <Circle size={18} className="mt-0.5 shrink-0 text-faint" />}
-                <div>
-                  <div className="text-sm font-semibold text-ink">{r.title}</div>
-                  <div className="text-[12px] text-muted">{r.detail}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
       </div>
 
-      {isAdmin && <TeamTraining />}
+      {isAdmin && <TeamBootcamp />}
     </div>
   )
 }
 
-/** Admin: see each rep's progress and sign off live role plays. */
-function TeamTraining() {
-  const { session } = useAuth()
-  const [team, setTeam] = useState<TeamMember[]>([])
-  const [rows, setRows] = useState<Progress[]>([])
-  const load = () => {
-    loadTeam().then((t) => setTeam(t.filter((m) => m.team === 'sales')))
-    supabase.from('training_progress').select('*').then(({ data }) => setRows((data as Progress[]) ?? []))
-  }
-  useEffect(load, [])
-
-  const toggle = async (userId: string, rpId: string, has: boolean) => {
-    if (has) await supabase.from('training_progress').delete().eq('user_id', userId).eq('lesson_id', rpId)
-    else await supabase.from('training_progress').insert({ user_id: userId, lesson_id: rpId, signed_off_by: session?.user.id })
-    load()
-  }
-
-  return (
-    <Card>
-      <div className="mb-1 text-base font-semibold text-ink">Team training (admin)</div>
-      <p className="mb-4 text-[13px] text-muted">Only you see this. Click a role play to sign it off after the rep passes it live.</p>
-      {team.length === 0 ? (
-        <div className="text-[13px] text-muted">
-          No sales reps yet. Invite them in Supabase, then set their profile to role "staff" and team "sales".
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {team.map((t) => {
-            const mine = rows.filter((r) => r.user_id === t.id)
-            const lessons = ALL_LESSONS.filter((l) => mine.some((r) => r.lesson_id === l.id)).length
-            const scores = mine.filter((r) => r.quiz_score != null).map((r) => r.quiz_score as number)
-            const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null
-            return (
-              <div key={t.id} className="rounded-[12px] border border-border p-4">
-                <div className="mb-2 flex items-center gap-3">
-                  <Avatar name={t.name || t.email} size={30} />
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold text-ink">{t.name || t.email}</div>
-                    <div className="text-[12px] text-muted">
-                      {lessons}/{ALL_LESSONS.length} lessons{avg != null ? ` · avg quiz ${avg}%` : ''}
-                    </div>
-                  </div>
-                </div>
-                <Bar pct={(lessons / ALL_LESSONS.length) * 100} />
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {ROLE_PLAYS.map((rp) => {
-                    const has = mine.some((r) => r.lesson_id === rp.id)
-                    return (
-                      <button
-                        key={rp.id}
-                        onClick={() => toggle(t.id, rp.id, has)}
-                        className={`rounded-full border px-3 py-1 text-[12px] font-medium ${
-                          has ? 'border-good bg-good-soft text-good' : 'border-border text-muted hover:text-ink'
-                        }`}
-                      >
-                        {has ? 'Signed off: ' : ''}
-                        {rp.title}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </Card>
-  )
-}
-
+// =====================================================================
+// One Boot Camp item: lesson, drill, assignment or exam
+// =====================================================================
 export function Lesson() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const { session } = useAuth()
-  const me = session?.user.id ?? null
-  const lesson = findLesson(id)
-  const { rows, reload } = useProgress(me)
-  const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [submitted, setSubmitted] = useState(false)
-  const [saving, setSaving] = useState(false)
+  const { status, error, reload } = useBootcamp()
 
   useEffect(() => {
-    setAnswers({})
-    setSubmitted(false)
     document.querySelector('main')?.scrollTo({ top: 0 })
   }, [id])
 
-  if (!lesson) return <div className="text-sm text-muted">Lesson not found. <Link to="/academy" className="text-accent">Back to Academy</Link></div>
+  if (error) return <div className="text-sm text-danger">{error}</div>
+  if (!status) return <Loading />
+  const it = status.items.find((i) => i.item_id === id)
+  if (!it || it.kind === 'roleplay')
+    return (
+      <div className="text-sm text-muted">
+        Not found. <Link to="/academy" className="text-accent">Back to Boot Camp</Link>
+      </div>
+    )
 
-  const idx = ALL_LESSONS.findIndex((l) => l.id === id)
-  const prev = ALL_LESSONS[idx - 1]
-  const next = ALL_LESSONS[idx + 1]
-  const already = rows?.find((r) => r.lesson_id === id)
-  const correct = lesson.quiz.filter((q, i) => answers[i] === q.answer).length
-  const score = Math.round((correct / lesson.quiz.length) * 100)
-  const passed = submitted && score >= PASS_SCORE
-  const allAnswered = lesson.quiz.every((_, i) => answers[i] != null)
-
-  const submit = async () => {
-    setSubmitted(true)
-    const s = Math.round((lesson.quiz.filter((q, i) => answers[i] === q.answer).length / lesson.quiz.length) * 100)
-    if (s >= PASS_SCORE && me) {
-      setSaving(true)
-      await supabase
-        .from('training_progress')
-        .upsert({ user_id: me, lesson_id: lesson.id, quiz_score: Math.max(s, already?.quiz_score ?? 0), completed_at: new Date().toISOString() })
-      setSaving(false)
-      reload()
-    }
-  }
+  const order = status.items.filter((i) => i.kind !== 'roleplay')
+  const pos = order.findIndex((i) => i.item_id === id)
+  const nextItem = order[pos + 1]
+  const goNext = () => navigate(nextItem ? `/academy/${nextItem.item_id}` : '/academy')
+  const lesson = it.kind === 'lesson' ? findLesson(id) : null
+  const day = DAYS.find((d) => d.day === it.day)
 
   return (
     <div className="anim-in mx-auto max-w-3xl space-y-6 pb-10">
       <Link to="/academy" className="inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink">
-        <ArrowLeft size={15} /> Academy
+        <ArrowLeft size={15} /> Boot Camp
       </Link>
 
       <div>
         <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">
-          {lesson.moduleTitle} · Lesson {idx + 1} of {ALL_LESSONS.length} · {lesson.minutes} min
+          Day {it.day} · {day?.title}
+          {lesson ? ` · ${lesson.minutes} min read` : ''}
         </div>
-        <h1 className="mt-1 text-2xl font-semibold text-ink">{lesson.title}</h1>
-        <p className="mt-2 text-[15px] text-muted">{lesson.summary}</p>
-        {already && (
-          <div className="mt-2">
-            <Badge tone="good" dot>Completed · best score {already.quiz_score}%</Badge>
-          </div>
-        )}
+        <h1 className="mt-1 text-2xl font-semibold text-ink">{itemTitle(it)}</h1>
+        {lesson && <p className="mt-2 text-[15px] text-muted">{lesson.summary}</p>}
       </div>
 
+      {!it.unlocked && !it.done ? (
+        <Card>
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <Lock size={16} /> Locked
+          </div>
+          <p className="mt-1 text-[13px] text-muted">Finish everything before this, in order. A new day opens the morning after you finish the one before.</p>
+        </Card>
+      ) : (
+        <>
+          {lesson && <LessonBody id={id} />}
+          {(it.kind === 'lesson' || it.kind === 'drill') && <QuizBlock it={it} settings={status.settings} onDone={reload} onNext={goNext} />}
+          {it.kind === 'exam' && <ExamBlock it={it} status={status} onDone={reload} />}
+          {it.kind === 'assignment' && <AssignmentBlock it={it} onDone={reload} onNext={goNext} />}
+        </>
+      )}
+    </div>
+  )
+}
+
+function LessonBody({ id }: { id: string }) {
+  const lesson = findLesson(id)
+  if (!lesson) return null
+  return (
+    <>
       {lesson.sections.map((s) => (
         <Card key={s.heading}>
           <h2 className="mb-2 text-base font-semibold text-ink">{s.heading}</h2>
@@ -308,7 +302,6 @@ export function Lesson() {
           )}
         </Card>
       ))}
-
       <Card className="border-good/40">
         <h2 className="mb-2 flex items-center gap-2 text-base font-semibold text-ink">
           <Lightbulb size={18} className="text-good" /> Key takeaways
@@ -327,89 +320,643 @@ export function Lesson() {
           </span>
         </div>
       </Card>
+    </>
+  )
+}
 
-      <Card>
-        <h2 className="mb-1 text-base font-semibold text-ink">Quiz</h2>
-        <p className="mb-4 text-[13px] text-muted">Score {PASS_SCORE}% or better to complete this lesson. You can retake it as often as you like.</p>
-        <div className="space-y-5">
-          {lesson.quiz.map((q, i) => (
-            <div key={i}>
-              <div className="mb-2 text-[14px] font-semibold text-ink">
-                {i + 1}. {q.q}
-              </div>
-              <div className="space-y-1.5">
-                {q.options.map((o, oi) => {
-                  const picked = answers[i] === oi
-                  const right = submitted && oi === q.answer
-                  const wrong = submitted && picked && oi !== q.answer
-                  return (
-                    <button
-                      key={oi}
-                      disabled={submitted}
-                      onClick={() => setAnswers((a) => ({ ...a, [i]: oi }))}
-                      className={`block w-full rounded-[10px] border px-3 py-2 text-left text-[13px] transition-colors ${
-                        right
-                          ? 'border-good bg-good-soft text-good'
-                          : wrong
-                            ? 'border-danger bg-danger-soft text-danger'
-                            : picked
-                              ? 'border-accent bg-accent-soft text-ink'
-                              : 'border-border bg-surface-2/40 text-ink hover:border-accent/50'
-                      }`}
-                    >
-                      {o}
-                    </button>
-                  )
-                })}
-              </div>
-              {submitted && <div className="mt-1.5 text-[12px] text-muted">{q.why}</div>}
+/** Questions plus answer buttons, shared by quizzes, drills and the exam. */
+function Questions({
+  questions, answers, setAnswers, result,
+}: {
+  questions: QuizQuestion[]
+  answers: Record<number, number>
+  setAnswers: (f: (a: Record<number, number>) => Record<number, number>) => void
+  result: QuizResult | null
+}) {
+  return (
+    <div className="space-y-5">
+      {questions.map((q, n) => {
+        const r = result?.results?.find((x) => x.idx === q.idx)
+        return (
+          <div key={q.idx}>
+            <div className="mb-2 flex gap-2 text-[14px] font-semibold text-ink">
+              <span>{n + 1}.</span>
+              <span className="flex-1">{q.q}</span>
+              {r && (r.correct ? <CheckCircle2 size={17} className="shrink-0 text-good" /> : <XCircle size={17} className="shrink-0 text-danger" />)}
             </div>
-          ))}
+            <div className="space-y-1.5">
+              {q.options.map((o, oi) => {
+                const picked = answers[q.idx] === oi
+                const right = r?.answer != null && oi === r.answer
+                const wrong = result && picked && r && !r.correct
+                return (
+                  <button
+                    key={oi}
+                    disabled={!!result}
+                    onClick={() => setAnswers((a) => ({ ...a, [q.idx]: oi }))}
+                    className={`block w-full rounded-[10px] border px-3 py-2 text-left text-[13px] transition-colors ${
+                      right
+                        ? 'border-good bg-good-soft text-good'
+                        : wrong
+                          ? 'border-danger bg-danger-soft text-danger'
+                          : picked
+                            ? 'border-accent bg-accent-soft text-ink'
+                            : 'border-border bg-surface-2/40 text-ink hover:border-accent/50'
+                    }`}
+                  >
+                    {o}
+                  </button>
+                )
+              })}
+            </div>
+            {r?.why && <div className="mt-1.5 text-[12px] text-muted">{r.why}</div>}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function QuizBlock({
+  it, settings, onDone, onNext,
+}: {
+  it: BootItem
+  settings: BootStatus['settings']
+  onDone: () => void
+  onNext: () => void
+}) {
+  const [questions, setQuestions] = useState<QuizQuestion[] | null>(null)
+  const [answers, setAnswers] = useState<Record<number, number>>({})
+  const [result, setResult] = useState<QuizResult | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const canTake = !it.done && !it.retry_at
+
+  useEffect(() => {
+    setQuestions(null)
+    setAnswers({})
+    setResult(null)
+    setErr(null)
+    if (canTake) getQuiz(it.item_id).then((q) => setQuestions(q.questions)).catch((e) => setErr(e.message))
+  }, [it.item_id, canTake])
+
+  const submit = async () => {
+    setBusy(true)
+    try {
+      const r = await submitQuiz(it.item_id, answers)
+      setResult(r)
+      onDone()
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  const label = it.kind === 'drill' ? 'Drill' : 'Quiz'
+
+  if (it.done && !result)
+    return (
+      <Card className="border-good/40">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-good">
+            <CheckCircle2 size={18} /> {label} passed · {it.score}%
+          </div>
+          <Button onClick={onNext}>
+            Next <ArrowRight size={15} />
+          </Button>
         </div>
+      </Card>
+    )
+
+  if (it.retry_at && !result)
+    return (
+      <Card className="border-danger/40">
+        <div className="flex items-center gap-2 text-sm font-semibold text-danger">
+          <AlertTriangle size={17} /> Locked until {fmtRetry(it.retry_at)}
+        </div>
+        <p className="mt-1 text-[13px] text-muted">
+          You did not hit {settings.pass_score}%. Reread the lesson tonight. Tomorrow you get another try.
+        </p>
+      </Card>
+    )
+
+  const allAnswered = !!questions && questions.every((q) => answers[q.idx] != null)
+
+  return (
+    <Card>
+      <h2 className="mb-1 text-base font-semibold text-ink">{label}</h2>
+      <p className="mb-4 text-[13px] text-muted">
+        {settings.pass_score}% to pass. Miss it and this locks until tomorrow. One shot a day, so read carefully.
+      </p>
+      {err && <div className="mb-3 rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] text-danger">{err}</div>}
+      {!questions ? (
+        !err && <Spinner className="h-5 w-5" />
+      ) : (
+        <Questions questions={questions} answers={answers} setAnswers={setAnswers} result={result} />
+      )}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        {result ? (
+          <div className={`text-sm font-semibold ${result.passed ? 'text-good' : 'text-danger'}`}>
+            {result.score}% ·{' '}
+            {result.passed
+              ? 'Passed.'
+              : `Not yet. ${result.retry_at ? `Locked until ${fmtRetry(result.retry_at)}.` : ''} The red ones are wrong. Reread and come back.`}
+          </div>
+        ) : (
+          <div className="text-[13px] text-faint">{allAnswered ? 'Check every answer, then submit.' : 'Answer every question.'}</div>
+        )}
+        {result ? (
+          result.passed ? (
+            <Button onClick={onNext}>
+              Next <ArrowRight size={15} />
+            </Button>
+          ) : (
+            <Link to="/academy">
+              <Button variant="outline">Back to Boot Camp</Button>
+            </Link>
+          )
+        ) : (
+          <Button onClick={submit} disabled={!allAnswered || busy}>
+            {busy ? 'Grading…' : 'Submit answers'}
+          </Button>
+        )}
+      </div>
+    </Card>
+  )
+}
+
+function ExamBlock({ it, status, onDone }: { it: BootItem; status: BootStatus; onDone: () => void }) {
+  const [questions, setQuestions] = useState<QuizQuestion[] | null>(null)
+  const [endsAt, setEndsAt] = useState<number | null>(null)
+  const [now, setNow] = useState(Date.now())
+  const [answers, setAnswers] = useState<Record<number, number>>({})
+  const [result, setResult] = useState<QuizResult | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const answersRef = useRef(answers)
+  answersRef.current = answers
+  const sentRef = useRef(false)
+  const s = status.settings
+
+  const load = async () => {
+    try {
+      const q = await getQuiz(it.item_id)
+      setQuestions(q.questions)
+      setEndsAt(q.ends_at ? new Date(q.ends_at).getTime() : null)
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+  }
+
+  // Resume an exam already in progress (a refresh does not reset the clock).
+  useEffect(() => {
+    if (status.exam_started_at && !it.done && !questions) load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status.exam_started_at])
+
+  useEffect(() => {
+    if (!endsAt || result) return
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [endsAt, result])
+
+  const submit = async () => {
+    if (sentRef.current) return
+    sentRef.current = true
+    setBusy(true)
+    try {
+      setResult(await submitQuiz(it.item_id, answersRef.current))
+      onDone()
+    } catch (e) {
+      setErr((e as Error).message)
+      sentRef.current = false
+    }
+    setBusy(false)
+  }
+
+  const left = endsAt ? Math.max(0, endsAt - now) : null
+  useEffect(() => {
+    if (left === 0 && !result) submit()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left])
+
+  const begin = async () => {
+    setBusy(true)
+    setErr(null)
+    try {
+      const r = await startExam()
+      if (r.timed_out) {
+        setErr('Your last sitting ran out of time and counts as a fail.')
+        onDone()
+      } else await load()
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  if (it.done && !result)
+    return (
+      <Card className="border-good/40">
+        <div className="flex items-center gap-2 text-sm font-semibold text-good">
+          <Award size={18} /> Final exam passed · {it.score}%
+        </div>
+      </Card>
+    )
+
+  if (it.retry_at && !result)
+    return (
+      <Card className="border-danger/40">
+        <div className="flex items-center gap-2 text-sm font-semibold text-danger">
+          <AlertTriangle size={17} /> Locked until {fmtRetry(it.retry_at)}
+        </div>
+        <p className="mt-1 text-[13px] text-muted">Go back through the drills and the lessons you found hardest. You get one sitting a day.</p>
+      </Card>
+    )
+
+  if (!questions)
+    return (
+      <Card>
+        <h2 className="mb-2 text-base font-semibold text-ink">Before you start</h2>
+        <ul className="mb-4 space-y-1.5 text-[14px] text-ink/90">
+          <li>30 scenario questions from all ten days, in random order.</li>
+          <li>{s.exam_minutes} minutes. The clock runs on the server, so refreshing or closing the page does not stop it.</li>
+          <li>When time runs out, whatever you have answered is submitted.</li>
+          <li>{s.pass_score}% to pass. That is 27 of 30.</li>
+          <li>Fail and the exam locks until tomorrow. Craig sees every score.</li>
+        </ul>
+        {err && <div className="mb-3 rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] text-danger">{err}</div>}
+        <Button onClick={begin} disabled={busy}>
+          <Timer size={15} /> Start the {s.exam_minutes} minute exam
+        </Button>
+      </Card>
+    )
+
+  const mins = left != null ? Math.floor(left / 60000) : 0
+  const secs = left != null ? Math.floor((left % 60000) / 1000) : 0
+  const answered = questions.filter((q) => answers[q.idx] != null).length
+
+  return (
+    <>
+      {!result && (
+        <div className="sticky top-0 z-10 -mx-1 flex items-center justify-between rounded-[12px] border border-border bg-surface/95 px-4 py-2.5 shadow-[var(--shadow-sm)] backdrop-blur">
+          <span className="text-[13px] text-muted">
+            {answered} of {questions.length} answered
+          </span>
+          <span className={`flex items-center gap-1.5 text-sm font-semibold tnum ${left != null && left < 5 * 60000 ? 'text-danger' : 'text-ink'}`}>
+            <Timer size={15} /> {mins}:{String(secs).padStart(2, '0')}
+          </span>
+        </div>
+      )}
+      <Card>
+        {err && <div className="mb-3 rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] text-danger">{err}</div>}
+        <Questions questions={questions} answers={answers} setAnswers={setAnswers} result={result} />
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          {submitted ? (
-            <div className={`text-sm font-semibold ${passed ? 'text-good' : 'text-danger'}`}>
-              {score}% · {passed ? (saving ? 'Saving…' : 'Passed. Lesson complete.') : `Not quite. Review the lesson and try again.`}
+          {result ? (
+            <div className={`text-sm font-semibold ${result.passed ? 'text-good' : 'text-danger'}`}>
+              {result.timed_out ? 'Time ran out. ' : ''}
+              {result.score}% · {result.passed ? 'Passed. Craig has been told.' : `Not yet. Locked until ${result.retry_at ? fmtRetry(result.retry_at) : 'tomorrow'}.`}
             </div>
           ) : (
-            <div className="text-[13px] text-faint">{allAnswered ? 'Ready when you are.' : 'Answer every question.'}</div>
+            <div className="text-[13px] text-faint">Submit when you are sure. You get one sitting today.</div>
           )}
-          {submitted && !passed ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setAnswers({})
-                setSubmitted(false)
-              }}
-            >
-              Retake quiz
-            </Button>
-          ) : !submitted ? (
-            <Button onClick={submit} disabled={!allAnswered}>Submit answers</Button>
-          ) : next ? (
-            <Button onClick={() => navigate(`/academy/${next.id}`)}>
-              Next lesson <ArrowRight size={15} />
-            </Button>
+          {result ? (
+            <Link to="/academy">
+              <Button variant="outline">Back to Boot Camp</Button>
+            </Link>
           ) : (
-            <Button onClick={() => navigate('/academy')}>Back to Academy</Button>
+            <Button onClick={submit} disabled={busy}>
+              {busy ? 'Grading…' : 'Submit exam'}
+            </Button>
           )}
         </div>
       </Card>
+    </>
+  )
+}
 
-      <div className="flex justify-between">
-        {prev ? (
-          <Link to={`/academy/${prev.id}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink">
-            <ArrowLeft size={14} /> {prev.title}
-          </Link>
+function AssignmentBlock({ it, onDone, onNext }: { it: BootItem; onDone: () => void; onNext: () => void }) {
+  const { session } = useAuth()
+  const a = findAssignment(it.item_id)
+  const [body, setBody] = useState('')
+  const [loaded, setLoaded] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const min = it.min_chars ?? a?.minChars ?? 200
+
+  useEffect(() => {
+    if (!session) return
+    supabase
+      .from('training_submissions')
+      .select('body')
+      .eq('user_id', session.user.id)
+      .eq('item_id', it.item_id)
+      .maybeSingle()
+      .then(({ data }) => {
+        setBody(data?.body ?? '')
+        setLoaded(true)
+      })
+  }, [it.item_id, session])
+
+  if (!a) return null
+  const locked = it.sub_status === 'approved' || it.sub_status === 'submitted'
+  const len = body.trim().length
+
+  const submit = async () => {
+    setBusy(true)
+    setErr(null)
+    try {
+      await submitAssignment(it.item_id, body)
+      onDone()
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <Card>
+        <h2 className="mb-2 flex items-center gap-2 text-base font-semibold text-ink">
+          <PenLine size={18} className="text-accent" /> The assignment
+        </h2>
+        <p className="text-[14px] leading-relaxed text-ink/90">{a.prompt}</p>
+        <p className="mt-3 text-[12px] text-faint">
+          Your own words. Craig reads every one and either approves it or sends it back with notes. A redo blocks the next day until it is fixed.
+        </p>
+      </Card>
+
+      {it.sub_status === 'redo' && it.feedback && (
+        <Card className="border-danger/40">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-danger">Craig sent this back</div>
+          <p className="mt-1 whitespace-pre-wrap text-[14px] text-ink">{it.feedback}</p>
+        </Card>
+      )}
+      {it.sub_status === 'approved' && (
+        <Card className="border-good/40">
+          <div className="flex items-center gap-2 text-sm font-semibold text-good">
+            <CheckCircle2 size={18} /> Approved by Craig
+          </div>
+          {it.feedback && <p className="mt-1 whitespace-pre-wrap text-[14px] text-ink">{it.feedback}</p>}
+        </Card>
+      )}
+
+      <Card>
+        {!loaded ? (
+          <Spinner className="h-5 w-5" />
         ) : (
-          <span />
+          <>
+            <Textarea rows={14} value={body} onChange={(e) => setBody(e.target.value)} disabled={locked} placeholder="Write it here…" />
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+              <span className={`text-[12px] ${len >= min ? 'text-good' : 'text-faint'}`}>
+                {len} of at least {min} characters
+              </span>
+              {err && <span className="text-[13px] text-danger">{err}</span>}
+              {it.sub_status === 'submitted' ? (
+                <div className="flex items-center gap-3">
+                  <Badge tone="info">Turned in. Waiting on Craig.</Badge>
+                  <Button onClick={onNext}>
+                    Next <ArrowRight size={15} />
+                  </Button>
+                </div>
+              ) : it.sub_status === 'approved' ? (
+                <Button onClick={onNext}>
+                  Next <ArrowRight size={15} />
+                </Button>
+              ) : (
+                <Button onClick={submit} disabled={busy || len < min}>
+                  {busy ? 'Turning in…' : it.sub_status === 'redo' ? 'Turn in the redo' : 'Turn it in'}
+                </Button>
+              )}
+            </div>
+          </>
         )}
-        {next && (
-          <Link to={`/academy/${next.id}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink">
-            {next.title} <ArrowRight size={14} />
-          </Link>
-        )}
+      </Card>
+    </>
+  )
+}
+
+// =====================================================================
+// Admin: every rep's Boot Camp, assignment reviews and role play grading
+// =====================================================================
+type Submission = { user_id: string; item_id: string; body: string; status: string; feedback: string | null; submitted_at: string }
+type Grade = { user_id: string; rp_id: string; avg: number; passed: boolean; notes: string | null; created_at: string }
+
+function TeamBootcamp() {
+  const [team, setTeam] = useState<TeamMember[]>([])
+  const [statuses, setStatuses] = useState<Record<string, BootStatus>>({})
+  const [subs, setSubs] = useState<Submission[]>([])
+  const [grades, setGrades] = useState<Grade[]>([])
+  const [grading, setGrading] = useState<{ rep: TeamMember; rp: string } | null>(null)
+
+  const load = async () => {
+    const t = (await loadTeam()).filter((m) => m.team === 'sales')
+    setTeam(t)
+    const all = await Promise.all(t.map((m) => loadStatus(m.id).then((s) => [m.id, s] as const)))
+    setStatuses(Object.fromEntries(all))
+    const [{ data: sb }, { data: gr }] = await Promise.all([
+      supabase.from('training_submissions').select('*').order('submitted_at', { ascending: false }),
+      supabase.from('training_roleplay_grades').select('*').order('created_at', { ascending: false }),
+    ])
+    setSubs((sb as Submission[]) ?? [])
+    setGrades((gr as Grade[]) ?? [])
+  }
+  useEffect(() => {
+    load()
+  }, [])
+
+  return (
+    <Card>
+      <div className="mb-1 text-base font-semibold text-ink">Your reps (admin)</div>
+      <p className="mb-4 text-[13px] text-muted">Only you see this. Review assignments and grade role plays here.</p>
+      {team.length === 0 ? (
+        <div className="text-[13px] text-muted">No sales reps yet.</div>
+      ) : (
+        <div className="space-y-5">
+          {team.map((rep) => {
+            const st = statuses[rep.id]
+            if (!st) return <Spinner key={rep.id} className="h-5 w-5" />
+            const prog = progress(st)
+            const fails = st.items.reduce((n, i) => n + Math.max(0, i.attempts - (i.done && i.kind !== 'roleplay' ? 1 : 0)), 0)
+            const cooling = st.items.filter((i) => i.retry_at)
+            const toReview = subs.filter((s) => s.user_id === rep.id && s.status === 'submitted')
+            return (
+              <div key={rep.id} className="rounded-[12px] border border-border p-4">
+                <div className="mb-2 flex flex-wrap items-center gap-3">
+                  <Avatar name={rep.name || rep.email} size={30} />
+                  <div className="flex-1">
+                    <div className="text-sm font-semibold text-ink">{rep.name || rep.email}</div>
+                    <div className="text-[12px] text-muted">
+                      {st.certified ? 'Certified' : `Day ${currentDay(st)} of ${DAYS.length}`} · {prog.done} of {prog.total} steps · {fails} failed tries
+                      {cooling.length ? ` · locked until tomorrow on ${itemTitle(cooling[0])}` : ''}
+                    </div>
+                  </div>
+                  {st.certified && (
+                    <Badge tone="good" dot>
+                      <Award size={13} /> Certified
+                    </Badge>
+                  )}
+                </div>
+                <Bar pct={prog.pct} />
+
+                {toReview.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    <div className="text-[12px] font-semibold uppercase tracking-wider text-info">Waiting on your review</div>
+                    {toReview.map((s) => (
+                      <ReviewCard key={s.item_id} rep={rep} sub={s} onDone={load} />
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-4 text-[12px] font-semibold uppercase tracking-wider text-faint">Role plays</div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {ROLE_PLAYS.map((rp) => {
+                    const item = st.items.find((i) => i.item_id === rp.id)
+                    const last = grades.find((g) => g.user_id === rep.id && g.rp_id === rp.id)
+                    return (
+                      <button
+                        key={rp.id}
+                        onClick={() => setGrading({ rep, rp: rp.id })}
+                        className={`rounded-full border px-3 py-1 text-[12px] font-medium ${
+                          item?.done ? 'border-good bg-good-soft text-good' : last ? 'border-danger/50 text-danger' : 'border-border text-muted hover:text-ink'
+                        }`}
+                      >
+                        {rp.title}
+                        {item?.done ? ' · passed' : last ? ` · ${Number(last.avg).toFixed(1)}, not yet` : ''}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      {grading && <Scorecard rep={grading.rep} rpId={grading.rp} onClose={() => setGrading(null)} onDone={load} />}
+    </Card>
+  )
+}
+
+function ReviewCard({ rep, sub, onDone }: { rep: TeamMember; sub: Submission; onDone: () => void }) {
+  const [note, setNote] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const a = findAssignment(sub.item_id)
+  const day = DAYS.find((d) => d.assignment?.id === sub.item_id)?.day
+  const act = async (status: 'approved' | 'redo') => {
+    setBusy(true)
+    setErr(null)
+    try {
+      await reviewAssignment(rep.id, sub.item_id, status, note)
+      onDone()
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(false)
+  }
+  return (
+    <div className="rounded-[10px] border border-border bg-surface-2/40 p-3">
+      <div className="text-sm font-semibold text-ink">
+        Day {day}: {a?.title}
+      </div>
+      <details className="mt-1">
+        <summary className="cursor-pointer text-[12px] text-muted">The assignment</summary>
+        <p className="mt-1 text-[12px] text-muted">{a?.prompt}</p>
+      </details>
+      <p className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-[8px] bg-surface px-3 py-2 text-[13px] text-ink">{sub.body}</p>
+      <Textarea rows={2} className="mt-2" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notes for the rep (required for a redo)" />
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <Button size="sm" onClick={() => act('approved')} disabled={busy}>
+          Approve
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => act('redo')} disabled={busy}>
+          Send back for a redo
+        </Button>
+        {err && <span className="text-[12px] text-danger">{err}</span>}
       </div>
     </div>
+  )
+}
+
+function Scorecard({ rep, rpId, onClose, onDone }: { rep: TeamMember; rpId: string; onClose: () => void; onDone: () => void }) {
+  const rp = findRolePlay(rpId)!
+  const [scores, setScores] = useState<(number | null)[]>(() => rp.criteria.map(() => null))
+  const [notes, setNotes] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const [res, setRes] = useState<{ avg: number; passed: boolean } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const filled = scores.every((s) => s != null)
+  const avg = useMemo(() => (filled ? (scores as number[]).reduce((a, b) => a + b, 0) / scores.length : null), [scores, filled])
+  const save = async () => {
+    setBusy(true)
+    setErr(null)
+    try {
+      setRes(await gradeRoleplay(rep.id, rpId, scores as number[], notes))
+      onDone()
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(false)
+  }
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`${rp.title}: ${rep.name || rep.email}`}
+      footer={
+        res ? (
+          <Button onClick={onClose}>Done</Button>
+        ) : (
+          <>
+            <Button variant="outline" onClick={onClose}>Cancel</Button>
+            <Button onClick={save} disabled={!filled || busy}>Save grade</Button>
+          </>
+        )
+      }
+    >
+      <p className="mb-4 text-[13px] text-muted">{rp.detail}</p>
+      <div className="space-y-3">
+        {rp.criteria.map((c, i) => (
+          <div key={c}>
+            <div className="mb-1 text-[13px] font-medium text-ink">{c}</div>
+            <div className="flex gap-1.5">
+              {[1, 2, 3, 4, 5].map((v) => (
+                <button
+                  key={v}
+                  disabled={!!res}
+                  onClick={() => setScores((s) => s.map((x, k) => (k === i ? v : x)))}
+                  className={`h-8 w-9 rounded-[8px] border text-[13px] font-semibold ${
+                    scores[i] === v
+                      ? v >= 4
+                        ? 'border-good bg-good-soft text-good'
+                        : v === 3
+                          ? 'border-warn bg-warn-soft text-warn'
+                          : 'border-danger bg-danger-soft text-danger'
+                      : 'border-border text-muted hover:text-ink'
+                  }`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <Textarea rows={3} className="mt-4" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What to keep doing, what to fix" disabled={!!res} />
+      <div className="mt-3 text-[13px]">
+        {res ? (
+          <span className={`font-semibold ${res.passed ? 'text-good' : 'text-danger'}`}>
+            {res.passed ? 'Passed' : 'Not yet'} · average {Number(res.avg).toFixed(1)}. {rep.name?.split(' ')[0] ?? 'The rep'} has been notified.
+          </span>
+        ) : avg != null ? (
+          <span className="text-muted">
+            Average {avg.toFixed(1)}. Passing is {BOOTCAMP.roleplayPassAvg} with nothing below {BOOTCAMP.roleplayMin}.
+          </span>
+        ) : (
+          <span className="text-faint">Score every line from 1 to 5.</span>
+        )}
+        {err && <div className="mt-1 text-danger">{err}</div>}
+      </div>
+    </Modal>
   )
 }

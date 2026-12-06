@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Database, Star, ExternalLink, Search, Hand, Lightbulb } from 'lucide-react'
+import { Plus, Database, Star, ExternalLink, Search, Hand, Lightbulb, Lock } from 'lucide-react'
+import { useBootcamp } from '../lib/bootcamp'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -43,6 +44,9 @@ export function LeadBank() {
   const { session, profile } = useAuth()
   const me = session?.user.id ?? null
   const isRep = profile?.team === 'sales'
+  // Reps cannot claim or add leads until they are certified (also enforced in the database).
+  const { status: boot } = useBootcamp(isRep ? undefined : null)
+  const bootLocked = isRep && !boot?.certified
   const [leads, setLeads] = useState<LeadBankItem[]>([])
   const [team, setTeam] = useState<TeamMember[]>([])
   const [loading, setLoading] = useState(true)
@@ -143,10 +147,22 @@ export function LeadBank() {
             Claim a lead, log every touch, always set the next follow up. Book the call and it moves to your Pipeline on its own.
           </p>
         </div>
-        <Button onClick={() => setEditing({ ...emptyLead })}>
-          <Plus size={16} /> Add lead
-        </Button>
+        {!bootLocked && (
+          <Button onClick={() => setEditing({ ...emptyLead })}>
+            <Plus size={16} /> Add lead
+          </Button>
+        )}
       </div>
+      {bootLocked && (
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-[12px] border border-warn/40 bg-warn-soft px-4 py-3 text-[13px] text-ink">
+          <Lock size={16} className="shrink-0 text-warn" />
+          <span className="flex-1">
+            <b>Locked until you are certified.</b> You can read every lead to research for Boot Camp, but claiming and adding leads opens when you
+            pass Boot Camp.
+          </span>
+          <Link to="/academy" className="font-semibold text-accent hover:underline">Go to Boot Camp</Link>
+        </div>
+      )}
 
       <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="My open leads" value={mineOpen.length} sub={`Max ${TARGETS.maxActiveClaims} at a time`} />
@@ -257,6 +273,8 @@ export function LeadBank() {
                       <span className={l.owner_id === me ? 'font-semibold text-accent' : 'text-muted'}>
                         {l.owner_id === me ? 'You' : memberName(team, l.owner_id)}
                       </span>
+                    ) : OPEN(l.status) && bootLocked ? (
+                      <span className="inline-flex items-center gap-1 text-[12px] text-faint"><Lock size={12} /> Locked</span>
                     ) : OPEN(l.status) ? (
                       <Button size="sm" variant="outline" onClick={() => claim(l)}>
                         <Hand size={14} /> Claim

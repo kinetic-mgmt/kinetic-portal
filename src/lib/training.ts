@@ -1,8 +1,9 @@
 // Kinetic Sales Academy. Written for people who have never sold before.
 // Every lesson: plain teaching, an example, key takeaways, one "do this now"
-// action inside the portal, and a short quiz (80% to pass).
+// action inside the portal, and a quiz. Quizzes live in the database (see
+// the private sales-bootcamp folder, not this public repo) so answer keys
+// never reach the browser or GitHub.
 
-export type QuizQ = { q: string; options: string[]; answer: number; why: string }
 export type Section = { heading: string; body?: string[]; bullets?: string[]; example?: { label: string; text: string } }
 export type Lesson = {
   id: string
@@ -12,11 +13,8 @@ export type Lesson = {
   sections: Section[]
   takeaways: string[]
   action: string
-  quiz: QuizQ[]
 }
 export type Module = { id: string; title: string; blurb: string; lessons: Lesson[] }
-
-export const PASS_SCORE = 80
 
 export const MODULES: Module[] = [
   // ------------------------------------------------------------------ 1
@@ -70,31 +68,6 @@ export const MODULES: Module[] = [
           'We sell time back, consistency, and attention that turns into customers.',
         ],
         action: 'Say the one sentence out loud three times, then text it to Craig from memory.',
-        quiz: [
-          {
-            q: 'Which description of Kinetic is best for a prospect?',
-            options: [
-              'A full service omnichannel digital marketing agency leveraging content synergy',
-              'A done for you social media and brand studio for founder led businesses',
-              'A company that gets you more followers',
-              'A software tool for scheduling posts',
-            ],
-            answer: 1,
-            why: 'Simple and accurate wins. Jargon loses people, and we never promise follower counts.',
-          },
-          {
-            q: 'Which of these is our ideal client?',
-            options: ['A Fortune 500 company with an in house team', 'The owner of a 25 person roofing company who has never posted a job site video', 'A college student starting a hobby page', 'A government agency'],
-            answer: 1,
-            why: 'Established, owner led businesses like Bank on Brooke, OWL and SRS are our sweet spot.',
-          },
-          {
-            q: 'Can you share a current client\'s private results on a sales call?',
-            options: ['Yes, it helps close', 'Only if the prospect asks', 'No, only what is in an approved case study', 'Yes, if you round the numbers'],
-            answer: 2,
-            why: 'Client data is confidential. Use only approved case studies.',
-          },
-        ],
       },
       {
         id: 'm1l2',
@@ -134,26 +107,6 @@ export const MODULES: Module[] = [
           'If it is not logged in the portal, it did not happen.',
         ],
         action: 'Open the Sales Pipeline and read the guidance at the top of each column.',
-        quiz: [
-          {
-            q: 'A qualified owner wants to move forward. What do you do?',
-            options: ['Send them a contract you wrote', 'Book Craig\'s closing call live and fill in "Hand off to Craig" on the deal', 'Tell them to email the delivery team', 'Invoice them'],
-            answer: 1,
-            why: 'Craig runs the close and sends every agreement. You hand off.',
-          },
-          {
-            q: 'Why log every call and email in the portal?',
-            options: ['Craig likes reports', 'It is your commission record and the team\'s memory', 'It is optional', 'Only for big deals'],
-            answer: 1,
-            why: 'If it is not in the portal, it did not happen, including your commission.',
-          },
-          {
-            q: 'When does your sign on bonus vest?',
-            options: ['The day they sign', 'After the client\'s first paid month', 'After the client completes three paid months', 'At the end of the year'],
-            answer: 2,
-            why: 'Three paid months, then it pays in the next commission run.',
-          },
-        ],
       },
       {
         id: 'm1l3',
@@ -204,32 +157,6 @@ export const MODULES: Module[] = [
           'Clients who stay are worth far more than clients who leave, so sell honestly.',
         ],
         action: 'Open the Commissions page and use the calculator to see what 3 Growth clients pay you.',
-        quiz: [
-          {
-            q: 'Your first client signs Starter at $1,500 a month. What is your sign on bonus?',
-            options: ['$75', '$750', '$1,500', '$150'],
-            answer: 1,
-            why: 'Tier 1 is 50% of the first month: $750.',
-          },
-          {
-            q: 'Same client, what is your monthly residual?',
-            options: ['$75', '$150', '$750', '$15'],
-            answer: 0,
-            why: 'Tier 1 residual is 5% of $1,500 = $75 a month.',
-          },
-          {
-            q: 'A client cancels after two paid months. What happens?',
-            options: ['You owe money back', 'No sign on bonus, but you keep residual already earned', 'You still get the full bonus', 'You lose everything'],
-            answer: 1,
-            why: 'Bonus needs 3 paid months. Earned residual is yours.',
-          },
-          {
-            q: 'Why does selling honestly make you more money?',
-            options: ['It does not', 'Happy clients stay, and residual pays every month they stay', 'Craig pays a honesty bonus', 'Honest deals close faster every time'],
-            answer: 1,
-            why: 'Residual rewards clients who stick. Overpromising creates cancellations.',
-          },
-        ],
       },
     ],
   },
@@ -268,25 +195,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Curious and honest beats pushy.', 'Recommend only what fits.', 'Promise the work, never guaranteed results.'],
         action: 'Write down, in one sentence, why a busy owner is better off with Kinetic. Keep it near your desk.',
-        quiz: [
-          {
-            q: 'A prospect asks: "Can you guarantee I will get 5,000 followers?" Best answer?',
-            options: [
-              'Yes, easily',
-              'We cannot guarantee follower counts, but here is exactly what we will deliver and how we measure progress every month',
-              'Probably',
-              'Only on the Pro plan',
-            ],
-            answer: 1,
-            why: 'Promise the work and the reporting, never specific outcomes.',
-          },
-          {
-            q: 'A prospect clearly does not need us. What do you do?',
-            options: ['Push harder', 'Tell them honestly and leave the door open', 'Offer a huge discount', 'Ignore it'],
-            answer: 1,
-            why: 'Honesty builds trust and future referrals.',
-          },
-        ],
       },
       {
         id: 'm2l2',
@@ -324,26 +232,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Results come from activity.', '30 touches, 3 conversations a day, 3 calls booked a week.', 'Track it in My Day every day.'],
         action: 'Open My Day and look at your target bars. That is your scoreboard.',
-        quiz: [
-          {
-            q: 'What do you control most directly?',
-            options: ['Who says yes', 'Your daily activity', 'The client\'s budget', 'The economy'],
-            answer: 1,
-            why: 'Focus on activity. Results follow.',
-          },
-          {
-            q: 'What is a "touch"?',
-            options: ['Only a closed deal', 'Any outreach: call, email, text, DM', 'Only phone calls', 'A meeting in person'],
-            answer: 1,
-            why: 'Every outreach attempt counts as a touch.',
-          },
-          {
-            q: 'What is the daily touch target?',
-            options: ['5', '10', '30', '100'],
-            answer: 2,
-            why: '30 touches a day keeps your pipeline full.',
-          },
-        ],
       },
       {
         id: 'm2l3',
@@ -374,20 +262,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['No is normal and not personal.', 'Time block your outreach daily.', 'Count touches, not wins.'],
         action: 'Put a recurring 2 hour outreach block on your calendar for every weekday.',
-        quiz: [
-          {
-            q: 'A prospect is rude on the phone. You should:',
-            options: ['Argue back', 'Thank them, log it as not interested, and move on', 'Call back to explain', 'Post about it online'],
-            answer: 1,
-            why: 'Stay professional, log it, keep moving.',
-          },
-          {
-            q: 'What makes a good day?',
-            options: ['Only a closed deal', 'Hitting your activity targets', 'Zero rejections', 'Sending one perfect email'],
-            answer: 1,
-            why: 'Activity is the scoreboard you control.',
-          },
-        ],
       },
     ],
   },
@@ -426,12 +300,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Starter $1,500, Growth $2,500, Pro $4,000.', 'Growth is the default recommendation.', 'Everything is month to month.'],
         action: 'Without looking, write the price and three features of each package. Check yourself against the Scripts page.',
-        quiz: [
-          { q: 'Price of Growth?', options: ['$1,500', '$2,500', '$4,000', '$2,000'], answer: 1, why: 'Growth is $2,500 a month.' },
-          { q: 'Which package includes content shoot coordination?', options: ['Starter', 'Growth', 'Pro', 'All of them'], answer: 2, why: 'Shoot coordination is a Pro feature.' },
-          { q: 'Which package should you anchor on by default?', options: ['Starter', 'Growth', 'Pro', 'Whatever is cheapest'], answer: 1, why: 'Start at Growth and only move off it for a reason.' },
-          { q: 'How long is the contract?', options: ['12 months', '6 months', 'Month to month', '3 months minimum'], answer: 2, why: 'All packages are month to month.' },
-        ],
       },
       {
         id: 'm3l2',
@@ -465,10 +333,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Add ons solve specific needs they mentioned.', 'Campaigns are a low commitment way in.', 'Prices outside the rate card need Craig\'s approval.'],
         action: 'Pick one lead in the Lead Bank and write which package plus add on you would guess fits them, and why.',
-        quiz: [
-          { q: 'When should you offer an add on?', options: ['Always offer all of them', 'When it solves something they told you', 'Never', 'Only on Pro'], answer: 1, why: 'Tie add ons to real needs.' },
-          { q: 'Can you offer a custom discount on your own?', options: ['Yes', 'No, custom pricing needs Craig\'s approval', 'Up to 50%', 'Only on Starter'], answer: 1, why: 'Stick to the rate card. Craig approves anything custom.' },
-        ],
       },
       {
         id: 'm3l3',
@@ -498,20 +362,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Anchor on Growth.', 'Recommend one package with reasons tied to what they said.', 'Step down only if needed.'],
         action: 'Read the Package Picker on the Scripts page.',
-        quiz: [
-          {
-            q: 'An HVAC owner wants Reels, Stories and DMs handled on 3 platforms. Recommend:',
-            options: ['Starter', 'Growth', 'Pro', 'A two week campaign'],
-            answer: 1,
-            why: 'Video, stories, engagement on 3 platforms is Growth.',
-          },
-          {
-            q: 'What is better on a call?',
-            options: ['Show all three packages and let them pick', 'Recommend one package with your reasons', 'Avoid talking about price', 'Send the price list by email and wait'],
-            answer: 1,
-            why: 'A confident single recommendation helps people decide.',
-          },
-        ],
       },
     ],
   },
@@ -632,54 +482,6 @@ export const MODULES: Module[] = [
           'Talk about customers, time and reputation. Never followers.',
         ],
         action: 'Find 5 new leads (at least 3 like Bank on Brooke, the rest like OWL or SRS), add them to the Lead Bank with the owner\'s name, and score each one with the checklist.',
-        quiz: [
-          {
-            q: 'The best person to contact at a roofing company is:',
-            options: ['The receptionist', 'The owner', 'Their current marketing agency', 'Anyone who answers'],
-            answer: 1,
-            why: 'Owners decide and sign. Find them by name before you reach out.',
-          },
-          {
-            q: 'Which lead is MOST like our favorite client, Bank on Brooke?',
-            options: [
-              'A loan officer who closes 80 loans a year, has 150 five star reviews, and posts only rate graphics',
-              'A national bank\'s corporate marketing department',
-              'A new crypto startup',
-              'A coffee shop',
-            ],
-            answer: 0,
-            why: 'A proven producer whose name is the brand, with a great reputation and a weak, impersonal social presence.',
-          },
-          {
-            q: 'Which lead is most like OWL?',
-            options: ['A food truck', 'An insurance agency that sells workers comp to local employers', 'A teenage gaming streamer', 'A national retail chain'],
-            answer: 1,
-            why: 'OWL style businesses sell trusted services to other business owners.',
-          },
-          {
-            q: 'Which lead is most like SRS?',
-            options: ['An HVAC company with 4 trucks and 300 Google reviews and no Instagram videos', 'A new candle shop on Etsy', 'A Fortune 500 manufacturer', 'A franchise location whose corporate office runs all marketing'],
-            answer: 0,
-            why: 'Owner run trade, established, big tickets, great work nobody is showing.',
-          },
-          {
-            q: 'An owner asks how many followers you will get them. Best answer:',
-            options: [
-              '"We guarantee 10,000 followers."',
-              '"Followers are not the goal. The goal is that when people check you out before calling, they see a company they trust."',
-              '"Lots."',
-              '"I do not know."',
-            ],
-            answer: 1,
-            why: 'Owners buy customers, time and reputation. Never promise follower counts.',
-          },
-          {
-            q: 'A local franchise owner says corporate handles all their marketing. You:',
-            options: ['Push harder', 'Thank them, mark it Dead or ask Craig, and move on', 'Call corporate pretending to be them', 'Offer a discount'],
-            answer: 1,
-            why: 'If the owner cannot hire us, it is not a lead.',
-          },
-        ],
       },
       {
         id: 'm4l1',
@@ -719,11 +521,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Claim before you work.', 'Highest fit score first.', 'Every open lead has a follow up date.'],
         action: 'Claim your first 10 leads, starting with the highest fit scores.',
-        quiz: [
-          { q: 'Another rep owns a lead you like. You:', options: ['Work it anyway', 'Leave it alone, or ask Craig', 'Release it', 'Email them both'], answer: 1, why: 'Never work a lead someone else owns.' },
-          { q: 'Which lead do you work first?', options: ['Newest', '5 star fit score', 'Alphabetical', 'Random'], answer: 1, why: 'Fit score first.' },
-          { q: 'What must every open lead have?', options: ['A phone number', 'A next follow up date', 'A closed deal', 'Three emails sent'], answer: 1, why: 'Dates drive My Day.' },
-        ],
       },
       {
         id: 'm4l2',
@@ -759,20 +556,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['One specific, true observation.', 'Five minutes of research per lead.', 'Never guess emails or buy lists.'],
         action: 'Write a fresh angle for 3 of your claimed leads and save it in the angle field.',
-        quiz: [
-          {
-            q: 'Which is the best angle?',
-            options: [
-              '"Your business looks great!"',
-              '"You have 200 five star reviews about your service but have not posted on Instagram since spring."',
-              '"Everyone needs social media."',
-              '"We are the best agency."',
-            ],
-            answer: 1,
-            why: 'Specific, true, points to the gap.',
-          },
-          { q: 'You cannot find their email. You should:', options: ['Guess first@company.com', 'Buy a list', 'Call or DM instead', 'Skip outreach forever'], answer: 2, why: 'Real contact info only. Switch channels.' },
-        ],
       },
       {
         id: 'm4l3',
@@ -936,59 +719,6 @@ export const MODULES: Module[] = [
           'Ask Craig before naming a client to a prospect.',
         ],
         action: 'Pick one Bank on Brooke style lead, one OWL style lead and one SRS style lead from your list. Write a first line for each using the examples above, and save them in the angle field.',
-        quiz: [
-          {
-            q: 'A loan officer asks if you can post "Rates as low as 5.5 percent this week!" for them. You:',
-            options: ['Post it, they asked', 'Do not promise rates. Loop in Craig on what their compliance allows', 'Make the number lower to get attention', 'Ignore them'],
-            answer: 1,
-            why: 'Lending is regulated. Never promise rates; Craig handles compliance.',
-          },
-          {
-            q: 'Why are Bank on Brooke style producers our favorite clients?',
-            options: [
-              'They have the most followers',
-              'They decide fast, pay from their own commissions, and their whole business runs on people knowing and trusting them',
-              'They never ask questions',
-              'They only need one post a month',
-            ],
-            answer: 1,
-            why: 'The person is the brand, so consistent content directly drives their pipeline.',
-          },
-          {
-            q: 'An insurance agency owner says all their business comes from referrals. Best next question:',
-            options: [
-              '"Great, so you do not need us?"',
-              '"What happens to your growth if referrals slow down for six months?"',
-              '"How many followers do you have?"',
-              '"Can I talk to your marketing person?"',
-            ],
-            answer: 1,
-            why: 'It makes the risk of relying only on referrals real, without arguing.',
-          },
-          {
-            q: 'The best content for a roofing company is usually:',
-            options: ['Stock photos of houses', 'Before and after job site videos and crew spotlights', 'Motivational quotes', 'Memes'],
-            answer: 1,
-            why: 'Real work builds trust and gets calls.',
-          },
-          {
-            q: 'A remodeler says $2,500 a month is a lot. You:',
-            options: [
-              'Drop the price right away',
-              'Tie it to one job: "You said an average remodel is $40,000. How many extra jobs a year would make this worth it?"',
-              'Promise 10 new jobs a month',
-              'Hang up',
-            ],
-            answer: 1,
-            why: 'Show the ROI math on one customer. Never promise results.',
-          },
-          {
-            q: 'Can you tell a prospect "we do the marketing for Superior Roofing"?',
-            options: ['Yes, always', 'Ask Craig first', 'Only on Fridays', 'Only if they are a roofer'],
-            answer: 1,
-            why: 'Client names and results are shared only with Craig\'s okay.',
-          },
-        ],
       },
     ],
   },
@@ -1031,21 +761,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Four sentences max.', 'Open with the angle.', 'Write like a human. Rewrite every first line.'],
         action: 'Draft a first touch email for your highest fit lead using the Scripts page, then log it.',
-        quiz: [
-          {
-            q: 'What should the first line of a cold email be?',
-            options: ['Your company history', 'The specific angle about their business', 'Your pricing', '"I hope this finds you well"'],
-            answer: 1,
-            why: 'Lead with the specific observation.',
-          },
-          { q: 'Ideal length?', options: ['One long paragraph', 'Four short sentences', 'A full page', 'Just a link'], answer: 1, why: 'Short gets read.' },
-          {
-            q: 'Why avoid robotic, buzzword emails?',
-            options: ['They are too short', 'People spot them and lose trust', 'Craig does not like them', 'They cost more'],
-            answer: 1,
-            why: 'Trust is everything in a cold email.',
-          },
-        ],
       },
       {
         id: 'm5l2',
@@ -1086,21 +801,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Ask permission for 30 seconds.', 'Angle, what we do, a question.', 'Always book a specific time.'],
         action: 'Practice the opener out loud 5 times, then make 5 real calls today and log each one.',
-        quiz: [
-          {
-            q: 'Best way to open a cold call?',
-            options: ['Launch straight into the pitch', 'Ask permission for 30 seconds', 'Ask "Is this a bad time?"', 'Read the price list'],
-            answer: 1,
-            why: 'Permission lowers their guard.',
-          },
-          { q: 'Ideal voicemail length?', options: ['Under 20 seconds', '1 minute', '2 minutes', 'Do not leave one'], answer: 0, why: 'Short and clear, then follow with email.' },
-          {
-            q: 'How do you book the call?',
-            options: ['"Let me know when you are free"', '"Does Tuesday or Thursday work better?"', '"I will email you sometime"', '"Call me back"'],
-            answer: 1,
-            why: 'Offer two specific options.',
-          },
-        ],
       },
       {
         id: 'm5l3',
@@ -1136,16 +836,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Day 0, day 4, day 10.', 'Two follow ups max, then Dead.', 'Mix channels.'],
         action: 'Set follow up dates on every lead you touched this week using the 4d and 1w buttons.',
-        quiz: [
-          { q: 'How many follow ups after the first touch?', options: ['As many as it takes', 'Two max', 'Zero', 'Ten'], answer: 1, why: 'Two follow ups max, then mark Dead.' },
-          { q: 'When is the first follow up?', options: ['Same day', 'Day 4', 'Day 30', 'Never'], answer: 1, why: 'Day 4, then day 10.' },
-          {
-            q: 'Before DMing on Instagram you should:',
-            options: ['Send 5 DMs in a row', 'Engage genuinely with one of their posts', 'Tag them in a post', 'Comment "check your DMs"'],
-            answer: 1,
-            why: 'Warm the DM with a genuine comment first.',
-          },
-        ],
       },
     ],
   },
@@ -1188,16 +878,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Prep for 10 minutes.', 'Six parts, every time.', 'They talk 70%.', 'Log and recap within 10 minutes.'],
         action: 'Read the full Discovery Call script on the Scripts page twice.',
-        quiz: [
-          { q: 'Who should talk most on discovery?', options: ['You', 'The prospect, about 70%', 'Craig', 'Equal'], answer: 1, why: 'Listen more than you talk.' },
-          { q: 'What happens right after the call?', options: ['Nothing', 'Log notes, set next step and date, send recap', 'Wait for them to call', 'Move to Closed Won'], answer: 1, why: 'Within 10 minutes, always.' },
-          {
-            q: 'Why set an agenda at the start?',
-            options: ['To sound formal', 'It makes them comfortable and gives you permission to recommend', 'It is required by law', 'To fill time'],
-            answer: 1,
-            why: 'Agenda builds trust and frames the recommendation.',
-          },
-        ],
       },
       {
         id: 'm6l2',
@@ -1237,26 +917,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Use the core eight.', 'Go one level deeper.', 'Ask about budget and the decision maker on every call.'],
         action: 'Role play the core eight with a friend or Craig and log it as a note.',
-        quiz: [
-          {
-            q: 'A prospect says "We are just not consistent." Best next move?',
-            options: ['Pitch Growth immediately', '"Tell me more about that."', 'Change the subject', 'Quote the price'],
-            answer: 1,
-            why: 'Dig deeper before recommending.',
-          },
-          {
-            q: 'Why ask who else is involved in the decision?',
-            options: ['To be polite', 'Deals die when the real decision maker is not involved', 'For the CRM', 'You do not need to'],
-            answer: 1,
-            why: 'Talk to whoever can say yes.',
-          },
-          {
-            q: 'Best way to ask about budget?',
-            options: ['Never ask', 'Share our range and ask if it fits what they expected', '"What is your budget?" at the start', 'Ask by email later'],
-            answer: 1,
-            why: 'Give the range and check fit.',
-          },
-        ],
       },
     ],
   },
@@ -1298,20 +958,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Summarize in their words.', 'One recommendation, features tied to pain.', 'Say the price, then be quiet.'],
         action: 'Write a recommendation script for one of your real leads based on what you know so far.',
-        quiz: [
-          {
-            q: 'What do you do right after stating the price?',
-            options: ['Offer a discount', 'Stay quiet and let them respond', 'Explain all add ons', 'Apologize for the cost'],
-            answer: 1,
-            why: 'Silence lets them think.',
-          },
-          {
-            q: 'Why summarize their pain before recommending?',
-            options: ['To fill time', 'It proves you listened and makes the recommendation obviously relevant', 'It is required', 'To delay price'],
-            answer: 1,
-            why: 'People buy when they feel understood.',
-          },
-        ],
       },
       {
         id: 'm7l2',
@@ -1338,14 +984,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Use their numbers.', 'Time is money for owners.', 'Doing nothing has a cost.'],
         action: 'Add the question "What is a new customer worth to you?" to your discovery notes template.',
-        quiz: [
-          {
-            q: 'Best way to show value?',
-            options: ['Promise 10 new clients a month', 'Use their own numbers to show what one customer is worth', 'Compare to other agencies\' prices', 'Avoid the topic'],
-            answer: 1,
-            why: 'Their math, not our promises.',
-          },
-        ],
       },
     ],
   },
@@ -1385,15 +1023,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Objections mean interest.', 'Listen, Acknowledge, Explore, Respond.', 'Find the real concern before answering.'],
         action: 'Memorize LAER. Write it on a sticky note on your monitor.',
-        quiz: [
-          { q: 'What does the E in LAER stand for?', options: ['Explain', 'Explore', 'Escalate', 'Exit'], answer: 1, why: 'Explore: ask to find the real concern.' },
-          {
-            q: 'Why acknowledge before responding?',
-            options: ['To agree with them', 'It shows respect and lowers defensiveness', 'To stall', 'It is optional'],
-            answer: 1,
-            why: 'People listen once they feel heard.',
-          },
-        ],
       },
       {
         id: 'm8l2',
@@ -1417,32 +1046,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Every common objection has a proven answer.', 'Always end with a next step and a date.', 'Never invent discounts.'],
         action: 'Practice all 10 out loud. Ask Craig to fire them at you in a role play.',
-        quiz: [
-          {
-            q: '"Send me some information." Best response?',
-            options: ['Email the price sheet and wait', '"What would you want to see in it?" then book a short follow up', '"No"', 'Send every document we have'],
-            answer: 1,
-            why: 'Always attach a next step.',
-          },
-          {
-            q: '"I do not want a long contract." You say:',
-            options: ['"We require 12 months"', '"There is none, every package is month to month"', '"Let me ask Craig"', '"Then we cannot help"'],
-            answer: 1,
-            why: 'Month to month is a strength.',
-          },
-          {
-            q: '"Can you do it cheaper?" You:',
-            options: ['Offer 30% off', 'Explain pricing is the same for everyone and match the package to budget', 'End the call', 'Promise a discount next month'],
-            answer: 1,
-            why: 'No invented discounts. Step down packages if needed.',
-          },
-          {
-            q: '"I need to talk to my partner." Best move?',
-            options: ['Wait for them to call back', 'Offer to join that conversation and book it', 'Lower the price', 'Mark Closed Lost'],
-            answer: 1,
-            why: 'Get in front of the real decision maker.',
-          },
-        ],
       },
     ],
   },
@@ -1511,32 +1114,6 @@ export const MODULES: Module[] = [
           'Share the price range. Never discount or customize.',
         ],
         action: 'Write the 8 READY checks on a sticky note next to your screen.',
-        quiz: [
-          {
-            q: 'Who marks a deal Closed Won?',
-            options: ['You', 'Craig', 'The client', 'Whoever is free'],
-            answer: 1,
-            why: 'Craig runs the close. The portal only lets Craig move deals past With Craig.',
-          },
-          {
-            q: 'When Craig closes your deal, who gets the commission?',
-            options: ['Craig', 'You, the deal owner', 'Split 50/50', 'Nobody'],
-            answer: 1,
-            why: 'You stay the owner, so the sign on bonus and residual are yours.',
-          },
-          {
-            q: 'An office manager loves the idea and wants to meet Craig. Ready to hand off?',
-            options: ['Yes, book it', 'Not yet. Get to the owner first', 'Yes, and skip the form', 'Send them a contract'],
-            answer: 1,
-            why: 'Check 1 is the owner. Craig should meet the person who decides.',
-          },
-          {
-            q: 'A prospect asks for a 20 percent discount. You say:',
-            options: ['"Sure"', '"That is exactly what Craig covers. Let\'s get you on his calendar."', '"No way"', '"I will give you 10"'],
-            answer: 1,
-            why: 'Pricing decisions belong to Craig.',
-          },
-        ],
       },
       {
         id: 'm9l2',
@@ -1579,31 +1156,6 @@ export const MODULES: Module[] = [
           'Confirm the day before. Let Craig lead the call.',
         ],
         action: 'Read the four handoff scripts on the Scripts page (Discovery Call group), then practice the booking line out loud.',
-        quiz: [
-          {
-            q: 'When should you book the closing call with Craig?',
-            options: ['Later by email', 'Live, while you are still on the phone with them', 'After Craig approves', 'Never, Craig books it'],
-            answer: 1,
-            why: 'Booking live keeps momentum. Emails get lost.',
-          },
-          {
-            q: 'Which handoff note is best?',
-            options: [
-              '"Good lead, wants social."',
-              '"Owner Mike wants crews busy in winter, pays about $3,000 a month for leads and hates it, average roof $14,000, worried about being locked in."',
-              '"Call him."',
-              '"Seems nice."',
-            ],
-            answer: 1,
-            why: 'Their words, the pain, the value of a customer and the concerns.',
-          },
-          {
-            q: 'You join the closing call. Your role is:',
-            options: ['Run the whole call', 'Introduce Craig, then let him lead and take notes', 'Stay silent and leave camera off', 'Negotiate the price'],
-            answer: 1,
-            why: 'Warm intro, then Craig leads.',
-          },
-        ],
       },
       {
         id: 'm9l3',
@@ -1624,10 +1176,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Craig closes and sends the agreement.', 'The client shows up in My Clients.', 'Check in every 14 days for 90 days.'],
         action: 'Open Commissions and My Clients so you know where to look after your first close.',
-        quiz: [
-          { q: 'After a close, who sends the agreement?', options: ['You', 'Craig', 'The client', 'The delivery team'], answer: 1, why: 'Craig sends every agreement.' },
-          { q: 'Can you take a client\'s card number to speed things up?', options: ['Yes', 'No, never', 'Only for Pro', 'If they insist'], answer: 1, why: 'You never handle payment details.' },
-        ],
       },
     ],
   },
@@ -1663,10 +1211,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['My Day first, every morning.', 'Log as you go.', 'End the day at zero overdue.'],
         action: 'Run this routine tomorrow, start to finish.',
-        quiz: [
-          { q: 'First thing every morning?', options: ['Check social media', 'Open My Day and work due follow ups', 'Claim 50 leads', 'Email Craig'], answer: 1, why: 'Due follow ups come first.' },
-          { q: 'When do you log a touch?', options: ['End of week', 'Right after it happens', 'Only if they reply', 'Never'], answer: 1, why: 'Log as you go.' },
-        ],
       },
       {
         id: 'm10l2',
@@ -1693,16 +1237,6 @@ export const MODULES: Module[] = [
         ],
         takeaways: ['Seven golden rules.', 'When in doubt, ask Craig.'],
         action: 'Read the rules one more time, then take the quiz.',
-        quiz: [
-          { q: 'Can you buy an email list to speed up outreach?', options: ['Yes', 'No', 'Only small lists', 'If Craig is busy'], answer: 1, why: 'Real public contact info only.' },
-          { q: 'A lead has not replied after 3 touches. You:', options: ['Keep emailing weekly', 'Mark it Dead', 'Call 5 times a day', 'Give it to another rep'], answer: 1, why: 'Two follow ups max.' },
-          {
-            q: 'Can you take your leads with you if you leave Kinetic?',
-            options: ['Yes, you found them', 'No, client and prospect data stays with Kinetic', 'Only the dead ones', 'Only with permission from the lead'],
-            answer: 1,
-            why: 'Data stays with Kinetic, and your agreement includes a nonsolicitation clause.',
-          },
-        ],
       },
     ],
   },
@@ -1747,11 +1281,6 @@ export const MODULES: Module[] = [
           'Clients leave when they feel forgotten or cannot see results.',
         ],
         action: 'Open My Clients and look at when each check in is due.',
-        quiz: [
-          { q: 'How often do you check in during the first 90 days?', options: ['Never, Craig handles it', 'Every 14 days', 'Once a quarter', 'Only when they complain'], answer: 1, why: 'Every 14 days early on, then every 30.' },
-          { q: 'The most common reason a client leaves is:', options: ['The weather', 'They feel forgotten or cannot see results', 'Too many posts', 'The logo'], answer: 1, why: 'Silence and invisible results drive churn.' },
-          { q: 'Your residual is paid:', options: ['Once, at signing', 'Every month the client keeps paying', 'Only in December', 'Only if you upsell'], answer: 1, why: 'It is monthly and stops when they leave.' },
-        ],
       },
       {
         id: 'm11l2',
@@ -1799,23 +1328,9 @@ export const MODULES: Module[] = [
           'Unhappy client: listen, log At risk, loop in Craig the same day.',
         ],
         action: 'Read the Client check ins scripts on the Scripts page.',
-        quiz: [
-          { q: 'A client says they are frustrated with slow edits. You:', options: ['Offer a discount', 'Explain why they are wrong', 'Thank them, log At risk, get Craig on it today', 'Wait until the next check in'], answer: 2, why: 'Listen, flag it, loop in Craig, follow up in 3 days.' },
-          { q: 'The magic question is:', options: ['"Want to upgrade?"', '"Is there anything you wish we were doing more of?"', '"Are you happy?"', '"Can you pay early?"'], answer: 1, why: 'It surfaces problems and upsell openings without pushing.' },
-          { q: 'A happy client mentions a friend who needs help. You:', options: ['Ignore it', 'Log a referral and ask for an intro', 'Tell the friend to google us', 'Ask for a finder fee'], answer: 1, why: 'Referrals are the warmest leads you will ever get.' },
-        ],
       },
     ],
   },
-]
-
-// Live role plays Craig signs off before a rep is certified.
-export const ROLE_PLAYS = [
-  { id: 'rp_coldcall', title: 'Cold call role play', detail: 'Permission opener, angle, one question, book a specific time. Craig plays a busy owner.' },
-  { id: 'rp_discovery', title: 'Discovery call role play', detail: 'All six parts, the core eight questions, budget and decision maker, ends with a next step.' },
-  { id: 'rp_objections', title: 'Objection gauntlet', detail: 'Craig fires 5 random objections. Use LAER on each.' },
-  { id: 'rp_handoff', title: 'Handoff role play', detail: 'Summarize the discovery call, share the price range, book Craig live, then fill in the handoff form. Craig grades the form.' },
-  { id: 'rp_portal', title: 'Portal walkthrough', detail: 'Claim a lead, log a touch, set a follow up, move a deal, read My Day and Commissions.' },
 ]
 
 export const ALL_LESSONS = MODULES.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleId: m.id, moduleTitle: m.title })))

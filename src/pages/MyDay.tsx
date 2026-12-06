@@ -19,7 +19,7 @@ import {
   type SalesActivity,
   type TeamMember,
 } from '../lib/sales'
-import { ALL_LESSONS } from '../lib/training'
+import { useBootcamp, currentDay, progress, itemTitle, fmtRetry, DAYS } from '../lib/bootcamp'
 import { LeadBankForm } from './LeadBank'
 import { DealForm } from './SalesPipeline'
 import { ClientCare, HealthBadge, DueLabel } from './MyClients'
@@ -62,12 +62,15 @@ export function MyDay() {
   const { session, profile } = useAuth()
   const me = session?.user.id ?? null
   const isAdmin = profile?.role === 'admin'
+  const { status: bootAll } = useBootcamp()
+  const boot = profile?.team === 'sales' ? bootAll : null
+  const bootNext = boot?.items.find((i) => i.kind !== 'roleplay' && i.unlocked && !i.done && !i.retry_at)
+  const bootRetry = boot?.items.find((i) => i.kind !== 'roleplay' && !i.done && i.retry_at)?.retry_at
   const [loading, setLoading] = useState(true)
   const [acts, setActs] = useState<SalesActivity[]>([])
   const [leads, setLeads] = useState<LeadBankItem[]>([])
   const [deals, setDeals] = useState<SalesDeal[]>([])
   const [team, setTeam] = useState<TeamMember[]>([])
-  const [doneLessons, setDoneLessons] = useState<Set<string>>(new Set())
   const [openLead, setOpenLead] = useState<LeadBankItem | null>(null)
   const [openDeal, setOpenDeal] = useState<SalesDeal | null>(null)
   const [clients, setClients] = useState<SalesClient[]>([])
@@ -80,15 +83,13 @@ export function MyDay() {
       supabase.from('sales_activities').select('*').gte('created_at', weekStart),
       supabase.from('lead_bank').select('*').not('owner_id', 'is', null),
       supabase.from('sales_deals').select('*'),
-      supabase.from('training_progress').select('lesson_id').eq('user_id', me),
       loadTeam(),
       loadMyClients(),
-    ]).then(([a, l, d, t, tm, cl]) => {
+    ]).then(([a, l, d, tm, cl]) => {
       setClients(isAdmin ? cl.filter((c) => c.owner_id === me) : cl)
       setActs((a.data as SalesActivity[]) ?? [])
       setLeads((l.data as LeadBankItem[]) ?? [])
       setDeals((d.data as SalesDeal[]) ?? [])
-      setDoneLessons(new Set(((t.data as { lesson_id: string }[]) ?? []).map((r) => r.lesson_id)))
       setTeam(tm)
       setLoading(false)
     })
@@ -126,8 +127,6 @@ export function MyDay() {
     .filter((d) => d.stage === 'With Craig' || (isAdmin && d.stage === 'Proposal' && d.handoff))
     .filter((d) => isAdmin || d.owner_id === me)
     .sort((a, b) => (a.closing_call_at ?? '').localeCompare(b.closing_call_at ?? ''))
-  const nextLesson = ALL_LESSONS.find((l) => !doneLessons.has(l.id))
-  const lessonPct = Math.round((ALL_LESSONS.filter((l) => doneLessons.has(l.id)).length / ALL_LESSONS.length) * 100)
 
   const hour = new Date().getHours()
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
@@ -291,18 +290,27 @@ export function MyDay() {
             </div>
           </Card>
 
-          {nextLesson && (
-            <Card>
+          {boot && !boot.certified && (
+            <Card className="border-accent/50">
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <GraduationCap size={17} className="text-accent" /> Sales Academy · {lessonPct}% done
+                <GraduationCap size={17} className="text-accent" /> Boot Camp · Day {currentDay(boot)} of {DAYS.length}
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
-                <div className="h-full rounded-full [background-image:var(--grad)]" style={{ width: `${lessonPct}%` }} />
+                <div className="h-full rounded-full [background-image:var(--grad)]" style={{ width: `${progress(boot).pct}%` }} />
               </div>
-              <div className="mt-3 text-[13px] text-muted">Up next: {nextLesson.title}</div>
-              <Link to={`/academy/${nextLesson.id}`} className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
-                Keep going <ArrowRight size={14} />
-              </Link>
+              {bootNext ? (
+                <>
+                  <div className="mt-3 text-[13px] text-muted">Up next: {itemTitle(bootNext)}</div>
+                  <Link to={`/academy/${bootNext.item_id}`} className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
+                    Keep going <ArrowRight size={14} />
+                  </Link>
+                </>
+              ) : bootRetry ? (
+                <div className="mt-3 text-[13px] text-danger">Locked until {fmtRetry(bootRetry)}. Reread and come back.</div>
+              ) : (
+                <div className="mt-3 text-[13px] text-muted">Today is done. The next day opens tomorrow morning.</div>
+              )}
+              <div className="mt-2 text-[12px] text-faint">The Lead Bank unlocks when you are certified.</div>
             </Card>
           )}
 
