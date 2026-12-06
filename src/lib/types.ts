@@ -367,6 +367,7 @@ export const SALES_STAGES = [
   'Lead',
   'Contacted',
   'Discovery',
+  'With Craig',
   'Proposal',
   'Closed Won',
   'Closed Lost',
@@ -396,6 +397,9 @@ export type SalesDeal = {
   next_step_date?: string | null
   closed_at?: string | null
   lost_reason?: string | null
+  handoff?: Handoff | null
+  handoff_at?: string | null
+  closing_call_at?: string | null
   tier_at_close?: number | null
   created_at: string
   updated_at: string
@@ -424,6 +428,9 @@ export type LeadBankItem = {
   last_touch_at?: string | null
   next_follow_up?: string | null
   touch_count?: number | null
+  target_type?: string | null
+  fit_note?: string | null
+  fit_score_before?: number | null
   created_at: string
   updated_at: string
 }
@@ -480,4 +487,21 @@ export type Sponsor = {
   notes: string | null
   created_at: string
   updated_at: string
+}
+
+// What a rep hands Craig when a deal is ready to close.
+export type Handoff = {
+  decision_maker: string
+  spoke_with_owner: boolean
+  looks_like: string
+  wants: string
+  pain: string
+  customer_value: string
+  heard_price: string
+  timeline: string
+  package_lean: string
+  best_contact: string
+  concerns: string
+  notes: string
+  rep_on_call: boolean
 }

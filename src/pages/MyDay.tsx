@@ -116,11 +116,16 @@ export function MyDay() {
     .sort((a, b) => (a.next_follow_up ?? '').localeCompare(b.next_follow_up ?? '') || (b.fit_score ?? 0) - (a.fit_score ?? 0))
   const myDeals = deals.filter((d) => d.owner_id === me)
   const dealsDue = myDeals
-    .filter((d) => d.stage !== 'Closed Won' && d.stage !== 'Closed Lost' && (!d.next_step_date || d.next_step_date <= today))
+    .filter((d) => ['Lead', 'Contacted', 'Discovery'].includes(d.stage) && (!d.next_step_date || d.next_step_date <= today))
     .sort((a, b) => (a.next_step_date ?? '').localeCompare(b.next_step_date ?? ''))
   const clientsDue = clients
     .filter((c) => checkInDue(c) || c.last_health === 'at_risk')
     .sort((a, b) => (a.last_health === 'at_risk' ? -1 : 0) - (b.last_health === 'at_risk' ? -1 : 0) || (a.next_check_in ?? '').localeCompare(b.next_check_in ?? ''))
+  // Deals reps have handed to Craig to close.
+  const handoffs = deals
+    .filter((d) => d.stage === 'With Craig' || (isAdmin && d.stage === 'Proposal' && d.handoff))
+    .filter((d) => isAdmin || d.owner_id === me)
+    .sort((a, b) => (a.closing_call_at ?? '').localeCompare(b.closing_call_at ?? ''))
   const nextLesson = ALL_LESSONS.find((l) => !doneLessons.has(l.id))
   const lessonPct = Math.round((ALL_LESSONS.filter((l) => doneLessons.has(l.id)).length / ALL_LESSONS.length) * 100)
 
@@ -181,6 +186,36 @@ export function MyDay() {
           <b>Today's tip:</b> {tip}
         </span>
       </div>
+
+      {handoffs.length > 0 && (
+        <Card pad={false}>
+          <div className="flex items-center justify-between px-5 py-4">
+            <h2 className="text-sm font-semibold text-ink">
+              {isAdmin ? `Handoffs waiting on you (${handoffs.length})` : `With Craig (${handoffs.length})`}
+            </h2>
+            <span className="text-[12px] text-faint">{isAdmin ? 'Reps booked these closing calls for you' : 'Craig is closing these. Stay close and share anything you hear.'}</span>
+          </div>
+          <div className="divide-y divide-border border-t border-border">
+            {handoffs.map((d) => (
+              <button key={d.id} onClick={() => setOpenDeal(d)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-surface-2/60">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold text-ink">{d.name}</div>
+                  <div className="truncate text-[12px] text-muted">
+                    {isAdmin ? `From ${memberName(team, d.owner_id)} · ` : ''}
+                    {d.handoff?.wants ?? ''}
+                  </div>
+                </div>
+                <Badge tone={d.stage === 'With Craig' ? 'info' : 'warn'}>{d.stage}</Badge>
+                <span className="w-36 text-right text-[12px] font-semibold text-ink">
+                  {d.closing_call_at
+                    ? new Date(d.closing_call_at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+                    : 'No call booked'}
+                </span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {clientsDue.length > 0 && (
         <Card pad={false}>
@@ -276,11 +311,15 @@ export function MyDay() {
             <div className="mt-3 grid grid-cols-2 gap-3 text-[13px]">
               <div>
                 <div className="text-faint">Open deals</div>
-                <b className="text-lg text-ink">{myDeals.filter((d) => d.stage !== 'Closed Won' && d.stage !== 'Closed Lost').length}</b>
+                <b className="text-lg text-ink">{myDeals.filter((d) => ['Lead', 'Contacted', 'Discovery'].includes(d.stage)).length}</b>
               </div>
               <div>
                 <div className="text-faint">Clients closed</div>
                 <b className="text-lg text-good">{myDeals.filter((d) => d.stage === 'Closed Won').length}</b>
+              </div>
+              <div>
+                <div className="text-faint">With Craig</div>
+                <b className="text-lg text-info">{myDeals.filter((d) => d.stage === 'With Craig' || d.stage === 'Proposal').length}</b>
               </div>
               <div>
                 <div className="text-faint">Active clients</div>

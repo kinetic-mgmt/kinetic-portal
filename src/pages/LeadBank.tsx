@@ -11,7 +11,7 @@ import {
 } from '../lib/types'
 import { shortDate, relDays } from '../lib/format'
 import { leadBankTone } from '../lib/stages'
-import { TARGETS, loadTeam, memberName, todayISO, type TeamMember } from '../lib/sales'
+import { TARGETS, TARGET_TYPES, targetRank, targetType, loadTeam, memberName, todayISO, type TeamMember } from '../lib/sales'
 import { ActivityLog } from '../components/ActivityLog'
 import { Button, Spinner, Modal, Field, Input, Select, Textarea, Badge, EmptyState, Stat } from '../components/ui'
 
@@ -52,6 +52,7 @@ export function LeadBank() {
   const [status, setStatus] = useState<string>('')
   const [industry, setIndustry] = useState<string>('')
   const [minFit, setMinFit] = useState<string>('')
+  const [ttype, setTtype] = useState<string>('')
   const [flash, setFlash] = useState<string | null>(null)
 
   const load = () =>
@@ -84,13 +85,15 @@ export function LeadBank() {
       if (status && l.status !== status) return false
       if (industry && l.industry !== industry) return false
       if (minFit && (l.fit_score ?? 0) < Number(minFit)) return false
+      if (ttype === '' && l.target_type === 'skip') return false
+      if (ttype && ttype !== 'all' && l.target_type !== ttype) return false
       if (needle) {
         const hay = `${l.name} ${l.contact_name ?? ''} ${l.location ?? ''} ${l.email ?? ''} ${l.angle ?? ''}`.toLowerCase()
         if (!hay.includes(needle)) return false
       }
       return true
-    })
-  }, [leads, q, status, industry, minFit, view, me, today])
+    }).sort((a, b) => (b.fit_score ?? 0) - (a.fit_score ?? 0) || targetRank(a.target_type) - targetRank(b.target_type))
+  }, [leads, q, status, industry, minFit, ttype, view, me, today])
 
   const claim = async (l: LeadBankItem) => {
     if (!me) return
@@ -189,6 +192,13 @@ export function LeadBank() {
             <option key={s} value={s}>{s}</option>
           ))}
         </Select>
+        <Select value={ttype} onChange={(e) => setTtype(e.target.value)} className="!w-auto min-w-[170px]" title="Which kind of client this lead looks like">
+          <option value="">Good fits (hide not a fit)</option>
+          {TARGET_TYPES.map((t) => (
+            <option key={t.key} value={t.key}>{t.label}</option>
+          ))}
+          <option value="all">Everything</option>
+        </Select>
         <Select value={minFit} onChange={(e) => setMinFit(e.target.value)} className="!w-auto min-w-[120px]">
           <option value="">Any fit</option>
           <option value="5">5 only</option>
@@ -226,7 +236,14 @@ export function LeadBank() {
                     <div className="font-semibold text-ink">{l.name}</div>
                     {l.location && <div className="text-xs text-faint">{l.location}</div>}
                   </td>
-                  <td className="px-4 py-3 text-muted">{l.industry ?? '—'}</td>
+                  <td className="px-4 py-3 text-muted">
+                    <div>{l.industry ?? '—'}</div>
+                    {targetType(l.target_type) && (
+                      <div className="mt-1">
+                        <Badge tone={targetType(l.target_type)!.tone}>{targetType(l.target_type)!.short}</Badge>
+                      </div>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <div className="text-ink">{l.contact_name ?? '—'}</div>
                     {l.email && <div className="text-xs text-faint">{l.email}</div>}
@@ -337,6 +354,7 @@ export function LeadBankForm({
       social: f.social || null,
       location: f.location || null,
       fit_score: f.fit_score ? Number(f.fit_score) : null,
+      target_type: f.target_type || null,
       angle: f.angle || null,
       week_label: f.week_label || null,
       next_follow_up: f.next_follow_up || null,
@@ -435,6 +453,13 @@ export function LeadBankForm({
         </div>
       )}
 
+      {!isNew && targetType(f.target_type) && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
+          <Badge tone={targetType(f.target_type)!.tone}>{targetType(f.target_type)!.label}</Badge>
+          <span className="text-muted">{f.fit_note || targetType(f.target_type)!.hint}</span>
+        </div>
+      )}
+
       {!isNew && f.angle && (
         <div className="mb-4 flex gap-3 rounded-[12px] border border-warn/30 bg-warn-soft px-4 py-3">
           <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" />
@@ -474,7 +499,15 @@ export function LeadBankForm({
             ))}
           </Select>
         </Field>
-        <Field label="Fit score (1 to 5)">
+        <Field label="Looks like" hint="Which of our model clients this lead is most like">
+          <Select value={f.target_type ?? ''} onChange={(e) => set('target_type', e.target.value)}>
+            <option value="">Not sure yet</option>
+            {TARGET_TYPES.map((t) => (
+              <option key={t.key} value={t.key}>{t.label}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Fit score (1 to 5)" hint="5 = like Bank on Brooke. Use the Ideal Client checklist.">
           <Select value={f.fit_score ?? ''} onChange={(e) => set('fit_score', e.target.value)}>
             <option value="">—</option>
             {[5, 4, 3, 2, 1].map((n) => (

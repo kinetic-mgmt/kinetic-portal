@@ -105,8 +105,8 @@ export const MODULES: Module[] = [
           {
             heading: 'What you own',
             body: [
-              'You are the person who turns a stranger into a client. You find the right businesses, start conversations, run the discovery call, recommend the right package, and get the yes.',
-              'You do NOT write contracts, set prices outside the rate card, or deliver the work. Craig sends the agreement, and the Kinetic delivery team does the content.',
+              'You are the person who turns a stranger into a qualified opportunity. You find the right owners, start conversations, run the discovery call, qualify them, and book them with Craig, who closes. When Craig closes your deal, the commission is yours.',
+              'You do NOT write proposals or contracts, set prices, or deliver the work. Craig closes and sends the agreement, and the Kinetic delivery team does the content.',
             ],
           },
           {
@@ -115,9 +115,9 @@ export const MODULES: Module[] = [
               '1. Find. Claim leads in the Lead Bank or add businesses you find yourself.',
               '2. Reach out. Short, personal message that leads with something specific about their business.',
               '3. Discovery call. Learn their goals, pain, and budget. Listen more than you talk.',
-              '4. Recommend. Match them to Starter, Growth or Pro, plus add ons if needed.',
-              '5. Hand to Craig. Message him: "[Client] wants [package]." Move the deal to Closed Won.',
-              '6. Delivery team meets the client. Craig runs the welcome call.',
+              '4. Qualify and recommend. Confirm the 8 READY checks, share the price range, and suggest a likely package.',
+              '5. Hand off to Craig. Book his closing call live, then click "Hand off to Craig" on the deal. Craig closes.',
+              '6. Craig marks it Closed Won and sends the agreement. Your commission is calculated automatically.',
               '7. Stay close for 3 months. Check in. That is when your sign on bonus vests.',
             ],
           },
@@ -129,17 +129,17 @@ export const MODULES: Module[] = [
           },
         ],
         takeaways: [
-          'You find, start conversations, run discovery, recommend, and close.',
+          'You find, start conversations, run discovery and qualify. Craig closes. You earn the commission.',
           'Craig sends contracts. Delivery does the work. You stay close for 3 months.',
           'If it is not logged in the portal, it did not happen.',
         ],
         action: 'Open the Sales Pipeline and read the guidance at the top of each column.',
         quiz: [
           {
-            q: 'A prospect says yes to Growth. What do you do?',
-            options: ['Send them a contract you wrote', 'Message Craig "[Client] wants Growth" and move the deal to Closed Won', 'Tell them to email the delivery team', 'Invoice them'],
+            q: 'A qualified owner wants to move forward. What do you do?',
+            options: ['Send them a contract you wrote', 'Book Craig\'s closing call live and fill in "Hand off to Craig" on the deal', 'Tell them to email the delivery team', 'Invoice them'],
             answer: 1,
-            why: 'Craig sends every agreement and sets the billing date.',
+            why: 'Craig runs the close and sends every agreement. You hand off.',
           },
           {
             q: 'Why log every call and email in the portal?',
@@ -1246,7 +1246,7 @@ export const MODULES: Module[] = [
   {
     id: 'm7',
     title: 'Recommending and Presenting Price',
-    blurb: 'How to make a recommendation people say yes to.',
+    blurb: 'How to recommend a package and share the price range with confidence, so Craig walks into a warm closing call.',
     lessons: [
       {
         id: 'm7l1',
@@ -1431,78 +1431,183 @@ export const MODULES: Module[] = [
   // ------------------------------------------------------------------ 9
   {
     id: 'm9',
-    title: 'Closing and the Handoff',
-    blurb: 'Ask for the business, hand off cleanly, and keep clients for the long run.',
+    title: 'Handing Off to Craig',
+    blurb: 'You open the door and qualify. Craig closes. How to know a deal is ready, book Craig, and make the handoff feel seamless.',
     lessons: [
       {
         id: 'm9l1',
-        title: 'Asking for the business',
-        minutes: 7,
-        summary: 'Most new reps never actually ask. You will.',
+        title: 'How our team sells: you open, Craig closes',
+        minutes: 9,
+        summary: 'Your job is to find the right owners, start real conversations, qualify them, and book a closing call with Craig. Craig runs the proposal and the close. You still earn the full commission.',
         sections: [
           {
-            heading: 'Just ask',
-            body: ['If you did discovery well and they are nodding along, ask a direct question: "Want to get started?" or "Shall we get you on the calendar for the 1st?"'],
+            heading: 'Why we sell this way',
+            body: [
+              'Owners like to buy from the founder. Craig builds every plan personally, knows exactly what the team can deliver, and can make decisions on price and custom work on the spot. You are new to sales, so you focus on what wins deals in the first place: finding the right people, getting real conversations, and qualifying them well.',
+              'You stay the owner of the deal from start to finish. When Craig closes it, the sign on bonus and the residual are yours, exactly as the pay sheet says.',
+            ],
           },
           {
-            heading: 'Closing questions that work',
-            bullets: ['"Does Growth feel like the right fit?"', '"Would you like to start on the 1st or the 15th?"', '"Is there anything stopping us from getting started today?"'],
+            heading: 'Who does what',
+            bullets: [
+              'YOU: find and research leads, reach out, book and run the discovery call, qualify, share the starting price range, book Craig\'s closing call, fill in the handoff, send the intro email, confirm the call.',
+              'CRAIG: runs the closing call, builds and sends the proposal, handles pricing, custom requests and the contract, and marks the deal Closed Won.',
+              'BOTH: after the close, Craig links the client to you, and you check in every 14 days to keep them happy.',
+            ],
           },
           {
-            heading: 'If they are not ready',
-            body: ['Never leave without a next step and a date: "When should we talk again, Tuesday or Thursday?" Log it in the deal\'s Next step and date.'],
+            heading: 'A deal is READY for Craig when',
+            bullets: [
+              '1. OWNER: you spoke directly with the owner or the person whose name is the brand.',
+              '2. FIT: they look like Bank on Brooke, OWL or SRS.',
+              '3. WANT: they told you what they want, in their own words.',
+              '4. PAIN: you know why now, and what happens if nothing changes.',
+              '5. VALUE: you know what one customer is worth to them.',
+              '6. PRICE: they have heard our starting range ($1,500 to $4,000 a month) and did not run.',
+              '7. TIMELINE: they want to start within about 90 days.',
+              '8. BOOKED: the closing call is on Craig\'s calendar, booked live with them.',
+            ],
+          },
+          {
+            heading: 'NOT ready yet',
+            bullets: [
+              'You only spoke with an assistant or office manager.',
+              'They said "just send me some info."',
+              'They have not heard any price yet.',
+              'They want to start "sometime next year."',
+              'In these cases keep working the deal yourself: follow up, ask the missing questions, then hand off.',
+            ],
+          },
+          {
+            heading: 'Talking about price before Craig',
+            body: [
+              'Always share the range so Craig never walks into a surprise: "Our packages start at $1,500 a month, and most owners like you land around $2,500. Craig will tailor the exact plan."',
+              'Never offer discounts, custom prices, free extras or contract terms. If they ask, use the transition script: "That is exactly what Craig covers. Let\'s get you on his calendar."',
+            ],
           },
         ],
-        takeaways: ['Always ask.', 'Use a direct closing question.', 'No yes means a booked next step.'],
-        action: 'Write your favorite closing question on your sticky note under LAER.',
+        takeaways: [
+          'You open and qualify. Craig closes. The commission is still yours.',
+          'Ready = owner, fit, want, pain, value, price heard, timeline, call booked.',
+          'Share the price range. Never discount or customize.',
+        ],
+        action: 'Write the 8 READY checks on a sticky note next to your screen.',
         quiz: [
-          { q: 'A prospect is nodding and positive. You:', options: ['Wait for them to offer', 'Ask "Want to get started?"', 'Send more info', 'End the call'], answer: 1, why: 'Ask for the business.' },
-          { q: 'They are not ready yet. You must leave with:', options: ['Nothing', 'A next step and a date', 'A discount', 'A promise to call sometime'], answer: 1, why: 'Every deal needs a next step.' },
+          {
+            q: 'Who marks a deal Closed Won?',
+            options: ['You', 'Craig', 'The client', 'Whoever is free'],
+            answer: 1,
+            why: 'Craig runs the close. The portal only lets Craig move deals past With Craig.',
+          },
+          {
+            q: 'When Craig closes your deal, who gets the commission?',
+            options: ['Craig', 'You, the deal owner', 'Split 50/50', 'Nobody'],
+            answer: 1,
+            why: 'You stay the owner, so the sign on bonus and residual are yours.',
+          },
+          {
+            q: 'An office manager loves the idea and wants to meet Craig. Ready to hand off?',
+            options: ['Yes, book it', 'Not yet. Get to the owner first', 'Yes, and skip the form', 'Send them a contract'],
+            answer: 1,
+            why: 'Check 1 is the owner. Craig should meet the person who decides.',
+          },
+          {
+            q: 'A prospect asks for a 20 percent discount. You say:',
+            options: ['"Sure"', '"That is exactly what Craig covers. Let\'s get you on his calendar."', '"No way"', '"I will give you 10"'],
+            answer: 1,
+            why: 'Pricing decisions belong to Craig.',
+          },
         ],
       },
       {
         id: 'm9l2',
-        title: 'The handoff and the first 90 days',
-        minutes: 7,
+        title: 'The warm handoff, step by step',
+        minutes: 9,
+        summary: 'A great handoff feels like one smooth conversation to the client. A sloppy one loses deals you already won.',
+        sections: [
+          {
+            heading: 'The 7 steps',
+            bullets: [
+              '1. On the discovery call, summarize what you heard and recommend a likely package.',
+              '2. Book Craig\'s closing call LIVE, while you are still on the phone. Use Craig\'s calendar link. Read the time back to them.',
+              '3. Within 1 hour, open the deal and click "Hand off to Craig." Fill in every field. Craig gets an alert, and the deal moves to With Craig.',
+              '4. Send the double intro email (Scripts, Discovery Call) to the client with Craig copied.',
+              '5. The day before, text the client to confirm the call.',
+              '6. If Craig asks you to join the call: introduce Craig warmly, then let him lead. Take notes. Speak when he invites you.',
+              '7. After the call, Craig updates the deal. If he sends a proposal he may ask you to follow up. Do what he asks, nothing more.',
+            ],
+          },
+          {
+            heading: 'What makes the handoff form great',
+            body: [
+              'Craig reads it right before the call. Write it like you are briefing him in the hallway: their words, their pain, what one customer is worth, and every concern you heard. "Owner wants more leads" is useless. "Mike wants his crews busy in winter; he pays HomeAdvisor about $3,000 a month and hates it; average roof is $14,000" wins deals.',
+            ],
+          },
+          {
+            heading: 'Never',
+            bullets: [
+              'Send a contract, invoice or proposal yourself.',
+              'Promise anything that is not in a package.',
+              'Take payment details.',
+              'Book Craig without filling in the handoff.',
+              'Disappear after the handoff. The client still knows you, so stay warm.',
+            ],
+          },
+        ],
+        takeaways: [
+          'Book Craig live on the call.',
+          'Handoff form plus double intro email within 1 hour.',
+          'Confirm the day before. Let Craig lead the call.',
+        ],
+        action: 'Read the four handoff scripts on the Scripts page (Discovery Call group), then practice the booking line out loud.',
+        quiz: [
+          {
+            q: 'When should you book the closing call with Craig?',
+            options: ['Later by email', 'Live, while you are still on the phone with them', 'After Craig approves', 'Never, Craig books it'],
+            answer: 1,
+            why: 'Booking live keeps momentum. Emails get lost.',
+          },
+          {
+            q: 'Which handoff note is best?',
+            options: [
+              '"Good lead, wants social."',
+              '"Owner Mike wants crews busy in winter, pays about $3,000 a month for leads and hates it, average roof $14,000, worried about being locked in."',
+              '"Call him."',
+              '"Seems nice."',
+            ],
+            answer: 1,
+            why: 'Their words, the pain, the value of a customer and the concerns.',
+          },
+          {
+            q: 'You join the closing call. Your role is:',
+            options: ['Run the whole call', 'Introduce Craig, then let him lead and take notes', 'Stay silent and leave camera off', 'Negotiate the price'],
+            answer: 1,
+            why: 'Warm intro, then Craig leads.',
+          },
+        ],
+      },
+      {
+        id: 'm9l3',
+        title: 'After Craig closes: your first 90 days',
+        minutes: 6,
         summary: 'How the yes turns into a happy client, and how your bonus vests.',
         sections: [
           {
             heading: 'Step by step',
             bullets: [
-              '1. Tell the client: "Great. Craig, our founder, will send the agreement today and set your start date, the 1st or the 15th."',
-              '2. Move the deal to Closed Won in the portal. Make sure the package and monthly value are right. Your commission is calculated automatically, and Craig is notified.',
-              '3. Message Craig: "[Client] wants [package]." Include anything special they asked for.',
-              '4. Send the client a short thank you email.',
-              '5. The delivery team runs a welcome call. Join if invited.',
-              '6. Check in with the client once a month for the first 3 months. Log each check in.',
+              '1. Craig marks the deal Closed Won. Your commission is calculated automatically. You will see it on Commissions.',
+              '2. Craig sends the agreement and links the new client to you. They appear in My Clients.',
+              '3. Send the client a short thank you message (Scripts, New client thank you).',
+              '4. The delivery team runs a welcome call. Join if invited.',
+              '5. Check in every 14 days for the first 90 days. Log each one. Your sign on bonus vests after their third paid month.',
             ],
           },
-          {
-            heading: 'Never',
-            bullets: ['Send your own contract or invoice.', 'Promise anything not in the package without Craig\'s approval.', 'Take payment details from a client.'],
-          },
         ],
-        takeaways: ['Closed Won in the portal plus a message to Craig.', 'Craig sends the contract.', 'Monthly check ins for 3 months.'],
-        action: 'Read the "Handoff to Craig" template on the Scripts page.',
+        takeaways: ['Craig closes and sends the agreement.', 'The client shows up in My Clients.', 'Check in every 14 days for 90 days.'],
+        action: 'Open Commissions and My Clients so you know where to look after your first close.',
         quiz: [
-          {
-            q: 'After a yes, who sends the agreement?',
-            options: ['You', 'Craig', 'The client', 'The delivery team'],
-            answer: 1,
-            why: 'Craig sends every agreement.',
-          },
-          {
-            q: 'A new client asks for an extra platform for free. You:',
-            options: ['Say yes to keep them happy', 'Explain it is a $300 add on, or check with Craig', 'Ignore it', 'Cancel the deal'],
-            answer: 1,
-            why: 'No unapproved promises.',
-          },
-          {
-            q: 'Can you take a client\'s card number to speed things up?',
-            options: ['Yes', 'No, never', 'Only for Pro', 'If they insist'],
-            answer: 1,
-            why: 'You never handle payment details.',
-          },
+          { q: 'After a close, who sends the agreement?', options: ['You', 'Craig', 'The client', 'The delivery team'], answer: 1, why: 'Craig sends every agreement.' },
+          { q: 'Can you take a client\'s card number to speed things up?', options: ['Yes', 'No, never', 'Only for Pro', 'If they insist'], answer: 1, why: 'You never handle payment details.' },
         ],
       },
     ],
@@ -1690,6 +1795,7 @@ export const ROLE_PLAYS = [
   { id: 'rp_coldcall', title: 'Cold call role play', detail: 'Permission opener, angle, one question, book a specific time. Craig plays a busy owner.' },
   { id: 'rp_discovery', title: 'Discovery call role play', detail: 'All six parts, the core eight questions, budget and decision maker, ends with a next step.' },
   { id: 'rp_objections', title: 'Objection gauntlet', detail: 'Craig fires 5 random objections. Use LAER on each.' },
+  { id: 'rp_handoff', title: 'Handoff role play', detail: 'Summarize the discovery call, share the price range, book Craig live, then fill in the handoff form. Craig grades the form.' },
   { id: 'rp_portal', title: 'Portal walkthrough', detail: 'Claim a lead, log a touch, set a follow up, move a deal, read My Day and Commissions.' },
 ]
 

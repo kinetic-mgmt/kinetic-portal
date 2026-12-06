@@ -14,6 +14,7 @@ import { salesStageBar } from '../lib/stages'
 import { STAGE_GUIDE, PACKAGE_PRICES, tierFor, loadTeam, memberName, type TeamMember } from '../lib/sales'
 import { notifyAdmins } from '../lib/notify'
 import { ActivityLog } from '../components/ActivityLog'
+import { HandoffForm, HandoffSummary } from '../components/HandoffForm'
 import { Button, Spinner, Modal, Field, Input, Select, Textarea, Badge, EmptyState, Stat } from '../components/ui'
 
 const emptyDeal: Partial<SalesDeal> = { name: '', stage: 'Lead', commission_paid: 'Not yet' }
@@ -69,6 +70,10 @@ export async function closeWon(deal: Partial<SalesDeal>, ownerName: string): Pro
   return null
 }
 
+// Once a deal reaches these stages only Craig moves it.
+const CRAIG_STAGES: SalesStage[] = ['With Craig', 'Proposal', 'Closed Won']
+const REP_STAGES: SalesStage[] = ['Lead', 'Contacted', 'Discovery', 'Closed Lost']
+
 export function SalesPipeline() {
   const { session, profile } = useAuth()
   const me = session?.user.id ?? null
@@ -81,6 +86,7 @@ export function SalesPipeline() {
   const [overStage, setOverStage] = useState<SalesStage | null>(null)
   const [owner, setOwner] = useState<string>(isRep ? 'me' : '')
   const [flash, setFlash] = useState<string | null>(null)
+  const [handing, setHanding] = useState<SalesDeal | null>(null)
 
   const load = () =>
     supabase
@@ -102,6 +108,11 @@ export function SalesPipeline() {
   const moveTo = async (id: string, stage: SalesStage) => {
     const d = deals.find((x) => x.id === id)
     if (!d || d.stage === stage) return
+    if (isRep) {
+      if (CRAIG_STAGES.includes(d.stage)) return setFlash(`${d.name} is with Craig now. He moves it from here.`)
+      if (stage === 'With Craig') return setHanding(d)
+      if (CRAIG_STAGES.includes(stage)) return setFlash('Craig runs the proposal and the close. Use "Hand off to Craig" when the deal is qualified.')
+    }
     if (stage === 'Closed Won') {
       const err = await closeWon(d, memberName(team, d.owner_id))
       setFlash(err ?? `${d.name} closed. Craig has been notified to send the contract.`)
@@ -264,6 +275,17 @@ export function SalesPipeline() {
           onChanged={load}
         />
       )}
+      {handing && (
+        <HandoffForm
+          deal={handing}
+          onClose={() => setHanding(null)}
+          onDone={(m) => {
+            setHanding(null)
+            setFlash(m)
+            load()
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -287,6 +309,9 @@ export function DealForm({
   const [f, setF] = useState<Partial<SalesDeal>>(deal)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [handoff, setHandoff] = useState(false)
+  const lockedForRep = !isAdmin && CRAIG_STAGES.includes((deal.stage ?? 'Lead') as SalesStage)
+  const canHandOff = !!deal.id && ['Lead', 'Contacted', 'Discovery'].includes(deal.stage ?? 'Lead')
   const [clientList, setClientList] = useState<{ id: string; name: string; company: string | null }[]>([])
   useEffect(() => {
     if (isAdmin && deal.stage === 'Closed Won')
@@ -366,6 +391,7 @@ export function DealForm({
   }
 
   return (
+    <>
     <Modal
       open
       onClose={onClose}
@@ -379,11 +405,18 @@ export function DealForm({
             </Button>
           )}
           <Button variant="ghost" onClick={onClose}>Close</Button>
+          {canHandOff && (
+            <Button variant="outline" onClick={() => setHandoff(true)} disabled={busy}>
+              Hand off to Craig
+            </Button>
+          )}
           <Button onClick={save} disabled={busy}>{busy ? 'Saving…' : isNew ? 'Add deal' : 'Save'}</Button>
         </>
       }
     >
       {err && <div className="mb-4 rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] text-danger">{err}</div>}
+
+      <HandoffSummary deal={deal} />
 
       <div className="mb-4 flex gap-3 rounded-[12px] border border-info/30 bg-info-soft px-4 py-3">
         <Compass size={18} className="mt-0.5 shrink-0 text-info" />
@@ -404,8 +437,20 @@ export function DealForm({
           <Input value={f.name ?? ''} onChange={(e) => set('name', e.target.value)} placeholder="Acme Co" />
         </Field>
         <Field label="Stage">
-          <Select value={f.stage ?? 'Lead'} onChange={(e) => set('stage', e.target.value as SalesStage)}>
-            {SALES_STAGES.map((s) => (
+          <Select
+            value={f.stage ?? 'Lead'}
+            disabled={lockedForRep}
+            onChange={(e) => {
+              if (e.target.value === 'With Craig' && deal.stage !== 'With Craig') {
+                if (canHandOff) setHandoff(true)
+                return
+              }
+              set('stage', e.target.value as SalesStage)
+            }}
+          >
+            {SALES_STAGES.filter(
+              (s) => isAdmin || REP_STAGES.includes(s) || s === deal.stage || (s === 'With Craig' && canHandOff),
+            ).map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
           </Select>
@@ -513,5 +558,16 @@ export function DealForm({
         </div>
       )}
     </Modal>
+    {handoff && (
+      <HandoffForm
+        deal={{ ...deal, ...f }}
+        onClose={() => setHandoff(false)}
+        onDone={(m) => {
+          setHandoff(false)
+          onSaved(m)
+        }}
+      />
+    )}
+    </>
   )
 }

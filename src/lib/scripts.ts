@@ -194,22 +194,50 @@ If they ask what it is about:
 "Besides you, who else is involved in a decision like this?"
 BUDGET: "Our packages run from $1,500 to $4,000 a month depending on volume and video. Is that in the range you were thinking?"
 
-5. RECOMMEND (7 min)
-"Let me make sure I have this right: [goals], [pain], [cost]. Did I miss anything?"
-"Based on that, I recommend [Package]. [Feature tied to goal]. [Feature tied to pain]. [Feature tied to goal]. It is [price] a month, month to month."
-(Stop talking.)
-"How does that sound?"
+5. SUMMARIZE (3 min)
+"Let me make sure I have this right: [goals], [pain], [what one customer is worth]. Did I miss anything?"
+"From what you told me, [Package] is probably the right fit, and Craig will tailor it to you."
 
-6. NEXT STEP (3 min)
-YES: "Great. Craig, our founder, will send the agreement today. Would you like to start on the 1st or the 15th?"
-NOT YET: "What do you want to be sure about?" Then: "Let's put 15 minutes on the calendar to finish this. Tuesday or Thursday?"
+6. BOOK CRAIG (5 min)
+"The next step is a 30 minute call with Craig, our founder. He builds the plan for every client personally and will show you exactly what we would do for [Business]. Let's grab a time right now while we are both here."
+Open Craig's calendar and book it together, live. Read the time back: "You are set for [day] at [time]. You will get an invite, and I will send a quick intro email to you and Craig today."
+NOT READY: "What do you want to be sure about before you meet Craig?" Answer it, or set a follow up date.
 
-AFTER: log it as a Meeting, write notes, set next step and date, send the recap email within 1 hour.`,
+AFTER (within 1 hour): log it as a Meeting, click "Hand off to Craig" on the deal and fill in every field, then send the double intro email.`,
+      },
+      {
+        id: 'handoff_intro',
+        title: 'Double intro email (you, the client and Craig)',
+        when: 'Within 1 hour of booking the closing call. CC Craig.',
+        text: `Subject: [Client first name], meet Craig
+
+Hi [Client first name],
+
+Thanks again for the time today. As promised, I am connecting you with Craig Rogers, the founder of Kinetic. You two are set for [day] at [time].
+
+Craig, [Client first name] runs [Business]. [One sentence on what they want, in their words.]
+
+[Client first name], Craig will walk you through exactly what we would build for you. Talk soon.
+
+[Your name]
+Kinetic Management`,
+      },
+      {
+        id: 'handoff_confirm',
+        title: 'Confirm the closing call (text, day before)',
+        when: 'The day before the call with Craig.',
+        text: `Hi [Client first name], [Your name] from Kinetic. Just confirming your call with Craig tomorrow at [time]. He is looking forward to it. Anything you want him to come ready with?`,
+      },
+      {
+        id: 'handoff_transition',
+        title: 'Moving them to Craig (on the call)',
+        when: 'When they ask about price details, contracts or custom work.',
+        text: `That is a great question, and it is exactly what Craig covers. He builds every plan personally, so you get the right answer instead of my guess. Let's get you on his calendar. Does [day] or [day] work better?`,
       },
       {
         id: 'handoff',
-        title: 'Handoff message to Craig',
-        when: 'The moment they say yes. Also move the deal to Closed Won.',
+        title: 'Quick note to Craig (if he needs it fast)',
+        when: 'Only if something is urgent. The "Hand off to Craig" form on the deal is the main handoff.',
         text: `[Client business] wants [Package] at [price]/mo.
 Contact: [Name], [email], [phone]
 Start: [1st or 15th]

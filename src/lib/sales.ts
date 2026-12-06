@@ -83,8 +83,8 @@ export const OUTCOMES: Record<ActivityKind, { key: string; label: string }[]> = 
   meeting: [
     { key: 'held', label: 'Held' },
     { key: 'no_show', label: 'No show' },
-    { key: 'proposal', label: 'Ready for proposal' },
-    { key: 'won', label: 'They said yes' },
+    { key: 'proposal', label: 'Qualified, ready for Craig' },
+    { key: 'won', label: 'Ready to sign' },
   ],
   note: [{ key: 'note', label: 'Note' }],
 }
@@ -118,16 +118,20 @@ export const STAGE_GUIDE: Record<SalesStage, { goal: string; doThis: string[] }>
     doThis: ['Follow up on day 4 and day 10 (two follow ups max)', 'Mix channels: email, call, DM', `Send the booking link: ${BOOKING_LINK}`],
   },
   Discovery: {
-    goal: 'Run a great discovery call and earn the right to recommend.',
-    doThis: ['Open the Discovery Call script before the call', 'Ask about goals, pain, cost of doing nothing, budget, decision maker', 'Set the proposal date before you hang up'],
+    goal: 'Qualify them, then hand them to Craig to close.',
+    doThis: ['Open the Discovery Call script before the call', 'Confirm you are talking to the owner, and learn goals, pain, value of one customer, timeline', 'Share the starting price range, book the closing call on Craig\'s calendar, then click "Hand off to Craig"'],
+  },
+  'With Craig': {
+    goal: 'Craig is closing. Make the handoff feel seamless.',
+    doThis: ['Send the double intro email within 1 hour of booking', 'Confirm the closing call the day before', 'Join the call if Craig asks, and stay in touch until Craig gives you the result'],
   },
   Proposal: {
-    goal: 'Get a clear yes or no.',
-    doThis: ['Recommend ONE package, anchor on Growth', 'Follow up within 48 hours', 'Find the real objection and answer it'],
+    goal: 'Craig has sent the proposal. Help him get a clear yes or no.',
+    doThis: ['Ask Craig if he wants you to follow up', 'Never change price or terms yourself', 'Share anything you hear from the client with Craig right away'],
   },
   'Closed Won': {
-    goal: 'Hand off cleanly so the client sticks.',
-    doThis: ['Message Craig: "[Client] wants [package]." Craig sends the contract', 'Join the welcome call if invited', 'Check in every 14 days from My Clients through the first 3 paid months (that vests your bonus)'],
+    goal: 'Welcome them and keep them happy.',
+    doThis: ['Craig sends the contract and links the client to you', 'Send a short thank you message', 'Check in every 14 days from My Clients through the first 3 paid months (that vests your bonus)'],
   },
   'Closed Lost': {
     goal: 'Learn from it and leave the door open.',
@@ -217,3 +221,17 @@ export async function loadMyClients(owner?: string | null): Promise<SalesClient[
 }
 
 export const checkInDue = (c: SalesClient) => !c.next_check_in || c.next_check_in <= todayISO()
+
+// ---------- Who we target (see Academy lesson m4l0) ----------
+export const TARGET_TYPES = [
+  { key: 'brand', label: 'Like Bank on Brooke', short: 'Brooke style', tone: 'good' as const, hint: 'First choice. The person is the brand: lenders, agents, advisors.' },
+  { key: 'owl', label: 'Like OWL', short: 'OWL style', tone: 'accent' as const, hint: 'Sells to business owners: benefits, insurance, staffing, CPAs, law, IT.' },
+  { key: 'srs', label: 'Like SRS', short: 'SRS style', tone: 'info' as const, hint: 'Owner run trades: roofing, HVAC, plumbing, remodeling.' },
+  { key: 'other', label: 'Maybe', short: 'Maybe', tone: 'warn' as const, hint: 'Not a core target. Only with a strong angle.' },
+  { key: 'skip', label: 'Not a fit', short: 'Not a fit', tone: 'neutral' as const, hint: 'Leave unless Craig says otherwise.' },
+]
+export const targetRank = (k: string | null | undefined) => {
+  const i = TARGET_TYPES.findIndex((t) => t.key === k)
+  return i < 0 ? 3.5 : i
+}
+export const targetType = (k: string | null | undefined) => TARGET_TYPES.find((t) => t.key === k)

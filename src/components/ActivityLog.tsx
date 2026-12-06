@@ -186,9 +186,9 @@ export function ActivityLog({
     if (deal?.id) {
       const patch: Record<string, unknown> = {}
       if (follow) patch.next_step_date = follow
-      if (outcome === 'proposal' && deal.stage === 'Discovery') patch.stage = 'Proposal'
       if (Object.keys(patch).length) await supabase.from('sales_deals').update(patch).eq('id', deal.id)
-      if (outcome === 'won') note = 'Nice! Now move the deal to Closed Won so your commission is calculated.'
+      if (outcome === 'proposal' || outcome === 'won')
+        note = profile?.role === 'admin' ? 'Logged.' : 'They are ready. Book Craig\'s closing call, then click "Hand off to Craig" on this deal.'
     }
 
     setNotes('')

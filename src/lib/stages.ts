@@ -99,6 +99,8 @@ export const salesStageBar = (s: SalesStage): string => {
       return 'var(--info)'
     case 'Discovery':
       return 'var(--accent)'
+    case 'With Craig':
+      return 'var(--info)'
     case 'Proposal':
       return 'var(--warn)'
     case 'Closed Won':
