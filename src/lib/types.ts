@@ -116,6 +116,7 @@ export type Profile = {
   name: string | null
   role: 'admin' | 'client' | 'staff'
   avatar_url: string | null
+  team?: string | null
 }
 
 // ---- Media Pitches (Qwoted / Connectively) ----
@@ -387,6 +388,13 @@ export type SalesDeal = {
   package: (typeof SALES_PACKAGES)[number] | null
   commission_paid: (typeof COMMISSION_STATES)[number] | null
   notes: string | null
+  owner_id?: string | null
+  lead_bank_id?: string | null
+  next_step?: string | null
+  next_step_date?: string | null
+  closed_at?: string | null
+  lost_reason?: string | null
+  tier_at_close?: number | null
   created_at: string
   updated_at: string
 }
@@ -409,6 +417,11 @@ export type LeadBankItem = {
   week_label: string | null
   lead_id: string | null
   added_at: string | null
+  owner_id?: string | null
+  claimed_at?: string | null
+  last_touch_at?: string | null
+  next_follow_up?: string | null
+  touch_count?: number | null
   created_at: string
   updated_at: string
 }

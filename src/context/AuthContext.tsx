@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     supabase
       .from('profiles')
-      .select('id,email,name,role,avatar_url')
+      .select('*')
       .eq('id', session.user.id)
       .maybeSingle()
       .then(({ data }) => setProfile(data as Profile | null))

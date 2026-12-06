@@ -21,6 +21,10 @@ import {
   Receipt,
   Wallet,
   Moon,
+  Sun as SunIcon,
+  GraduationCap,
+  MessageSquareQuote,
+  Coins,
   Sun,
   LogOut,
 } from 'lucide-react'
@@ -29,11 +33,20 @@ import { useAuth } from '../context/AuthContext'
 import { Avatar } from './ui'
 import { NotificationBell } from './NotificationBell'
 
-const NAV = [
+type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean }
+
+const SALES_NAV: NavItem[] = [
+  { to: '/my-day', label: 'My Day', icon: SunIcon },
+  { to: '/lead-bank', label: 'Lead Bank', icon: Database },
+  { to: '/sales', label: 'Pipeline', icon: TrendingUp },
+  { to: '/commissions', label: 'Commissions', icon: Coins },
+  { to: '/scripts', label: 'Scripts', icon: MessageSquareQuote },
+  { to: '/academy', label: 'Sales Academy', icon: GraduationCap },
+]
+
+const NAV: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/pipeline', label: 'Client Pipeline', icon: Target },
-  { to: '/lead-bank', label: 'Lead Bank', icon: Database },
-  { to: '/sales', label: 'Sales Pipeline', icon: TrendingUp },
   { to: '/clients', label: 'Clients', icon: Users },
   { to: '/production', label: 'Content Production', icon: Clapperboard },
   { to: '/approvals', label: 'Content Approvals', icon: CheckCircle2 },
@@ -57,6 +70,22 @@ export function Layout({ children }: { children: ReactNode }) {
   const { resolved, toggle } = useTheme()
   const { profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const isRep = profile?.team === 'sales'
+  const link = (n: NavItem) => (
+    <NavLink
+      key={n.to}
+      to={n.to}
+      end={n.end}
+      className={({ isActive }) =>
+        `flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors ${
+          isActive ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'
+        }`
+      }
+    >
+      <n.icon size={18} />
+      {n.label}
+    </NavLink>
+  )
 
   return (
     <div className="flex h-full">
@@ -66,39 +95,33 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="grid h-8 w-8 place-items-center rounded-lg font-bold text-white [background-image:var(--grad3)]">K</div>
           <div className="leading-tight">
             <div className="text-sm font-semibold text-ink">Kinetic Portal</div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">Talent · Ventures</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">{isRep ? 'Sales Team' : 'Talent · Ventures'}</div>
           </div>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-0.5 px-3 py-2">
-          {NAV.map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              end={n.end}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`
-              }
-            >
-              <n.icon size={18} />
-              {n.label}
-            </NavLink>
-          ))}
+        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2">
+          {!isRep && <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-faint">Sales</div>}
+          {SALES_NAV.map(link)}
 
-          <div className="mt-5 mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-faint">
-            Coming soon
-          </div>
-          {SOON.map((s) => (
-            <div
-              key={s.label}
-              className="flex cursor-not-allowed items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-faint/70"
-            >
-              <s.icon size={18} />
-              {s.label}
-            </div>
-          ))}
+          {!isRep && (
+            <>
+              <div className="mt-4 mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-faint">Operations</div>
+              {NAV.map(link)}
+
+              <div className="mt-5 mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-faint">
+                Coming soon
+              </div>
+              {SOON.map((s) => (
+                <div
+                  key={s.label}
+                  className="flex cursor-not-allowed items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-faint/70"
+                >
+                  <s.icon size={18} />
+                  {s.label}
+                </div>
+              ))}
+            </>
+          )}
         </nav>
 
         <div className="border-t border-border p-3 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
@@ -122,7 +145,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <Avatar name={profile?.name || profile?.email || 'Craig'} size={32} />
             <div className="leading-tight">
               <div className="text-[13px] font-semibold text-ink">{profile?.name || 'Craig Rogers'}</div>
-              <div className="text-[11px] capitalize text-faint">{profile?.role || 'admin'}</div>
+              <div className="text-[11px] capitalize text-faint">{isRep ? 'Velocity Partner' : profile?.role || 'admin'}</div>
             </div>
           </div>
           <button

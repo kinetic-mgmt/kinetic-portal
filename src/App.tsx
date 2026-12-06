@@ -20,10 +20,17 @@ import { Trackers } from './pages/Trackers'
 import { Deals } from './pages/Deals'
 import { Sponsors } from './pages/Sponsors'
 import { Tasks } from './pages/Tasks'
+import { MyDay } from './pages/MyDay'
+import { Commissions } from './pages/Commissions'
+import { Academy, Lesson } from './pages/Academy'
+import { Scripts } from './pages/Scripts'
 import { Spinner } from './components/ui'
 
-function Protected({ children }: { children: React.ReactNode }) {
-  const { session, loading } = useAuth()
+// Sales reps only see the sales side of the portal.
+const SALES_PATHS = ['/my-day', '/lead-bank', '/sales', '/commissions', '/academy', '/scripts']
+
+function Protected({ children, path }: { children: React.ReactNode; path?: string }) {
+  const { session, loading, profile } = useAuth()
   if (loading)
     return (
       <div className="grid h-full place-items-center">
@@ -31,6 +38,7 @@ function Protected({ children }: { children: React.ReactNode }) {
       </div>
     )
   if (!session) return <Navigate to="/login" replace />
+  if (profile?.team === 'sales' && path && !SALES_PATHS.some((p) => path.startsWith(p))) return <Navigate to="/my-day" replace />
   return <Layout>{children}</Layout>
 }
 
@@ -50,22 +58,27 @@ function AppInner() {
     <HashRouter>
       <Routes>
         <Route path="/login" element={<LoginRoute />} />
-        <Route path="/" element={<Protected><Dashboard /></Protected>} />
-        <Route path="/pipeline" element={<Protected><Leads /></Protected>} />
-        <Route path="/lead-bank" element={<Protected><LeadBank /></Protected>} />
-        <Route path="/sales" element={<Protected><SalesPipeline /></Protected>} />
-        <Route path="/production" element={<Protected><ContentProduction /></Protected>} />
-        <Route path="/approvals" element={<Protected><ContentApprovals /></Protected>} />
-        <Route path="/episodes" element={<Protected><Episodes /></Protected>} />
-        <Route path="/reels" element={<Protected><PromoReels /></Protected>} />
-        <Route path="/media-pitches" element={<Protected><MediaPitches /></Protected>} />
-        <Route path="/broll" element={<Protected><Broll /></Protected>} />
-        <Route path="/playbook" element={<Protected><Playbook /></Protected>} />
-        <Route path="/trackers" element={<Protected><Trackers /></Protected>} />
-        <Route path="/clients" element={<Protected><Clients /></Protected>} />
-        <Route path="/deals" element={<Protected><Deals /></Protected>} />
-        <Route path="/sponsors" element={<Protected><Sponsors /></Protected>} />
-        <Route path="/tasks" element={<Protected><Tasks /></Protected>} />
+        <Route path="/" element={<Protected path="/"><Dashboard /></Protected>} />
+        <Route path="/pipeline" element={<Protected path="/pipeline"><Leads /></Protected>} />
+        <Route path="/lead-bank" element={<Protected path="/lead-bank"><LeadBank /></Protected>} />
+        <Route path="/sales" element={<Protected path="/sales"><SalesPipeline /></Protected>} />
+        <Route path="/production" element={<Protected path="/production"><ContentProduction /></Protected>} />
+        <Route path="/approvals" element={<Protected path="/approvals"><ContentApprovals /></Protected>} />
+        <Route path="/episodes" element={<Protected path="/episodes"><Episodes /></Protected>} />
+        <Route path="/reels" element={<Protected path="/reels"><PromoReels /></Protected>} />
+        <Route path="/media-pitches" element={<Protected path="/media-pitches"><MediaPitches /></Protected>} />
+        <Route path="/broll" element={<Protected path="/broll"><Broll /></Protected>} />
+        <Route path="/playbook" element={<Protected path="/playbook"><Playbook /></Protected>} />
+        <Route path="/trackers" element={<Protected path="/trackers"><Trackers /></Protected>} />
+        <Route path="/clients" element={<Protected path="/clients"><Clients /></Protected>} />
+        <Route path="/deals" element={<Protected path="/deals"><Deals /></Protected>} />
+        <Route path="/sponsors" element={<Protected path="/sponsors"><Sponsors /></Protected>} />
+        <Route path="/tasks" element={<Protected path="/tasks"><Tasks /></Protected>} />
+        <Route path="/my-day" element={<Protected path="/my-day"><MyDay /></Protected>} />
+        <Route path="/commissions" element={<Protected path="/commissions"><Commissions /></Protected>} />
+        <Route path="/academy" element={<Protected path="/academy"><Academy /></Protected>} />
+        <Route path="/academy/:id" element={<Protected path="/academy"><Lesson /></Protected>} />
+        <Route path="/scripts" element={<Protected path="/scripts"><Scripts /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
