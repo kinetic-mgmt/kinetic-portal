@@ -53,7 +53,7 @@ function ItemState({ it }: { it: BootItem }) {
 }
 
 function dayState(s: BootStatus, day: number) {
-  const items = s.items.filter((i) => i.day === day && i.kind !== 'roleplay')
+  const items = s.items.filter((i) => i.day === day)
   const complete = items.length > 0 && items.every((i) => i.done)
   const open = items.some((i) => i.unlocked)
   return { complete, open }
@@ -72,8 +72,8 @@ export function Academy() {
 
   const prog = progress(status)
   const today = currentDay(status)
-  const next = status.items.find((i) => i.kind !== 'roleplay' && i.unlocked && !i.done && !i.retry_at)
-  const blocked = status.items.find((i) => i.kind !== 'roleplay' && !i.done && (i.retry_at || !i.unlocked))
+  const next = status.items.find((i) => i.unlocked && !i.done && !i.retry_at)
+  const blocked = status.items.find((i) => !i.done && (i.retry_at || !i.unlocked))
   const waiting = status.items.filter((i) => i.kind === 'assignment' && i.sub_status === 'submitted').length
   const s = status.settings
 
@@ -85,7 +85,7 @@ export function Academy() {
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
           Ten days. Every lesson, drill and the final exam needs {s.pass_score}% to pass. Craig reads every written assignment. Role plays
-          are with an AI business owner that grades you on the same scorecard Craig uses. The Lead Bank unlocks the moment you are certified, not before.
+          are with an AI business owner that grades you on the same scorecard Craig uses, and every day ends with one. The Lead Bank unlocks the moment you are certified, not before.
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export function Academy() {
               <Award size={13} /> Certified Velocity Partner
             </Badge>
           ) : next ? (
-            <Link to={`/academy/${next.item_id}`}>
+            <Link to={`/academy/${next.kind === 'roleplay' ? 'rp/' : ''}${next.item_id}`}>
               <Button>
                 {prog.done ? 'Continue' : 'Start Day 1'}: {itemTitle(next)} <ArrowRight size={15} />
               </Button>
@@ -133,7 +133,7 @@ export function Academy() {
           <li>A new day opens the morning after you finish the one before.</li>
           <li>When you fail, you see which answers were wrong, not the right ones.</li>
           <li>Final exam: 30 questions, {s.exam_minutes} minutes, one sitting.</li>
-          <li>Role plays pass at an average of {s.roleplay_pass_avg} out of 5, nothing below {s.roleplay_min}.</li>
+          <li>Every day ends with an AI role play. Pass it (average {s.roleplay_pass_avg} out of 5, nothing below {s.roleplay_min}) to finish the day.</li>
           <li>Craig can send any assignment back. A redo blocks the next day until it is fixed.</li>
         </ul>
       </Card>
@@ -241,10 +241,10 @@ export function Lesson() {
       </div>
     )
 
-  const order = status.items.filter((i) => i.kind !== 'roleplay')
+  const order = status.items
   const pos = order.findIndex((i) => i.item_id === id)
   const nextItem = order[pos + 1]
-  const goNext = () => navigate(nextItem ? `/academy/${nextItem.item_id}` : '/academy')
+  const goNext = () => navigate(nextItem ? `/academy/${nextItem.kind === 'roleplay' ? 'rp/' : ''}${nextItem.item_id}` : '/academy')
   const lesson = it.kind === 'lesson' ? findLesson(id) : null
   const day = DAYS.find((d) => d.day === it.day)
 
@@ -1460,7 +1460,7 @@ export function RolePlay() {
           </ul>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {it && !it.unlocked && !it.done ? (
-              <Badge tone="neutral"><Lock size={12} /> Opens on Day {it.day}</Badge>
+              <Badge tone="neutral"><Lock size={12} /> Opens when the rest of Day {it.day} is done</Badge>
             ) : failedToday ? (
               <Badge tone="danger" dot>Not passed today. It opens again tomorrow. Read your feedback below first.</Badge>
             ) : (

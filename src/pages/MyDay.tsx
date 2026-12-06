@@ -65,8 +65,8 @@ export function MyDay() {
   const isAdmin = profile?.role === 'admin'
   const { status: bootAll } = useBootcamp()
   const boot = profile?.team === 'sales' ? bootAll : null
-  const bootNext = boot?.items.find((i) => i.kind !== 'roleplay' && i.unlocked && !i.done && !i.retry_at)
-  const bootRetry = boot?.items.find((i) => i.kind !== 'roleplay' && !i.done && i.retry_at)?.retry_at
+  const bootNext = boot?.items.find((i) => i.unlocked && !i.done && !i.retry_at)
+  const bootRetry = boot?.items.find((i) => !i.done && i.retry_at)?.retry_at
   const [loading, setLoading] = useState(true)
   const [acts, setActs] = useState<SalesActivity[]>([])
   const [leads, setLeads] = useState<LeadBankItem[]>([])
@@ -310,7 +310,7 @@ export function MyDay() {
               {bootNext ? (
                 <>
                   <div className="mt-3 text-[13px] text-muted">Up next: {itemTitle(bootNext)}</div>
-                  <Link to={`/academy/${bootNext.item_id}`} className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
+                  <Link to={`/academy/${bootNext.kind === 'roleplay' ? 'rp/' : ''}${bootNext.item_id}`} className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
                     Keep going <ArrowRight size={14} />
                   </Link>
                 </>

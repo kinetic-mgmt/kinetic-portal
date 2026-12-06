@@ -33,7 +33,9 @@ export const DAYS: BootDay[] = [
       "prompt": "Write three things. 1) Your 30 second answer when an owner asks what Kinetic does, in your own words (not copied). 2) Exactly what you earn on your first Growth client: the sign on bonus, the monthly residual, and when the bonus vests. 3) What you earn in month 6 if you close 4 Growth clients by then and all of them stay.",
       "minChars": 400
     },
-    "roleplays": []
+    "roleplays": [
+      "rp_intro"
+    ]
   },
   {
     "day": 2,
@@ -52,7 +54,9 @@ export const DAYS: BootDay[] = [
       "prompt": "Using the funnel from Day 2, work backward from 2 new clients a month. How many touches, conversations and discovery calls a week does that take? Show your math. Then write what you will do on a day when 25 people in a row say no, and how you will keep your numbers anyway.",
       "minChars": 400
     },
-    "roleplays": []
+    "roleplays": [
+      "rp_listen"
+    ]
   },
   {
     "day": 3,
@@ -71,7 +75,9 @@ export const DAYS: BootDay[] = [
       "prompt": "Recommend ONE package (and an add on only if it solves something they said) for each business, with two sentences of reasons. 1) A loan officer who wants her face on Instagram, Facebook and TikTok with weekly Reels. 2) A two person CPA firm that wants to show up on LinkedIn and Facebook, no video. 3) A roofer with three crews who wants Facebook, Instagram, TikTok and YouTube, heavy video, and someone to coordinate job site shoots. 4) A benefits broker launching a spring campaign who also wants paid ads run for it.",
       "minChars": 500
     },
-    "roleplays": []
+    "roleplays": [
+      "rp_packages"
+    ]
   },
   {
     "day": 4,
@@ -91,7 +97,9 @@ export const DAYS: BootDay[] = [
       "prompt": "Pick 5 businesses from the Lead Bank (you can read it, you cannot claim yet). For each: the business and owner name, which model client they look like (Bank on Brooke, OWL or SRS) and why, one specific TRUE observation from their socials, reviews or website, and the one line angle you would open with. Craig will check that your observations are real.",
       "minChars": 800
     },
-    "roleplays": []
+    "roleplays": [
+      "rp_gatekeeper"
+    ]
   },
   {
     "day": 5,
@@ -151,7 +159,9 @@ export const DAYS: BootDay[] = [
       "prompt": "Scenario: Dr. Patel owns a dental office. She posts about twice a month, a newer practice nearby is all over Instagram, a new patient is worth about $2,800 a year to her, and she wants more families for her second location opening in March. Write the full recommendation, word for word, using all six steps: summarize, confirm, recommend, connect, price, ask. Include the value math with her numbers.",
       "minChars": 700
     },
-    "roleplays": []
+    "roleplays": [
+      "rp_recommend"
+    ]
   },
   {
     "day": 8,
@@ -208,7 +218,9 @@ export const DAYS: BootDay[] = [
     "drill": null,
     "exam": "final_exam",
     "assignment": null,
-    "roleplays": []
+    "roleplays": [
+      "rp_final"
+    ]
   }
 ]
 
@@ -297,6 +309,79 @@ export const ROLE_PLAYS: RolePlay[] = [
       "Logging touches and setting every next date",
       "Pipeline stages and when a deal is ready for Craig",
       "Commissions and client check ins"
+    ]
+  },
+  {
+    "id": "rp_intro",
+    "title": "What does Kinetic do?",
+    "detail": "At a chamber mixer, an AI owner asks what you do. Explain Kinetic in 30 seconds and turn it into a real conversation.",
+    "criteria": [
+      "Explained Kinetic in plain words in about 30 seconds",
+      "Named who we help: founder led businesses like theirs",
+      "Used one real example (Bank on Brooke, OWL or SRS style)",
+      "Turned it back to them with a question",
+      "Asked for a next step without pushing"
+    ]
+  },
+  {
+    "id": "rp_listen",
+    "title": "The listening drill",
+    "detail": "An AI owner vents about their business. No pitching. Ask, dig one level deeper, and play it back in their words.",
+    "criteria": [
+      "Open questions, not yes or no",
+      "Went one level deeper on what mattered most",
+      "Did not pitch or offer a fix",
+      "Summarized it back in their words",
+      "They talked far more than you did"
+    ]
+  },
+  {
+    "id": "rp_packages",
+    "title": "What do I get?",
+    "detail": "An AI owner asks what they actually get for the money. Ask first, then recommend one package with the right details.",
+    "criteria": [
+      "Asked about their goals before recommending",
+      "Recommended one package, tied to what they said",
+      "Package details and price were accurate",
+      "Month to month explained correctly, nothing invented",
+      "Clear next step at the end"
+    ]
+  },
+  {
+    "id": "rp_gatekeeper",
+    "title": "The gatekeeper",
+    "detail": "You call a prospect and an office manager answers. Be someone they want to help, find out if it is a fit, and get to the owner.",
+    "criteria": [
+      "Friendly, honest about who you are and why you called",
+      "Treated the gatekeeper as a person, not an obstacle",
+      "Learned who decides and the best way to reach them",
+      "Picked up at least one fit signal about the business",
+      "Left with a specific way in: a time, a direct line or an intro"
+    ]
+  },
+  {
+    "id": "rp_recommend",
+    "title": "The recommendation",
+    "detail": "End of a discovery call. Play back what you heard, make one recommendation, say the price, and do the value math.",
+    "criteria": [
+      "Played back goals and pain in their words",
+      "One confident recommendation tied to what they said",
+      "Said the price plainly, then stopped talking",
+      "Did the value math with their numbers",
+      "Moved to booking Craig"
+    ]
+  },
+  {
+    "id": "rp_final",
+    "title": "Final: the full call",
+    "detail": "One call, start to finish: cold open, short discovery, price, one objection, and Craig booked live.",
+    "criteria": [
+      "Permission based opener with a specific angle",
+      "Discovery: pain, what a customer is worth, who decides",
+      "Recommendation and price said plainly",
+      "Handled the objection with LAER",
+      "Craig booked live, time read back",
+      "Calm, natural, never scripted or pushy"
     ]
   }
 ]

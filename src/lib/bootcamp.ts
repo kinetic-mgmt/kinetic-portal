@@ -145,9 +145,9 @@ export function itemTitle(item: Pick<BootItem, 'item_id' | 'kind' | 'day'>): str
 export const fmtRetry = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
-/** The day a rep is on: the first day with anything left that is not a role play. */
+/** The day a rep is on: the first day with anything left. */
 export function currentDay(s: BootStatus): number {
-  const open = s.items.find((i) => i.kind !== 'roleplay' && !i.done)
+  const open = s.items.find((i) => !i.done)
   return open ? open.day : DAYS.length
 }
 
