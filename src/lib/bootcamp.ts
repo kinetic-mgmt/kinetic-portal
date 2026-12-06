@@ -8,7 +8,7 @@ import { findLesson } from './training'
 
 export { DAYS, ROLE_PLAYS, BOOTCAMP }
 
-export type ItemKind = 'lesson' | 'drill' | 'assignment' | 'exam' | 'roleplay'
+export type ItemKind = 'video' | 'lesson' | 'drill' | 'assignment' | 'exam' | 'roleplay'
 export type BootItem = {
   item_id: string
   day: number
@@ -77,6 +77,34 @@ export async function submitQuiz(item: string, answers: Record<number, number>):
   return data as QuizResult
 }
 
+/** Boot Camp videos: titles by item id. The file and length live in the database. */
+export const VIDEO_TITLES: Record<string, string> = {
+  v_welcome: 'Welcome: Why Kinetic exists',
+  v1: 'Day 1 video: Who we are and how you get paid',
+  v2: 'Day 2 video: Sales fundamentals',
+  v3: 'Day 3 video: Know what you sell',
+  v4: 'Day 4 video: Finding the right people',
+  v5: 'Day 5 video: Talking to people',
+  v6: 'Day 6 video: The discovery call',
+  v7: 'Day 7 video: Recommending and talking price',
+  v8: 'Day 8 video: Objections and the handoff',
+  v9: 'Day 9 video: Your system and your clients',
+  v10: 'Day 10 video: The final exam',
+}
+
+export async function startVideo(item: string): Promise<{ url: string; seconds: number }> {
+  const { data, error } = await supabase.rpc('start_video', { p_item: item })
+  if (error) throw new Error(msg(error))
+  const { data: signed, error: e2 } = await supabase.storage.from('bootcamp-videos').createSignedUrl(data.path, 60 * 60 * 3)
+  if (e2 || !signed) throw new Error(e2?.message ?? 'Could not load the video.')
+  return { url: signed.signedUrl, seconds: data.seconds }
+}
+
+export async function completeVideo(item: string) {
+  const { error } = await supabase.rpc('complete_video', { p_item: item })
+  if (error) throw new Error(msg(error))
+}
+
 export async function startExam(): Promise<{ started_at?: string; timed_out?: boolean }> {
   const { data, error } = await supabase.rpc('start_exam')
   if (error) throw new Error(msg(error))
@@ -104,6 +132,7 @@ export const findRolePlay = (id: string) => ROLE_PLAYS.find((r) => r.id === id)
 export const findAssignment = (id: string) => DAYS.find((d) => d.assignment?.id === id)?.assignment ?? null
 
 export function itemTitle(item: Pick<BootItem, 'item_id' | 'kind' | 'day'>): string {
+  if (item.kind === 'video') return VIDEO_TITLES[item.item_id] ?? 'Video'
   if (item.kind === 'lesson') return findLesson(item.item_id)?.title ?? item.item_id
   if (item.kind === 'drill') return `Day ${item.day} drill`
   if (item.kind === 'exam') return 'Final exam'

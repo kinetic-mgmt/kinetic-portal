@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   GraduationCap, CheckCircle2, Clock, ArrowLeft, ArrowRight, Award, Target, Lightbulb, Lock,
-  PenLine, Mic, FileCheck2, Timer, AlertTriangle, XCircle, Swords,
+  PenLine, Mic, FileCheck2, Timer, AlertTriangle, XCircle, Swords, PlayCircle,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -11,7 +11,7 @@ import { findLesson } from '../lib/training'
 import { loadTeam, type TeamMember } from '../lib/sales'
 import {
   DAYS, ROLE_PLAYS, BOOTCAMP, useBootcamp, loadStatus, getQuiz, submitQuiz, startExam, submitAssignment,
-  reviewAssignment, gradeRoleplay, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
+  reviewAssignment, gradeRoleplay, startVideo, completeVideo, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
   type BootItem, type BootStatus, type QuizQuestion, type QuizResult,
 } from '../lib/bootcamp'
 import { Card, Button, Badge, Spinner, Avatar, Modal, Textarea } from '../components/ui'
@@ -24,7 +24,7 @@ function Bar({ pct }: { pct: number }) {
   )
 }
 
-const KIND_ICON = { lesson: GraduationCap, drill: Target, assignment: PenLine, exam: FileCheck2, roleplay: Mic }
+const KIND_ICON = { video: PlayCircle, lesson: GraduationCap, drill: Target, assignment: PenLine, exam: FileCheck2, roleplay: Mic }
 
 function Loading() {
   return (
@@ -165,7 +165,9 @@ export function Academy() {
                   const Icon = KIND_ICON[it.kind]
                   const clickable = it.kind !== 'roleplay' && (it.unlocked || it.done)
                   const sub =
-                    it.kind === 'lesson'
+                    it.kind === 'video'
+                      ? 'Watch to the end to unlock the next step.'
+                      : it.kind === 'lesson'
                       ? findLesson(it.item_id)?.summary
                       : it.kind === 'drill'
                         ? 'Five scenario questions on today\'s lessons.'
@@ -266,6 +268,7 @@ export function Lesson() {
         </Card>
       ) : (
         <>
+          {it.kind === 'video' && <VideoBlock it={it} onDone={reload} onNext={goNext} />}
           {lesson && <LessonBody id={id} />}
           {(it.kind === 'lesson' || it.kind === 'drill') && <QuizBlock it={it} settings={status.settings} onDone={reload} onNext={goNext} />}
           {it.kind === 'exam' && <ExamBlock it={it} status={status} onDone={reload} />}
@@ -273,6 +276,88 @@ export function Lesson() {
         </>
       )}
     </div>
+  )
+}
+
+function VideoBlock({ it, onDone, onNext }: { it: BootItem; onDone: () => void; onNext: () => void }) {
+  const [src, setSrc] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [finished, setFinished] = useState(it.done)
+  const furthest = useRef(0)
+
+  const start = async () => {
+    setErr(null)
+    setBusy(true)
+    try {
+      const v = await startVideo(it.item_id)
+      setSrc(v.url)
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  const ended = async () => {
+    if (it.done) return setFinished(true)
+    try {
+      await completeVideo(it.item_id)
+      setFinished(true)
+      onDone()
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+  }
+
+  return (
+    <Card>
+      {src ? (
+        <video
+          src={src}
+          autoPlay
+          controls
+          playsInline
+          disablePictureInPicture
+          controlsList="nodownload noplaybackrate"
+          onContextMenu={(e) => e.preventDefault()}
+          className="aspect-video w-full rounded-[10px] bg-black"
+          onTimeUpdate={(e) => {
+            const v = e.currentTarget
+            if (v.currentTime <= furthest.current + 2) furthest.current = Math.max(furthest.current, v.currentTime)
+          }}
+          onSeeking={(e) => {
+            const v = e.currentTarget
+            if (!it.done && v.currentTime > furthest.current + 2) v.currentTime = furthest.current
+          }}
+          onRateChange={(e) => {
+            if (!it.done) e.currentTarget.playbackRate = 1
+          }}
+          onEnded={ended}
+        />
+      ) : (
+        <button
+          onClick={start}
+          disabled={busy}
+          className="grid aspect-video w-full place-items-center rounded-[10px] bg-[#0E0E18] text-white transition-opacity hover:opacity-90"
+        >
+          <span className="flex flex-col items-center gap-3">
+            {busy ? <Spinner className="h-8 w-8" /> : <PlayCircle size={64} />}
+            <span className="text-sm font-semibold tracking-wide">{it.done ? 'Watch again' : 'Play video'}</span>
+          </span>
+        </button>
+      )}
+      {err && <div className="mt-3 rounded-[10px] bg-danger-soft px-3 py-2 text-[13px] text-danger">{err}</div>}
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <p className="text-[13px] text-muted">
+          {finished ? 'Done. The next step is open.' : 'Watch to the end. Skipping ahead and speeding up are turned off.'}
+        </p>
+        {finished && (
+          <Button onClick={onNext}>
+            Next <ArrowRight size={15} />
+          </Button>
+        )}
+      </div>
+    </Card>
   )
 }
 
