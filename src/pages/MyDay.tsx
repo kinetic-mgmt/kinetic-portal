@@ -158,15 +158,23 @@ export function MyDay() {
             {first ? `, ${first}` : ''}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {due.length + dealsDue.length + clientsDue.length === 0
+            {boot && !boot.certified
+              ? 'Boot Camp comes first. Finish today\'s steps below. The Lead Bank unlocks when you are certified.'
+              : due.length + dealsDue.length + clientsDue.length === 0
               ? 'You are caught up. Claim new leads and start fresh conversations.'
               : `You have ${clientsDue.length ? `${clientsDue.length} client check in${clientsDue.length === 1 ? '' : 's'}, ` : ''}${due.length} follow up${due.length === 1 ? '' : 's'} and ${dealsDue.length} deal${dealsDue.length === 1 ? '' : 's'} waiting on you. Start at the top.`}
           </p>
         </div>
         <div className="flex gap-2">
-          <Link to="/lead-bank">
-            <Button variant="outline">Lead Bank</Button>
-          </Link>
+          {boot && !boot.certified ? (
+            <Link to="/academy">
+              <Button>Boot Camp</Button>
+            </Link>
+          ) : (
+            <Link to="/lead-bank">
+              <Button variant="outline">Lead Bank</Button>
+            </Link>
+          )}
           <Link to="/scripts">
             <Button variant="outline">Scripts</Button>
           </Link>
@@ -248,7 +256,7 @@ export function MyDay() {
             <Link to="/lead-bank" className="text-[13px] font-medium text-accent hover:underline">All my leads →</Link>
           </div>
           <div className="divide-y divide-border border-t border-border">
-            {due.length === 0 && <div className="px-5 py-6 text-[13px] text-muted">Nothing due. Go claim 10 fresh leads in "Up for grabs".</div>}
+            {due.length === 0 && <div className="px-5 py-6 text-[13px] text-muted">{boot && !boot.certified ? 'Nothing yet. Your leads start once you pass Boot Camp.' : 'Nothing due. Go claim 10 fresh leads in "Up for grabs".'}</div>}
             {due.slice(0, 25).map((l) => {
               const n = l.next_follow_up ? relDays(l.next_follow_up + 'T12:00:00') : null
               return (

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  GraduationCap, CheckCircle2, Circle, Clock, ArrowLeft, ArrowRight, Award, Target, Lightbulb, Lock,
+  GraduationCap, CheckCircle2, Clock, ArrowLeft, ArrowRight, Award, Target, Lightbulb, Lock,
   PenLine, Mic, FileCheck2, Timer, AlertTriangle, XCircle, Swords,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -86,6 +87,9 @@ export function Academy() {
           every role play live. The Lead Bank unlocks the moment you are certified, not before.
         </p>
       </div>
+
+      {isAdmin && <TeamBootcamp />}
+      {isAdmin && <div className="pt-2 text-[12px] font-semibold uppercase tracking-wider text-faint">What your reps see (everything is open for you)</div>}
 
       <Card>
         <div className="flex flex-wrap items-center gap-6">
@@ -205,7 +209,6 @@ export function Academy() {
         })}
       </div>
 
-      {isAdmin && <TeamBootcamp />}
     </div>
   )
 }
@@ -832,7 +835,7 @@ function TeamBootcamp() {
           })}
         </div>
       )}
-      {grading && <Scorecard rep={grading.rep} rpId={grading.rp} onClose={() => setGrading(null)} onDone={load} />}
+      {grading && createPortal(<Scorecard rep={grading.rep} rpId={grading.rp} onClose={() => setGrading(null)} onDone={load} />, document.body)}
     </Card>
   )
 }

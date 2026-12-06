@@ -43,7 +43,7 @@ const SALES_NAV: NavItem[] = [
   { to: '/sales', label: 'Pipeline', icon: TrendingUp },
   { to: '/commissions', label: 'Commissions', icon: Coins },
   { to: '/scripts', label: 'Scripts', icon: MessageSquareQuote },
-  { to: '/academy', label: 'Sales Academy', icon: GraduationCap },
+  { to: '/academy', label: 'Boot Camp', icon: GraduationCap },
 ]
 
 const NAV: NavItem[] = [
