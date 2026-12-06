@@ -1202,9 +1202,18 @@ export function RolePlay() {
       })
       .catch((e) => setErr((e as Error).message))
   }
-  useEffect(loadPast, [id, profile?.id])
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [turns.length, busy])
-  useEffect(() => () => recRef.current?.stop(), [])
+  useEffect(() => {
+    loadPast()
+  }, [id, profile?.id])
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [turns.length, busy])
+  useEffect(
+    () => () => {
+      recRef.current?.stop()
+    },
+    [],
+  )
 
   if (error) return <div className="text-sm text-danger">{error}</div>
   if (!status || !rp) return rp ? <Loading /> : <div className="text-sm text-muted">Not found. <Link to="/academy" className="text-accent">Back to Boot Camp</Link></div>
