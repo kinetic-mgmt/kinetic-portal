@@ -154,3 +154,58 @@ export function progress(s: BootStatus) {
   const done = required.filter((i) => i.done && (i.kind !== 'assignment' || i.sub_status === 'approved')).length
   return { done, total: required.length, pct: Math.round((done / Math.max(1, required.length)) * 100) }
 }
+
+// ---- AI role plays (edge function: supabase/functions/roleplay) -------------
+export type RpTurn = { role: 'owner' | 'rep'; text: string }
+export type RpFeedback = { criterion: string; score: number; note: string }
+export type RpResult = { avg: number; min: number; passed: boolean; feedback: RpFeedback[]; summary: string }
+export type RpSession = {
+  id: string
+  user_id: string
+  rp_id: string
+  status: 'open' | 'graded' | 'abandoned'
+  transcript: RpTurn[]
+  feedback: RpFeedback[] | null
+  avg: number | null
+  passed: boolean | null
+  created_at: string
+  graded_at: string | null
+}
+const RP_COLS = 'id, user_id, rp_id, status, transcript, feedback, avg, passed, created_at, graded_at'
+
+async function rpCall<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('roleplay', { body })
+  if (error) {
+    let m = error.message
+    try {
+      const j = await (error as { context?: Response }).context?.json()
+      if (j?.error) m = j.error
+    } catch {
+      /* keep the generic message */
+    }
+    throw new Error(m)
+  }
+  if (data?.error) throw new Error(data.error)
+  return data as T
+}
+
+export const rpStart = (rp_id: string) => rpCall<{ session_id: string; intro: string; transcript: RpTurn[] }>({ action: 'start', rp_id })
+export const rpSay = (session_id: string, text: string) => rpCall<{ reply: string; ended: boolean }>({ action: 'say', session_id, text })
+export const rpFinish = (session_id: string) => rpCall<RpResult>({ action: 'finish', session_id })
+export const rpAbandon = (session_id: string) => rpCall<{ ok: true }>({ action: 'abandon', session_id })
+
+/** Past and open sessions for one role play, newest first. Admin can pass any user. */
+export async function rpSessions(rpId: string | null, userId: string): Promise<(RpSession & { summary: string | null })[]> {
+  let q = supabase.from('training_roleplay_sessions').select(RP_COLS).eq('user_id', userId).neq('status', 'abandoned')
+  if (rpId) q = q.eq('rp_id', rpId)
+  const { data, error } = await q.order('created_at', { ascending: false }).limit(20)
+  if (error) throw new Error(msg(error))
+  const rows = (data ?? []) as RpSession[]
+  const ids = rows.filter((r) => r.status === 'graded').map((r) => r.id)
+  const notes: Record<string, string | null> = {}
+  if (ids.length) {
+    const { data: g } = await supabase.from('training_roleplay_grades').select('session_id, notes').in('session_id', ids)
+    for (const x of g ?? []) notes[x.session_id as string] = ((x.notes as string | null) ?? '').replace(/^AI graded\.\s*/, '') || null
+  }
+  return rows.map((r) => ({ ...r, summary: notes[r.id] ?? null }))
+}

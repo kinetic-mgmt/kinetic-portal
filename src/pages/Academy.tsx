@@ -11,8 +11,8 @@ import { findLesson } from '../lib/training'
 import { loadTeam, type TeamMember } from '../lib/sales'
 import {
   DAYS, ROLE_PLAYS, BOOTCAMP, useBootcamp, loadStatus, getQuiz, submitQuiz, startExam, submitAssignment,
-  reviewAssignment, gradeRoleplay, startVideo, completeVideo, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
-  type BootItem, type BootStatus, type QuizQuestion, type QuizResult,
+  reviewAssignment, gradeRoleplay, startVideo, completeVideo, rpStart, rpSay, rpFinish, rpSessions, itemTitle, fmtRetry, currentDay, progress, findAssignment, findRolePlay,
+  type BootItem, type BootStatus, type QuizQuestion, type QuizResult, type RpTurn, type RpFeedback, type RpResult, type RpSession,
 } from '../lib/bootcamp'
 import { Card, Button, Badge, Spinner, Avatar, Modal, Textarea } from '../components/ui'
 
@@ -38,7 +38,8 @@ function Loading() {
 function ItemState({ it }: { it: BootItem }) {
   if (it.kind === 'roleplay') {
     if (it.done) return <Badge tone="good">Passed {it.score != null ? `${(it.score / 20).toFixed(1)} of 5` : ''}</Badge>
-    return <Badge tone={it.attempts ? 'warn' : 'neutral'}>Book with Craig</Badge>
+    if (!it.unlocked) return <Lock size={14} className="text-faint" />
+    return <Badge tone={it.attempts ? 'warn' : 'accent'}>{it.attempts ? 'Try again' : 'Practice with AI'}</Badge>
   }
   if (it.kind === 'assignment') {
     if (it.sub_status === 'approved') return <Badge tone="good">Approved</Badge>
@@ -83,8 +84,8 @@ export function Academy() {
           <GraduationCap size={26} className="text-accent" /> Kinetic Sales Boot Camp
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
-          Ten days. Every lesson, drill and the final exam needs {s.pass_score}% to pass. Craig reads every written assignment and grades
-          every role play live. The Lead Bank unlocks the moment you are certified, not before.
+          Ten days. Every lesson, drill and the final exam needs {s.pass_score}% to pass. Craig reads every written assignment. Role plays
+          are with an AI business owner that grades you on the same scorecard Craig uses. The Lead Bank unlocks the moment you are certified, not before.
         </p>
       </div>
 
@@ -163,7 +164,8 @@ export function Academy() {
               <div className="divide-y divide-border">
                 {items.map((it) => {
                   const Icon = KIND_ICON[it.kind]
-                  const clickable = it.kind !== 'roleplay' && (it.unlocked || it.done)
+                  const clickable = it.unlocked || it.done
+                  const href = it.kind === 'roleplay' ? `/academy/rp/${it.item_id}` : `/academy/${it.item_id}`
                   const sub =
                     it.kind === 'video'
                       ? 'Watch to the end to unlock the next step.'
@@ -196,7 +198,7 @@ export function Academy() {
                     </>
                   )
                   return clickable ? (
-                    <Link key={it.item_id} to={`/academy/${it.item_id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-surface-2/60">
+                    <Link key={it.item_id} to={href} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-surface-2/60">
                       {inner}
                     </Link>
                   ) : (
@@ -856,7 +858,7 @@ function TeamBootcamp() {
   return (
     <Card>
       <div className="mb-1 text-base font-semibold text-ink">Your reps (admin)</div>
-      <p className="mb-4 text-[13px] text-muted">Only you see this. Review assignments and grade role plays here.</p>
+      <p className="mb-4 text-[13px] text-muted">Only you see this. Review assignments here. Role plays are AI graded; click one to read the transcript or override the grade.</p>
       {team.length === 0 ? (
         <div className="text-[13px] text-muted">No sales reps yet.</div>
       ) : (
@@ -985,6 +987,10 @@ function Scorecard({ rep, rpId, onClose, onDone }: { rep: TeamMember; rpId: stri
   const [err, setErr] = useState<string | null>(null)
   const [res, setRes] = useState<{ avg: number; passed: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [ai, setAi] = useState<(RpSession & { summary: string | null })[] | null>(null)
+  useEffect(() => {
+    rpSessions(rpId, rep.id).then(setAi).catch(() => setAi([]))
+  }, [rpId, rep.id])
   const filled = scores.every((s) => s != null)
   const avg = useMemo(() => (filled ? (scores as number[]).reduce((a, b) => a + b, 0) / scores.length : null), [scores, filled])
   const save = async () => {
@@ -1001,6 +1007,7 @@ function Scorecard({ rep, rpId, onClose, onDone }: { rep: TeamMember; rpId: stri
   return (
     <Modal
       open
+      wide
       onClose={onClose}
       title={`${rp.title}: ${rep.name || rep.email}`}
       footer={
@@ -1015,6 +1022,36 @@ function Scorecard({ rep, rpId, onClose, onDone }: { rep: TeamMember; rpId: stri
       }
     >
       <p className="mb-4 text-[13px] text-muted">{rp.detail}</p>
+      <div className="mb-5">
+        <div className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-faint">AI role play attempts</div>
+        {ai === null ? (
+          <Spinner className="h-5 w-5" />
+        ) : ai.length === 0 ? (
+          <div className="text-[13px] text-muted">No attempts yet.</div>
+        ) : (
+          <div className="space-y-2">
+            {ai.map((p) => (
+              <details key={p.id} className="rounded-[10px] border border-border px-3 py-2">
+                <summary className="cursor-pointer text-[13px] font-medium text-ink">
+                  {new Date(p.graded_at ?? p.created_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ·{' '}
+                  {p.status === 'open' ? (
+                    <span className="text-info">in progress</span>
+                  ) : (
+                    <span className={p.passed ? 'text-good' : 'text-danger'}>
+                      {Number(p.avg).toFixed(1)} of 5, {p.passed ? 'passed' : 'not yet'}
+                    </span>
+                  )}
+                </summary>
+                <div className="mt-3 space-y-4">
+                  {p.status === 'graded' && <RpScore res={{ avg: Number(p.avg), passed: !!p.passed, feedback: p.feedback ?? [], summary: p.summary }} />}
+                  <RpTranscript turns={p.transcript} ownerLabel={rpId === 'rp_portal' ? 'Craig (AI)' : 'Owner (AI)'} repLabel={rep.name?.split(' ')[0] || 'Rep'} />
+                </div>
+              </details>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-faint">Your grade (optional, overrides the AI)</div>
       <div className="space-y-3">
         {rp.criteria.map((c, i) => (
           <div key={c}>
@@ -1058,5 +1095,346 @@ function Scorecard({ rep, rpId, onClose, onDone }: { rep: TeamMember; rpId: stri
         {err && <div className="mt-1 text-danger">{err}</div>}
       </div>
     </Modal>
+  )
+}
+
+// =====================================================================
+// AI role play: chat with an AI owner, then get graded on the scorecard
+// =====================================================================
+type SpeechRec = {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  start: () => void
+  stop: () => void
+  onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null
+  onend: (() => void) | null
+  onerror: (() => void) | null
+}
+const SpeechRecCtor: (new () => SpeechRec) | undefined =
+  typeof window !== 'undefined'
+    ? ((window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec }).SpeechRecognition ??
+      (window as unknown as { webkitSpeechRecognition?: new () => SpeechRec }).webkitSpeechRecognition)
+    : undefined
+
+function scoreTone(n: number) {
+  return n >= 4 ? 'border-good bg-good-soft text-good' : n === 3 ? 'border-warn bg-warn-soft text-warn' : 'border-danger bg-danger-soft text-danger'
+}
+
+function RpScore({ res }: { res: { avg: number; passed: boolean; feedback: RpFeedback[]; summary: string | null } }) {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge tone={res.passed ? 'good' : 'danger'} dot>
+          {res.passed ? 'Passed' : 'Not yet'}
+        </Badge>
+        <span className="text-sm text-ink">
+          Average <b>{Number(res.avg).toFixed(1)}</b> of 5. Passing is {BOOTCAMP.roleplayPassAvg} with nothing below {BOOTCAMP.roleplayMin}.
+        </span>
+      </div>
+      {res.summary && <p className="text-[14px] text-ink">{res.summary}</p>}
+      <div className="divide-y divide-border rounded-[10px] border border-border">
+        {res.feedback.map((f) => (
+          <div key={f.criterion} className="flex gap-3 px-4 py-3">
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border text-[13px] font-semibold ${scoreTone(f.score)}`}>{f.score}</span>
+            <div>
+              <div className="text-[13px] font-semibold text-ink">{f.criterion}</div>
+              <div className="text-[13px] text-muted">{f.note}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function RpTranscript({ turns, ownerLabel, repLabel = 'You' }: { turns: RpTurn[]; ownerLabel: string; repLabel?: string }) {
+  return (
+    <div className="space-y-3">
+      {turns.map((t, i) => (
+        <div key={i} className={`flex ${t.role === 'rep' ? 'justify-end' : 'justify-start'}`}>
+          <div
+            className={`max-w-[85%] whitespace-pre-wrap rounded-[14px] px-4 py-2.5 text-[14px] ${
+              t.role === 'rep' ? 'bg-accent/15 text-ink' : 'border border-border bg-surface-2/60 text-ink'
+            }`}
+          >
+            <div className="mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-faint">{t.role === 'rep' ? repLabel : ownerLabel}</div>
+            {t.text}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function RolePlay() {
+  const { id = '' } = useParams()
+  const { profile } = useAuth()
+  const { status, error, reload } = useBootcamp()
+  const rp = findRolePlay(id)
+  const ownerLabel = id === 'rp_portal' ? 'Craig' : 'Owner'
+
+  const [past, setPast] = useState<(RpSession & { summary: string | null })[] | null>(null)
+  const [session, setSession] = useState<string | null>(null)
+  const [intro, setIntro] = useState<string | null>(null)
+  const [turns, setTurns] = useState<RpTurn[]>([])
+  const [ended, setEnded] = useState(false)
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState<null | 'start' | 'say' | 'grade'>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [result, setResult] = useState<RpResult | null>(null)
+  const [listening, setListening] = useState(false)
+  const [voice, setVoice] = useState(false)
+  const recRef = useRef<SpeechRec | null>(null)
+  const baseRef = useRef('')
+  const endRef = useRef<HTMLDivElement | null>(null)
+
+  const loadPast = () => {
+    if (!profile) return
+    rpSessions(id, profile.id)
+      .then((rows) => {
+        setPast(rows)
+        const open = rows.find((r) => r.status === 'open')
+        if (open && !session) {
+          setSession(open.id)
+          setTurns(open.transcript)
+        }
+      })
+      .catch((e) => setErr((e as Error).message))
+  }
+  useEffect(loadPast, [id, profile?.id])
+  useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [turns.length, busy])
+  useEffect(() => () => recRef.current?.stop(), [])
+
+  if (error) return <div className="text-sm text-danger">{error}</div>
+  if (!status || !rp) return rp ? <Loading /> : <div className="text-sm text-muted">Not found. <Link to="/academy" className="text-accent">Back to Boot Camp</Link></div>
+  const it = status.items.find((i) => i.item_id === id)
+  const day = DAYS.find((d) => d.day === it?.day)
+  const lastGraded = past?.find((r) => r.status === 'graded')
+  const failedToday =
+    profile?.role !== 'admin' && !!lastGraded && !lastGraded.passed && new Date(lastGraded.graded_at ?? lastGraded.created_at).toDateString() === new Date().toDateString()
+  const repTurns = turns.filter((t) => t.role === 'rep').length
+
+  const speak = (s: string) => {
+    if (!voice || !('speechSynthesis' in window)) return
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(s.replace(/\([^)]*\)/g, '')))
+  }
+
+  const start = async () => {
+    setBusy('start')
+    setErr(null)
+    setResult(null)
+    try {
+      const r = await rpStart(id)
+      setSession(r.session_id)
+      setIntro(r.intro)
+      setTurns(r.transcript)
+      setEnded(false)
+      speak(r.transcript[0]?.text ?? '')
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(null)
+  }
+
+  const stopMic = () => {
+    recRef.current?.stop()
+    recRef.current = null
+    setListening(false)
+  }
+  const toggleMic = () => {
+    if (listening) return stopMic()
+    if (!SpeechRecCtor) return setErr('Talking needs Chrome, Edge or Safari. You can type instead.')
+    const r = new SpeechRecCtor()
+    r.continuous = true
+    r.interimResults = true
+    r.lang = 'en-US'
+    baseRef.current = text ? text.trimEnd() + ' ' : ''
+    r.onresult = (e) => {
+      let finals = ''
+      let interim = ''
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i]
+        if (res.isFinal) finals += res[0].transcript
+        else interim += res[0].transcript
+      }
+      setText(baseRef.current + finals + interim)
+    }
+    r.onend = () => setListening(false)
+    r.onerror = () => setListening(false)
+    recRef.current = r
+    r.start()
+    setListening(true)
+  }
+
+  const send = async () => {
+    const t = text.trim()
+    if (!t || !session || busy) return
+    stopMic()
+    setBusy('say')
+    setErr(null)
+    setTurns((x) => [...x, { role: 'rep', text: t }])
+    setText('')
+    try {
+      const r = await rpSay(session, t)
+      setTurns((x) => [...x, { role: 'owner', text: r.reply }])
+      if (r.ended) setEnded(true)
+      speak(r.reply)
+    } catch (e) {
+      setErr((e as Error).message)
+      setTurns((x) => x.slice(0, -1))
+      setText(t)
+    }
+    setBusy(null)
+  }
+
+  const finish = async () => {
+    if (!session) return
+    stopMic()
+    setBusy('grade')
+    setErr(null)
+    try {
+      const r = await rpFinish(session)
+      setResult(r)
+      setSession(null)
+      reload()
+      loadPast()
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(null)
+  }
+
+  return (
+    <div className="anim-in mx-auto max-w-3xl space-y-6 pb-10">
+      <Link to="/academy" className="inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink">
+        <ArrowLeft size={15} /> Boot Camp
+      </Link>
+      <div>
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">
+          {it ? `Day ${it.day} · ${day?.title} · ` : ''}AI role play
+        </div>
+        <h1 className="mt-1 text-2xl font-semibold text-ink">Role play: {rp.title}</h1>
+        <p className="mt-2 text-[15px] text-muted">{rp.detail}</p>
+      </div>
+
+      {result ? (
+        <Card>
+          <div className="mb-3 text-base font-semibold text-ink">Your scorecard</div>
+          <RpScore res={result} />
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link to="/academy">
+              <Button>
+                Back to Boot Camp <ArrowRight size={15} />
+              </Button>
+            </Link>
+            {!result.passed && <span className="self-center text-[13px] text-muted">Read every note. This one opens again tomorrow.</span>}
+          </div>
+        </Card>
+      ) : session ? (
+        <Card>
+          {intro && <div className="mb-4 rounded-[10px] border border-accent/30 bg-accent/5 px-4 py-3 text-[13px] text-ink">{intro}</div>}
+          <RpTranscript turns={turns} ownerLabel={ownerLabel} />
+          {busy === 'say' && <div className="mt-3 flex items-center gap-2 text-[13px] text-muted"><Spinner className="h-4 w-4" /> {ownerLabel === 'Craig' ? 'Craig' : 'The owner'} is answering</div>}
+          {ended && <div className="mt-4 rounded-[10px] border border-warn/40 bg-warn-soft px-4 py-3 text-[13px] text-warn">The call is over. End it and get graded.</div>}
+          <div ref={endRef} />
+          {!ended && (
+            <div className="mt-5">
+              <Textarea
+                rows={3}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    send()
+                  }
+                }}
+                placeholder={listening ? 'Listening. Talk like you are on the phone.' : 'Type what you would say, or tap the mic and talk. Enter sends.'}
+                disabled={busy === 'grade'}
+              />
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Button onClick={send} disabled={!text.trim() || !!busy}>
+                  Send
+                </Button>
+                <Button variant="outline" onClick={toggleMic} disabled={!!busy}>
+                  <Mic size={15} className={listening ? 'text-danger' : ''} /> {listening ? 'Stop talking' : 'Talk'}
+                </Button>
+                <label className="ml-1 flex cursor-pointer items-center gap-1.5 text-[13px] text-muted">
+                  <input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} /> Read replies aloud
+                </label>
+              </div>
+            </div>
+          )}
+          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+            <Button variant={ended ? 'primary' : 'outline'} onClick={finish} disabled={!!busy || repTurns === 0}>
+              {busy === 'grade' ? <Spinner className="h-4 w-4" /> : <FileCheck2 size={15} />} End and get graded
+            </Button>
+            <span className="text-[12px] text-faint">{busy === 'grade' ? 'Grading against the scorecard. About 30 seconds.' : 'Graded on the scorecard below, same as Craig would.'}</span>
+          </div>
+          {err && <div className="mt-3 text-[13px] text-danger">{err}</div>}
+        </Card>
+      ) : (
+        <Card>
+          <div className="mb-2 text-base font-semibold text-ink">How it works</div>
+          <ul className="list-disc space-y-1 pl-5 text-[14px] text-ink/90">
+            <li>An AI plays {id === 'rp_portal' ? 'Craig' : 'a real business owner'}. It stays in character and reacts like a person would. Push too hard and it will hang up.</li>
+            <li>Type what you would say, or tap Talk and say it out loud. Keep it short, like a real call.</li>
+            <li>When the call ends, click End and get graded. You get a score and a note on every line of the scorecard.</li>
+            <li>Pass with an average of {BOOTCAMP.roleplayPassAvg} and nothing below {BOOTCAMP.roleplayMin}. Miss it and you can try again tomorrow. Craig sees every transcript.</li>
+          </ul>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {it && !it.unlocked && !it.done ? (
+              <Badge tone="neutral"><Lock size={12} /> Opens on Day {it.day}</Badge>
+            ) : failedToday ? (
+              <Badge tone="danger" dot>Not passed today. It opens again tomorrow. Read your feedback below first.</Badge>
+            ) : (
+              <Button onClick={start} disabled={!!busy || past === null}>
+                {busy === 'start' ? <Spinner className="h-4 w-4" /> : <Mic size={15} />} {it?.done ? 'Practice again' : lastGraded ? 'Try again' : 'Start the role play'}
+              </Button>
+            )}
+            {it?.done && <Badge tone="good">Passed {it.score != null ? `${(it.score / 20).toFixed(1)} of 5` : ''}</Badge>}
+          </div>
+          {err && <div className="mt-3 text-[13px] text-danger">{err}</div>}
+        </Card>
+      )}
+
+      <Card>
+        <div className="mb-2 text-base font-semibold text-ink">The scorecard</div>
+        <ol className="list-decimal space-y-1 pl-5 text-[14px] text-ink/90">
+          {rp.criteria.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ol>
+      </Card>
+
+      {past && past.filter((p) => p.status === 'graded').length > 0 && (
+        <Card>
+          <div className="mb-3 text-base font-semibold text-ink">Your attempts</div>
+          <div className="space-y-3">
+            {past
+              .filter((p) => p.status === 'graded')
+              .map((p) => (
+                <details key={p.id} className="rounded-[10px] border border-border px-4 py-3">
+                  <summary className="cursor-pointer text-[13px] font-medium text-ink">
+                    {new Date(p.graded_at ?? p.created_at).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ·{' '}
+                    <span className={p.passed ? 'text-good' : 'text-danger'}>
+                      {Number(p.avg).toFixed(1)} of 5, {p.passed ? 'passed' : 'not yet'}
+                    </span>
+                  </summary>
+                  <div className="mt-3 space-y-5">
+                    <RpScore res={{ avg: Number(p.avg), passed: !!p.passed, feedback: p.feedback ?? [], summary: p.summary }} />
+                    <div>
+                      <div className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-faint">Transcript</div>
+                      <RpTranscript turns={p.transcript} ownerLabel={ownerLabel} />
+                    </div>
+                  </div>
+                </details>
+              ))}
+          </div>
+        </Card>
+      )}
+    </div>
   )
 }
