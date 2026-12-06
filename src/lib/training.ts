@@ -40,13 +40,14 @@ export const MODULES: Module[] = [
           },
           {
             heading: 'Who we help',
-            body: ['Our best clients are small and midsize businesses where the founder IS the brand. Think:'],
+            body: [
+              'Our best clients are established, OWNER LED businesses: the person who decides and pays is also the face of the business. Our three model clients show you exactly what to look for, in order of priority:',
+            ],
             bullets: [
-              'Coaches and consultants',
-              'Real estate agents and mortgage lenders',
-              'Local service pros (med spas, gyms, salons, contractors, clinics)',
-              'Professional services (benefits advisors, financial planners, law and accounting firms)',
-              'Hospitality and growing direct to consumer brands',
+              'FIRST CHOICE, businesses like Bank on Brooke: a top producer whose name IS the brand. Mortgage lenders and loan officers, real estate agents and teams, financial advisors, insurance agents with their own book. They pay out of their own pocket and decide on the spot.',
+              'Businesses like OWL: firms that sell to other business owners. Employee benefits, workers comp, insurance agencies, PEOs and payroll, staffing, CPAs and bookkeepers, commercial lenders, business attorneys, IT companies.',
+              'Businesses like SRS (a roofing company): owner run trades and home services with big tickets. Roofing, HVAC, plumbing, electrical, remodeling, restoration, solar, pools, fencing, concrete, commercial contractors.',
+              'Not our focus: hobby pages, brand new startups with no revenue, franchises where corporate controls marketing, and big companies with an in house team.',
             ],
           },
           {
@@ -83,9 +84,9 @@ export const MODULES: Module[] = [
           },
           {
             q: 'Which of these is our ideal client?',
-            options: ['A Fortune 500 company with an in house team', 'A local med spa owner who is the face of the business', 'A college student starting a hobby page', 'A government agency'],
+            options: ['A Fortune 500 company with an in house team', 'The owner of a 25 person roofing company who has never posted a job site video', 'A college student starting a hobby page', 'A government agency'],
             answer: 1,
-            why: 'Founder led small and midsize businesses are our sweet spot.',
+            why: 'Established, owner led businesses like Bank on Brooke, OWL and SRS are our sweet spot.',
           },
           {
             q: 'Can you share a current client\'s private results on a sales call?',
@@ -487,7 +488,7 @@ export const MODULES: Module[] = [
             heading: 'Three quick examples',
             example: {
               label: 'Practice',
-              text: 'A solo life coach on Instagram and LinkedIn with a tight budget: Starter. A med spa that wants Reels, Stories and someone answering DMs: Growth. A multi location real estate team on 5 platforms that wants monthly video shoots: Pro.',
+              text: 'A loan officer like Bank on Brooke who wants a personal brand on Instagram, Facebook and TikTok with weekly Reels: Growth. A two person bookkeeping firm that wants to show up on LinkedIn and Facebook: Starter. A benefits agency like OWL that wants LinkedIn, Facebook, Instagram and short videos explaining costs to employers: Growth. A roofing company like SRS with three crews that wants job site video every week, storm season campaigns, and 5 platforms: Pro.',
             },
           },
           {
@@ -499,7 +500,7 @@ export const MODULES: Module[] = [
         action: 'Read the Package Picker on the Scripts page.',
         quiz: [
           {
-            q: 'A gym owner wants Reels, Stories and DMs handled on 3 platforms. Recommend:',
+            q: 'An HVAC owner wants Reels, Stories and DMs handled on 3 platforms. Recommend:',
             options: ['Starter', 'Growth', 'Pro', 'A two week campaign'],
             answer: 1,
             why: 'Video, stories, engagement on 3 platforms is Growth.',
@@ -519,8 +520,152 @@ export const MODULES: Module[] = [
   {
     id: 'm4',
     title: 'Finding the Right Leads',
-    blurb: 'How to use the Lead Bank, read fit scores, and research an angle in 5 minutes.',
+    blurb: 'Who to go after, how to use the Lead Bank and fit scores, and how to research an angle in 5 minutes.',
     lessons: [
+      {
+        id: 'm4l0',
+        title: 'Who to go after: the ideal client',
+        minutes: 12,
+        summary: 'The most important skill in sales is picking the right people to talk to. Talk to the wrong people and even perfect scripts fail. This lesson tells you exactly who is worth your time.',
+        sections: [
+          {
+            heading: 'Rule one: talk to the OWNER',
+            body: [
+              'We sell to owners. Not marketing coordinators, not office managers, not "the person who does our Facebook." The owner is the one who feels the pain, controls the money and can say yes on the call.',
+              'For a personal brand like Bank on Brooke, the "owner" is the producer themself: the loan officer, agent or advisor whose name is on the brand. They pay from their own commissions, so they ARE the decision maker.',
+              'If you cannot reach the owner, you do not have a lead yet. You have a phone number. Your first job on every lead is to find out who the owner is and how to reach them directly.',
+            ],
+          },
+          {
+            heading: 'The Ideal Client checklist',
+            body: ['A great lead checks at least 5 of these 7 boxes. Use it to set the fit score on every lead you add.'],
+            bullets: [
+              '1. Owner led: the owner (or the producer whose name is the brand) makes the buying decisions.',
+              '2. Established: in business 3 or more years. For companies, usually 5 to 100 employees and $1M to $20M a year. For producers, a proven track record (a loan officer closing 50 or more loans a year, an agent with a steady stream of deals).',
+              '3. Big ticket: one new customer is worth $5,000 or more (a roof, an HVAC system, a benefits contract, a year of bookkeeping).',
+              '4. Trust based: customers buy because they trust the company. Reputation and referrals drive the business.',
+              '5. Has a story to tell: real crews, real job sites, real results, real people, but nobody is showing it.',
+              '6. Weak or stale social: posting rarely, no video, or the last post is months old.',
+              '7. Local or regional: Oklahoma and nearby markets first. That is where our name and our client proof are strongest.',
+            ],
+          },
+          {
+            heading: 'Model 1 (FIRST CHOICE): businesses like Bank on Brooke',
+            body: [
+              'Bank on Brooke is the personal brand of Brooke, a mortgage loan officer in Oklahoma City. She is the business: people hire Brooke, not "a lender." That makes her the perfect Kinetic client, and the type Craig most wants more of.',
+              'Look for: mortgage loan officers and branch managers, real estate agents and team leads, financial advisors and wealth managers, insurance agents with their own agency or book, and similar producers whose income depends on people knowing and trusting THEM.',
+              'Why they are the best fit: they make the decision alone and fast, they pay from their own commissions, one closed loan or sale is worth thousands to them, and their whole business runs on staying top of mind with past clients and referral partners. Consistent content is their pipeline.',
+              'What they usually look like online: a great reputation, lots of reviews on Zillow or Google, but an Instagram that is all rate graphics, stock photos and "Just closed!" posts with no personality.',
+            ],
+          },
+          {
+            heading: 'Model 2: businesses like OWL',
+            body: [
+              'OWL (Optimal WorkLife) helps employers cut the painful costs of benefits and workers comp. They sell to OTHER BUSINESS OWNERS. Companies like this live and die on trust and expertise, and most of them hide behind a dull website.',
+              'Look for: employee benefits brokers, workers comp specialists, insurance agencies (commercial and personal), PEOs and payroll companies, staffing agencies, CPAs and bookkeepers, fractional CFOs, commercial lenders and bankers, business attorneys, IT and cybersecurity companies, commercial cleaning and facilities companies.',
+              'Why they buy: one new business client is worth thousands every year. LinkedIn and Facebook content that explains costs, risks and savings in plain language makes them the trusted expert before the first meeting.',
+            ],
+          },
+          {
+            heading: 'Model 3: businesses like SRS',
+            body: [
+              'SRS (Superior Roofing) is an owner run roofing company. Trades and home service companies like this do great work every single day, take almost no photos or video of it, and lose jobs to competitors who simply show up more online.',
+              'Look for: roofing, HVAC, plumbing, electrical, remodeling and kitchen and bath, storm restoration, solar, pools, fencing and decks, concrete, landscaping companies with crews, garage doors, foundation repair, commercial general contractors.',
+              'Why they buy: a single roof or system is $8,000 to $30,000 or more. Homeowners check Facebook, Instagram and Google before they call. Before and after videos, crew spotlights and storm season posts turn into phone calls.',
+            ],
+          },
+          {
+            heading: 'Also good',
+            bullets: ['Owner led medical, dental and veterinary practices with several providers, and boutique law firms where the founder is well known.'],
+          },
+          {
+            heading: 'Skip these (or ask Craig first)',
+            bullets: [
+              'Franchises where corporate controls the marketing. The local owner usually cannot hire us.',
+              'Startups with no revenue yet. They want results they cannot pay for.',
+              'Hobby pages, influencers and solo side hustles.',
+              'Big companies with an in house marketing team.',
+              'Single location restaurants and small retail shops. Margins are thin and budgets are tiny.',
+              'Anyone happily working with another agency. Leave them a friendly door open and move on.',
+            ],
+          },
+          {
+            heading: 'Where to find owner led businesses',
+            bullets: [
+              'Google Maps: search "roofing company Oklahoma City" or "employee benefits Tulsa." Look at reviews (lots of reviews means established), then check their social.',
+              'Chamber of commerce member directories and local business journal lists (Best Places to Work, Fastest Growing, 40 Under 40).',
+              'LinkedIn: search titles like Owner, Founder, President, Principal, with a city filter.',
+              'Trade and professional groups: roofing and contractor associations, insurance and benefits associations, BNI chapters.',
+              'Referrals from our happy clients. Owners know owners. This is the best source of all.',
+              'Always check the business website "About" or "Team" page to find the owner by name.',
+            ],
+          },
+          {
+            heading: 'How owners think (and how to talk to them)',
+            body: [
+              'Owners care about three things: more good customers, their time, and their reputation. They do not care about followers, likes, algorithms or hashtags.',
+              'Talk about jobs, calls, clients and trust. Say "homeowners check your Facebook before they call" not "boost your engagement." Say "employers want to know you understand their costs before they meet you" not "grow your LinkedIn."',
+              'Respect their time. Owners are busy. Short emails, short calls, a clear next step.',
+            ],
+          },
+        ],
+        takeaways: [
+          'Always the owner. No owner access, no lead.',
+          'First choice: producers whose name is the brand, like Bank on Brooke.',
+          'Then: OWL (sells to business owners) and SRS (owner run trades).',
+          'A great lead checks 5 of the 7 boxes on the Ideal Client checklist.',
+          'Talk about customers, time and reputation. Never followers.',
+        ],
+        action: 'Find 5 new leads (at least 3 like Bank on Brooke, the rest like OWL or SRS), add them to the Lead Bank with the owner\'s name, and score each one with the checklist.',
+        quiz: [
+          {
+            q: 'The best person to contact at a roofing company is:',
+            options: ['The receptionist', 'The owner', 'Their current marketing agency', 'Anyone who answers'],
+            answer: 1,
+            why: 'Owners decide and sign. Find them by name before you reach out.',
+          },
+          {
+            q: 'Which lead is MOST like our favorite client, Bank on Brooke?',
+            options: [
+              'A loan officer who closes 80 loans a year, has 150 five star reviews, and posts only rate graphics',
+              'A national bank\'s corporate marketing department',
+              'A new crypto startup',
+              'A coffee shop',
+            ],
+            answer: 0,
+            why: 'A proven producer whose name is the brand, with a great reputation and a weak, impersonal social presence.',
+          },
+          {
+            q: 'Which lead is most like OWL?',
+            options: ['A food truck', 'An insurance agency that sells workers comp to local employers', 'A teenage gaming streamer', 'A national retail chain'],
+            answer: 1,
+            why: 'OWL style businesses sell trusted services to other business owners.',
+          },
+          {
+            q: 'Which lead is most like SRS?',
+            options: ['An HVAC company with 4 trucks and 300 Google reviews and no Instagram videos', 'A new candle shop on Etsy', 'A Fortune 500 manufacturer', 'A franchise location whose corporate office runs all marketing'],
+            answer: 0,
+            why: 'Owner run trade, established, big tickets, great work nobody is showing.',
+          },
+          {
+            q: 'An owner asks how many followers you will get them. Best answer:',
+            options: [
+              '"We guarantee 10,000 followers."',
+              '"Followers are not the goal. The goal is that when people check you out before calling, they see a company they trust."',
+              '"Lots."',
+              '"I do not know."',
+            ],
+            answer: 1,
+            why: 'Owners buy customers, time and reputation. Never promise follower counts.',
+          },
+          {
+            q: 'A local franchise owner says corporate handles all their marketing. You:',
+            options: ['Push harder', 'Thank them, mark it Dead or ask Craig, and move on', 'Call corporate pretending to be them', 'Offer a discount'],
+            answer: 1,
+            why: 'If the owner cannot hire us, it is not a lead.',
+          },
+        ],
+      },
       {
         id: 'm4l1',
         title: 'Working the Lead Bank',
@@ -536,7 +681,13 @@ export const MODULES: Module[] = [
           },
           {
             heading: 'Prioritize by fit score',
-            bullets: ['5 stars: perfect fit. Work these first.', '4 stars: strong fit.', '3 stars: decent. Work when the 4s and 5s are done.', '1 or 2 stars: only if you have a strong angle.'],
+            bullets: [
+              '5 stars: looks just like OWL or SRS. Owner led, established, big ticket, weak social. Work these first.',
+              '4 stars: owner led and established, but a smaller ticket or already posting a little.',
+              '3 stars: decent. Work when the 4s and 5s are done.',
+              '1 or 2 stars: missing something big (no owner access, no budget). Only with a strong angle.',
+              'Score your own leads the same way using the Ideal Client checklist in the next lesson.',
+            ],
           },
           {
             heading: 'Every open lead has a next follow up date',
@@ -602,6 +753,222 @@ export const MODULES: Module[] = [
             why: 'Specific, true, points to the gap.',
           },
           { q: 'You cannot find their email. You should:', options: ['Guess first@company.com', 'Buy a list', 'Call or DM instead', 'Skip outreach forever'], answer: 2, why: 'Real contact info only. Switch channels.' },
+        ],
+      },
+      {
+        id: 'm4l3',
+        title: 'Industry playbooks: Bank on Brooke, OWL and SRS style',
+        minutes: 18,
+        summary: 'What these owners worry about, what to look for in 5 minutes, what we would make for them, and exactly what to say. Reread this before every call until you know it cold.',
+        sections: [
+          {
+            heading: 'Playbook 1 (FIRST CHOICE): businesses like Bank on Brooke (the person is the brand)',
+            body: [
+              'Who: mortgage loan officers, real estate agents and teams, financial advisors, insurance agents with their own book.',
+              'What keeps them up at night: a slow month with nothing in the pipeline, depending on a few realtor or referral partners, rates and markets they cannot control, and looking exactly like every other lender or agent. Their past clients forget their name within a year unless they stay visible.',
+            ],
+          },
+          {
+            heading: '1: what to look for in 5 minutes',
+            bullets: [
+              'Instagram and Facebook: is it all rate graphics, listing flyers and stock photos? Is THEIR face on it? Any video?',
+              'Reviews: Zillow, Google, Experience.com. Lots of five star reviews means a proven producer with a story to tell.',
+              'Personality: are they known for something (a niche like first time buyers, VA loans, luxury, investors, a community cause)? That becomes the brand.',
+              'Team pages and NMLS or license lookups confirm they are active and producing.',
+            ],
+          },
+          {
+            heading: '1: what we would make for them',
+            bullets: [
+              'A personal brand with a name, look and tagline (like "Bank on Brooke, Your Move. Your Moment.").',
+              'Short videos of them explaining one money or home buying topic in plain language.',
+              'Client story posts, behind the scenes, community events, and partner spotlights that make realtors and referral partners want to send business.',
+              'A monthly report so they see what is working.',
+            ],
+          },
+          {
+            heading: '1: discovery questions that work',
+            bullets: [
+              '"Where does most of your business come from today? Realtor partners, past clients, online?"',
+              '"What happens to your month if one of your top referral partners goes quiet?"',
+              '"When a past client thinks about refinancing or moving, how do they remember you?"',
+              '"What is one closed loan (or sale) worth to you?"',
+              '"What do you want to be known for?"',
+            ],
+          },
+          {
+            heading: '1: example opener',
+            example: {
+              label: 'DM or email first line',
+              text: '"Hi Jessica, 140 five star reviews and clients keep saying you made their first home feel easy, but your Instagram is mostly rate graphics. People hire YOU, so your feed should look like you."',
+            },
+          },
+          {
+            heading: '1: compliance (important)',
+            body: [
+              'Lenders, advisors and insurance agents are regulated. Their posts often need their company\'s approval and the right disclosures (like NMLS numbers). Never promise rates, approvals or returns in anything you say or write. If a prospect asks about compliance, say "We build that into our process, and Craig will walk you through it." Then loop in Craig.',
+            ],
+          },
+          {
+            heading: 'Playbook 2: businesses like OWL (they sell to business owners)',
+            body: [
+              'Who: benefits brokers, workers comp and insurance agencies, PEOs and payroll, staffing, CPAs and bookkeepers, commercial lenders, business attorneys, IT companies.',
+              'What keeps the owner up at night: getting in front of more business owners, standing out from the agency down the street that sells the same thing, and proving they are the expert before the first meeting. Most of their new business comes from referrals and relationships, and they have no steady way to create more.',
+            ],
+          },
+          {
+            heading: '2: what to look for in 5 minutes',
+            bullets: [
+              'LinkedIn: does the owner post? Does the company page have recent posts? Most are empty or only share holiday graphics.',
+              'Facebook: last post date. Lots of these are frozen in 2022.',
+              'Website: do they have real expertise (blog, guides, awards, years in business) that never shows up on social?',
+              'Google reviews: what do clients praise them for? That is the content story.',
+            ],
+          },
+          {
+            heading: '2: what we would make for them',
+            bullets: [
+              'Plain language posts that explain a cost employers hate ("Why your workers comp premium went up this year").',
+              'Short videos of the owner answering one common question in 60 seconds.',
+              'Client wins told as stories (with permission), team spotlights, community involvement.',
+              'A campaign like OWL\'s "Cost of Doing Nothing" that shows what ignoring the problem really costs.',
+            ],
+          },
+          {
+            heading: '2: discovery questions that work',
+            bullets: [
+              '"Where do most of your new clients come from today?" (Almost always: referrals.)',
+              '"What happens to your growth if referrals slow down for six months?"',
+              '"When a business owner checks you out online before a meeting, what do they find?"',
+              '"What is one new client worth to you over a year?"',
+            ],
+          },
+          {
+            heading: '2: example opener',
+            example: {
+              label: 'Email first line',
+              text: '"Hi Dana, your team has 60 Google reviews praising how you saved employers money on benefits, but your LinkedIn has not posted since spring. Business owners check you out before they take the meeting."',
+            },
+          },
+          {
+            heading: 'Playbook 3: businesses like SRS (owner run trades and home services)',
+            body: [
+              'Who: roofing, HVAC, plumbing, electrical, remodeling, restoration, solar, pools, fencing, concrete, foundation, commercial contractors.',
+              'What keeps the owner up at night: keeping crews busy all year, slow seasons, competitors with flashy marketing winning bids, paying too much for leads from lead sites, and hiring good workers. They do incredible work and almost none of it is ever shown.',
+            ],
+          },
+          {
+            heading: '3: what to look for in 5 minutes',
+            bullets: [
+              'Google: number of reviews and star rating. 100 plus reviews means busy and established.',
+              'Facebook and Instagram: any job site photos or before and after video? Last post date?',
+              'Trucks, signs and crew: do they look professional in photos? That is content waiting to happen.',
+              'Competitors: search their service in their city. Is a competitor posting weekly while they are quiet?',
+            ],
+          },
+          {
+            heading: '3: what we would make for them',
+            bullets: [
+              'Before and after videos and time lapses from real job sites.',
+              'Crew spotlights (also great for hiring).',
+              'Owner on camera: "3 signs your roof needs attention after a hail storm."',
+              'Seasonal and storm campaigns timed to when homeowners are searching.',
+              'Review highlights turned into posts.',
+            ],
+          },
+          {
+            heading: '3: discovery questions that work',
+            bullets: [
+              '"How do most of your jobs come in today? Referrals, Google, lead sites, door knocking?"',
+              '"What is an average job worth to you?"',
+              '"What happens to your crews in the slow months?"',
+              '"Are you paying for leads right now? How do you feel about that cost?"',
+              '"When a homeowner looks you up before calling, what do they see?"',
+            ],
+          },
+          {
+            heading: '3: example opener',
+            example: {
+              label: 'Email first line',
+              text: '"Hi Mike, 280 Google reviews keep mentioning how clean your crews leave a job site, but there is not one video of your work on Facebook. Homeowners check before they call."',
+            },
+          },
+          {
+            heading: 'The ROI math owners understand',
+            body: [
+              'Always tie the price to one customer. "Growth is $2,500 a month. You said an average roof is $14,000. If being visible online wins you one extra roof every few months, it has paid for itself several times over."',
+              'For Bank on Brooke style producers: "You said a closed loan pays you about $4,000. Two extra loans a quarter from past clients and partners who see you every week covers Growth."',
+              'For OWL style firms: "You said one new employer client is worth about $20,000 a year. One extra client a year covers the whole investment."',
+              'Never promise a number of jobs or clients. Show the math and let them decide.',
+            ],
+          },
+          {
+            heading: 'Name drops: be careful',
+            body: [
+              'You can say "we work with a mortgage lender, a benefits advisory firm and a roofing company here in Oklahoma." Ask Craig before naming Bank on Brooke, OWL, SRS or any client to a prospect, and never share their numbers beyond an approved case study.',
+            ],
+          },
+        ],
+        takeaways: [
+          'Bank on Brooke style (first choice): the person is the brand. They decide fast and pay from their own commissions. Never promise rates or returns.',
+          'OWL style: they need to look like the expert before the meeting. Referrals alone are a risky growth plan.',
+          'SRS style: great work nobody sees, slow seasons, expensive lead sites.',
+          'Tie the price to the value of ONE customer.',
+          'Ask Craig before naming a client to a prospect.',
+        ],
+        action: 'Pick one Bank on Brooke style lead, one OWL style lead and one SRS style lead from your list. Write a first line for each using the examples above, and save them in the angle field.',
+        quiz: [
+          {
+            q: 'A loan officer asks if you can post "Rates as low as 5.5 percent this week!" for them. You:',
+            options: ['Post it, they asked', 'Do not promise rates. Loop in Craig on what their compliance allows', 'Make the number lower to get attention', 'Ignore them'],
+            answer: 1,
+            why: 'Lending is regulated. Never promise rates; Craig handles compliance.',
+          },
+          {
+            q: 'Why are Bank on Brooke style producers our favorite clients?',
+            options: [
+              'They have the most followers',
+              'They decide fast, pay from their own commissions, and their whole business runs on people knowing and trusting them',
+              'They never ask questions',
+              'They only need one post a month',
+            ],
+            answer: 1,
+            why: 'The person is the brand, so consistent content directly drives their pipeline.',
+          },
+          {
+            q: 'An insurance agency owner says all their business comes from referrals. Best next question:',
+            options: [
+              '"Great, so you do not need us?"',
+              '"What happens to your growth if referrals slow down for six months?"',
+              '"How many followers do you have?"',
+              '"Can I talk to your marketing person?"',
+            ],
+            answer: 1,
+            why: 'It makes the risk of relying only on referrals real, without arguing.',
+          },
+          {
+            q: 'The best content for a roofing company is usually:',
+            options: ['Stock photos of houses', 'Before and after job site videos and crew spotlights', 'Motivational quotes', 'Memes'],
+            answer: 1,
+            why: 'Real work builds trust and gets calls.',
+          },
+          {
+            q: 'A remodeler says $2,500 a month is a lot. You:',
+            options: [
+              'Drop the price right away',
+              'Tie it to one job: "You said an average remodel is $40,000. How many extra jobs a year would make this worth it?"',
+              'Promise 10 new jobs a month',
+              'Hang up',
+            ],
+            answer: 1,
+            why: 'Show the ROI math on one customer. Never promise results.',
+          },
+          {
+            q: 'Can you tell a prospect "we do the marketing for Superior Roofing"?',
+            options: ['Yes, always', 'Ask Craig first', 'Only on Fridays', 'Only if they are a roofer'],
+            answer: 1,
+            why: 'Client names and results are shared only with Craig\'s okay.',
+          },
         ],
       },
     ],

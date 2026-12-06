@@ -277,6 +277,102 @@ I am going to get this to Craig today, and one of us will follow up with you by 
       },
     ],
   },
+  {
+    id: 'industry',
+    title: 'Industry openers',
+    scripts: [
+      {
+        id: 'ind_brand_dm',
+        title: 'Personal brand DM (Bank on Brooke style)',
+        when: 'Loan officers, real estate agents, financial advisors, insurance agents. Our first choice. Instagram DM or email.',
+        text: `Hi [First name], [specific observation, e.g. "140 five star reviews and your clients keep saying you made their first home feel easy, but your feed is mostly rate graphics"].
+
+People hire you, not a company, so your content should look and sound like you.
+
+Kinetic builds personal brands for top producers here in Oklahoma, start to finish, so past clients and partners never forget your name.
+
+Open to a quick 15 minute call next week?
+
+[Your name], Kinetic Management`,
+      },
+      {
+        id: 'ind_brand_call',
+        title: 'Personal brand call opener',
+        when: 'Producers are busy and often in the car. Ask for 30 seconds.',
+        text: `Hi [First name], this is [Your name] with Kinetic Management. Do you have 30 seconds for why I called?
+
+[Yes]
+
+We build personal brands for top loan officers and agents, so past clients and referral partners see you every week and think of you first. Quick question: where does most of your business come from right now?
+
+[Listen. Then:] And when a past client is ready to move or refinance in two years, how do they remember you?`,
+      },
+      {
+        id: 'ind_trades_email',
+        title: 'Trades and home services email (SRS style)',
+        when: 'Roofing, HVAC, plumbing, remodeling, restoration and other owner run trades. Send to the owner by name.',
+        text: `Subject: [their company] job site videos
+
+Hi [Owner first name], [specific observation, e.g. "280 Google reviews keep mentioning how clean your crews leave a job, but there is not one video of your work on Facebook"].
+
+Homeowners check you out before they call. Right now they cannot see the work your reviews talk about.
+
+Kinetic films and posts your real jobs every week, start to finish, so you stay busy without paying for more leads.
+
+Worth a 15 minute call next week?
+
+[Your name]
+Kinetic Management`,
+      },
+      {
+        id: 'ind_b2b_email',
+        title: 'Business services email (OWL style)',
+        when: 'Benefits, workers comp, insurance, PEO, payroll, staffing, CPAs, lenders, business attorneys, IT.',
+        text: `Subject: before the first meeting
+
+Hi [Owner first name], [specific observation, e.g. "your clients rave about the money you save them on benefits, but your LinkedIn has not posted since spring"].
+
+Business owners look you up before they take the meeting. The firm that explains costs in plain language every week is the one they already trust.
+
+Kinetic handles that content for you, start to finish, so you are the expert people already know before referrals even mention your name.
+
+Open to a 15 minute call next week?
+
+[Your name]
+Kinetic Management`,
+      },
+      {
+        id: 'ind_trades_call',
+        title: 'Trades cold call opener',
+        when: 'Call early (7 to 8 AM) or late afternoon, when owners are off the roof.',
+        text: `Hi, is this [Owner first name]? This is [Your name] with Kinetic Management here in Oklahoma. I know I caught you in the middle of the day, can I take 30 seconds and you tell me if it is worth talking?
+
+[Yes]
+
+I was looking at [company] and your reviews are great, but there is almost nothing online that shows your actual work. We film and post real jobs for owner run contractors so homeowners already trust you before they call. Is keeping your crews busy in the slow months something you think about?`,
+      },
+      {
+        id: 'ind_b2b_call',
+        title: 'Business services cold call opener',
+        when: 'Owners of OWL style firms. Mid morning works best.',
+        text: `Hi [Owner first name], this is [Your name] with Kinetic Management. Do you have 30 seconds for why I called?
+
+[Yes]
+
+We help owner led firms like yours, benefits, insurance, accounting, show up as the expert online, so business owners already trust you before the first meeting. Quick question: right now, where do most of your new clients come from?
+
+[Listen. If "referrals":] That is great. What would happen to your growth if referrals slowed down for six months?`,
+      },
+      {
+        id: 'ind_find_owner',
+        title: 'Finding the owner',
+        when: 'When you only have a general number or info@ address.',
+        text: `Hi, I am trying to reach the owner, [name from the website if you have it]. Is [he or she or they] the best person for a quick question about how [company] shows up online? What is the best time or way to reach [them] directly?
+
+[If they ask what it is about:] It is about showing your real work on social media. I will keep it to two minutes.`,
+      },
+    ],
+  },
 ]
 
 export const OBJECTIONS: { objection: string; response: string }[] = [
