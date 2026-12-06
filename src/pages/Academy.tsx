@@ -222,8 +222,13 @@ export function Academy() {
 // =====================================================================
 // One Boot Camp item: lesson, drill, assignment or exam
 // =====================================================================
+/** Keyed by item so each step (video, quiz, assignment) starts fresh when you move to the next. */
 export function Lesson() {
   const { id = '' } = useParams()
+  return <LessonPage key={id} id={id} />
+}
+
+function LessonPage({ id }: { id: string }) {
   const navigate = useNavigate()
   const { status, error, reload } = useBootcamp()
 
@@ -1289,8 +1294,13 @@ function ExampleCall({ id, ownerLabel }: { id: string; ownerLabel: string }) {
   )
 }
 
+/** Keyed by role play so moving from one role play to another starts fresh, never mid call in the old one. */
 export function RolePlay() {
   const { id = '' } = useParams()
+  return <RolePlayPage key={id} id={id} />
+}
+
+function RolePlayPage({ id }: { id: string }) {
   const { profile } = useAuth()
   const { status, error, reload } = useBootcamp()
   const rp = findRolePlay(id)
@@ -1370,8 +1380,13 @@ export function RolePlay() {
   }
 
   const stopMic = () => {
-    recRef.current?.stop()
+    const r = recRef.current
     recRef.current = null
+    if (r) {
+      // The recognizer sends one last result after stop(); drop it so a sent reply stays cleared.
+      r.onresult = null
+      r.stop()
+    }
     setListening(false)
   }
   const toggleMic = () => {
@@ -1383,6 +1398,7 @@ export function RolePlay() {
     r.lang = 'en-US'
     baseRef.current = text ? text.trimEnd() + ' ' : ''
     r.onresult = (e) => {
+      if (recRef.current !== r) return
       let finals = ''
       let interim = ''
       for (let i = 0; i < e.results.length; i++) {
