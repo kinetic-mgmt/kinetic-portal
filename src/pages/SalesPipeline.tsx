@@ -142,13 +142,13 @@ export function SalesPipeline() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={owner} onChange={(e) => setOwner(e.target.value)} className="!w-auto min-w-[150px]">
+          {!isRep && <Select value={owner} onChange={(e) => setOwner(e.target.value)} className="!w-auto min-w-[150px]">
             <option value="me">My deals</option>
             <option value="">Whole team</option>
             {team.map((t) => (
               <option key={t.id} value={t.id}>{t.name || t.email}</option>
             ))}
-          </Select>
+          </Select>}
           <Button onClick={() => setEditing({ ...emptyDeal, owner_id: me })}>
             <Plus size={16} /> New deal
           </Button>

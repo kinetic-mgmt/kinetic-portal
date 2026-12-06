@@ -266,7 +266,7 @@ export function MyDay() {
                 <th className="px-5 py-2.5 text-right">Touches today</th>
                 <th className="px-5 py-2.5 text-right">Touches this week</th>
                 <th className="px-5 py-2.5 text-right">Calls booked</th>
-                <th className="px-5 py-2.5 text-right">Clients closed</th>
+                {isAdmin && <th className="px-5 py-2.5 text-right">Clients closed</th>}
               </tr>
             </thead>
             <tbody>
@@ -281,7 +281,7 @@ export function MyDay() {
                   <td className="px-5 py-2.5 text-right tnum">{b.today}</td>
                   <td className="px-5 py-2.5 text-right tnum">{b.week}</td>
                   <td className="px-5 py-2.5 text-right tnum">{b.booked}</td>
-                  <td className="px-5 py-2.5 text-right font-semibold text-good tnum">{b.won}</td>
+                  {isAdmin && <td className="px-5 py-2.5 text-right font-semibold text-good tnum">{b.won}</td>}
                 </tr>
               ))}
             </tbody>
