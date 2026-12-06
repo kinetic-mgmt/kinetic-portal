@@ -317,7 +317,7 @@ I am going to get this to Craig today, and one of us will follow up with you by 
 
 People hire you, not a company, so your content should look and sound like you.
 
-Kinetic builds personal brands for top producers here in Oklahoma, start to finish, so past clients and partners never forget your name.
+Kinetic builds personal brands for top producers across the country, start to finish, so past clients and partners never forget your name.
 
 Open to a quick 15 minute call next week?
 
@@ -372,8 +372,8 @@ Kinetic Management`,
       {
         id: 'ind_trades_call',
         title: 'Trades cold call opener',
-        when: 'Call early (7 to 8 AM) or late afternoon, when owners are off the roof.',
-        text: `Hi, is this [Owner first name]? This is [Your name] with Kinetic Management here in Oklahoma. I know I caught you in the middle of the day, can I take 30 seconds and you tell me if it is worth talking?
+        when: 'Call 8 to 9 AM or 4 to 6 PM THEIR time, when owners are off the roof.',
+        text: `Hi, is this [Owner first name]? This is [Your name] with Kinetic Management. I know I caught you in the middle of the day, can I take 30 seconds and you tell me if it is worth talking?
 
 [Yes]
 

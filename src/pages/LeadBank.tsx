@@ -309,6 +309,29 @@ export function LeadBank() {
   )
 }
 
+const DEFAULT_FIT: Record<string, number> = { brand: 5, owl: 4, srs: 4, other: 2, skip: 1 }
+const digits = (x: string | null | undefined) => (x ?? '').replace(/\D/g, '').slice(-10)
+const domain = (x: string | null | undefined) =>
+  (x ?? '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#]/)[0]
+const norm = (x: string | null | undefined) =>
+  (x ?? '').toLowerCase().replace(/\b(llc|inc|co|company|pllc|ltd|the)\b/g, '').replace(/[^a-z0-9]/g, '')
+
+// Is this business already in the Lead Bank? Matches on name, email, phone or website.
+async function findDuplicate(f: Partial<LeadBankItem>): Promise<LeadBankItem | null> {
+  const { data } = await supabase.from('lead_bank').select('id, name, email, phone, website, owner_id, status')
+  const rows = (data as LeadBankItem[]) ?? []
+  const n = norm(f.name), e = (f.email ?? '').trim().toLowerCase(), p = digits(f.phone), w = domain(f.website)
+  return (
+    rows.find(
+      (l) =>
+        (n.length > 3 && norm(l.name) === n) ||
+        (e && (l.email ?? '').trim().toLowerCase() === e) ||
+        (p.length === 10 && digits(l.phone) === p) ||
+        (w && w.includes('.') && domain(l.website) === w),
+    ) ?? null
+  )
+}
+
 export function LeadBankForm({
   lead,
   team,
@@ -341,6 +364,21 @@ export function LeadBankForm({
 
   const save = async () => {
     if (!f.name?.trim()) return setErr('Lead name is required.')
+    if (isNew) {
+      const missing = [
+        !f.contact_name?.trim() && "the owner's name",
+        !f.email?.trim() && !f.phone?.trim() && 'a phone or email',
+        !f.location?.trim() && 'city and state (for their time zone)',
+        !f.target_type && 'which client they look like',
+        !f.angle?.trim() && 'your angle',
+      ].filter(Boolean)
+      if (missing.length) return setErr(`Still needed: ${missing.join(', ')}.`)
+      const dup = await findDuplicate(f)
+      if (dup) {
+        const who = dup.owner_id ? (dup.owner_id === me ? 'you already own it' : `${memberName(team, dup.owner_id)} owns it`) : 'it is unclaimed, so claim it from Up for grabs'
+        return setErr(`${dup.name} is already in the Lead Bank (${dup.status}), and ${who}.`)
+      }
+    }
     setBusy(true)
     setErr(null)
     const payload: Record<string, unknown> = {
@@ -353,7 +391,7 @@ export function LeadBankForm({
       website: f.website || null,
       social: f.social || null,
       location: f.location || null,
-      fit_score: f.fit_score ? Number(f.fit_score) : null,
+      fit_score: f.fit_score ? Number(f.fit_score) : isNew ? DEFAULT_FIT[f.target_type ?? ''] ?? null : null,
       target_type: f.target_type || null,
       angle: f.angle || null,
       week_label: f.week_label || null,
@@ -515,10 +553,10 @@ export function LeadBankForm({
             ))}
           </Select>
         </Field>
-        <Field label="Founder / contact">
+        <Field label="Owner name" hint="The person who decides. Find it on their About or Team page.">
           <Input value={f.contact_name ?? ''} onChange={(e) => set('contact_name', e.target.value)} />
         </Field>
-        <Field label="Location">
+        <Field label="City, State" hint="Needed for their time zone">
           <Input value={f.location ?? ''} onChange={(e) => set('location', e.target.value)} placeholder="Scottsdale, AZ" />
         </Field>
         <Field label="Email">

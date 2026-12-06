@@ -546,7 +546,7 @@ export const MODULES: Module[] = [
               '4. Trust based: customers buy because they trust the company. Reputation and referrals drive the business.',
               '5. Has a story to tell: real crews, real job sites, real results, real people, but nobody is showing it.',
               '6. Weak or stale social: posting rarely, no video, or the last post is months old.',
-              '7. Local or regional: Oklahoma and nearby markets first. That is where our name and our client proof are strongest.',
+              '7. Anywhere in the US: Kinetic is a national brand and works with clients remotely. Big metros and fast growing cities have the most owners to call.',
             ],
           },
           {
@@ -592,12 +592,27 @@ export const MODULES: Module[] = [
           {
             heading: 'Where to find owner led businesses',
             bullets: [
-              'Google Maps: search "roofing company Oklahoma City" or "employee benefits Tulsa." Look at reviews (lots of reviews means established), then check their social.',
+              'Google Maps: pick any US city and search "roofing company Columbus" or "mortgage lender Dallas." Look at reviews (lots of reviews means established), then check their social.',
               'Chamber of commerce member directories and local business journal lists (Best Places to Work, Fastest Growing, 40 Under 40).',
               'LinkedIn: search titles like Owner, Founder, President, Principal, with a city filter.',
               'Trade and professional groups: roofing and contractor associations, insurance and benefits associations, BNI chapters.',
               'Referrals from our happy clients. Owners know owners. This is the best source of all.',
               'Always check the business website "About" or "Team" page to find the owner by name.',
+            ],
+          },
+          {
+            heading: 'Selling nationally from Ohio',
+            body: [
+              'Kinetic is a national brand, so your leads can be anywhere in the US. Everything happens by phone, email, DM and video call, so a loan officer in Phoenix is just as good a lead as one in Columbus.',
+              'The one thing to watch is time zones. Always call in THEIR local time. Only call between 8 AM and 8 PM their time, never outside that.',
+            ],
+            bullets: [
+              'Eastern (New York, Florida, Ohio): same as you.',
+              'Central (Texas, Chicago, Tennessee, Oklahoma): one hour behind. Their 8 AM is your 9 AM.',
+              'Mountain (Denver, Utah, Arizona): two hours behind. Their 8 AM is your 10 AM.',
+              'Pacific (California, Washington, Oregon): three hours behind. Their 8 AM is your 11 AM, and their 5 PM is your 8 PM.',
+              'Tip: call Eastern and Central owners in your morning, Mountain and Pacific owners late morning and early evening.',
+              'Always put the city and state on every lead so you know their time zone.',
             ],
           },
           {
@@ -695,7 +710,11 @@ export const MODULES: Module[] = [
           },
           {
             heading: 'Adding leads you find',
-            body: ['Found a great business on Instagram or Google? Click Add lead. It is automatically yours. Fill in the angle: the specific reason they need us.'],
+            body: [
+              'You are expected to find your own leads, not just work the Lead Bank. Found a great owner on Instagram, LinkedIn or Google? Click Add lead on the web, or Add a lead in the app. It is automatically yours and shows up in My Leads with a follow up for today.',
+              'Every lead you add needs: the business name, the owner\'s name, a phone or email, the city and state (for their time zone), which client it looks like (Bank on Brooke, OWL or SRS), and your angle.',
+              'The portal checks for duplicates. If the business is already in the Lead Bank and another rep owns it, hands off. If it is unclaimed, claim it from Up for grabs instead of adding it again.',
+            ],
           },
         ],
         takeaways: ['Claim before you work.', 'Highest fit score first.', 'Every open lead has a follow up date.'],
@@ -735,7 +754,7 @@ export const MODULES: Module[] = [
           },
           {
             heading: 'Never fake it',
-            body: ['Only use real, public information. Never guess emails or buy lists. If you cannot find a real angle, use a simple honest one: "I came across your shop while looking at local businesses in Tulsa."'],
+            body: ['Only use real, public information. Never guess emails or buy lists. If you cannot find a real angle, use a simple honest one: "I came across your company while looking at businesses in [their city]."'],
           },
         ],
         takeaways: ['One specific, true observation.', 'Five minutes of research per lead.', 'Never guess emails or buy lists.'],
@@ -905,7 +924,7 @@ export const MODULES: Module[] = [
           {
             heading: 'Name drops: be careful',
             body: [
-              'You can say "we work with a mortgage lender, a benefits advisory firm and a roofing company here in Oklahoma." Ask Craig before naming Bank on Brooke, OWL, SRS or any client to a prospect, and never share their numbers beyond an approved case study.',
+              'You can say "we work with a mortgage lender, a benefits advisory firm and a roofing company." Ask Craig before naming Bank on Brooke, OWL, SRS or any client to a prospect, and never share their numbers beyond an approved case study.',
             ],
           },
         ],
@@ -1062,7 +1081,7 @@ export const MODULES: Module[] = [
           },
           {
             heading: 'Tips',
-            bullets: ['Stand up and smile. It changes your voice.', 'Have the lead open in the portal while you call.', 'Log the call outcome immediately after.', 'Best times: 8 to 10 AM and 4 to 6 PM their time. Avoid Monday mornings.'],
+            bullets: ['Stand up and smile. It changes your voice.', 'Have the lead open in the portal while you call.', 'Log the call outcome immediately after.', 'Best times: 8 to 10 AM and 4 to 6 PM THEIR time, not yours. Check their time zone first. Avoid Monday mornings.'],
           },
         ],
         takeaways: ['Ask permission for 30 seconds.', 'Angle, what we do, a question.', 'Always book a specific time.'],
