@@ -794,6 +794,18 @@ function TeamBootcamp() {
                       {cooling.length ? ` · locked until tomorrow on ${itemTitle(cooling[0])}` : ''}
                     </div>
                   </div>
+                  {rep.name === 'Test Rep' && !st.certified && (
+                    <button
+                      onClick={async () => {
+                        const { error } = await supabase.rpc('bootcamp_test_skip_day', { p_user: rep.id })
+                        if (error) alert(error.message)
+                        else load()
+                      }}
+                      className="rounded-full border border-border px-3 py-1 text-[12px] font-medium text-muted hover:text-ink"
+                    >
+                      Test only: skip to tomorrow
+                    </button>
+                  )}
                   {st.certified && (
                     <Badge tone="good" dot>
                       <Award size={13} /> Certified
