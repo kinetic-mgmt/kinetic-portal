@@ -100,6 +100,7 @@ export type SalesActivity = {
   owner_id: string | null
   lead_bank_id: string | null
   deal_id: string | null
+  client_id?: string | null
   kind: ActivityKind
   outcome: string | null
   notes: string | null
@@ -126,7 +127,7 @@ export const STAGE_GUIDE: Record<SalesStage, { goal: string; doThis: string[] }>
   },
   'Closed Won': {
     goal: 'Hand off cleanly so the client sticks.',
-    doThis: ['Message Craig: "[Client] wants [package]." Craig sends the contract', 'Join the welcome call if invited', 'Check in monthly through the first 3 paid months (that vests your bonus)'],
+    doThis: ['Message Craig: "[Client] wants [package]." Craig sends the contract', 'Join the welcome call if invited', 'Check in every 14 days from My Clients through the first 3 paid months (that vests your bonus)'],
   },
   'Closed Lost': {
     goal: 'Learn from it and leave the door open.',
@@ -168,3 +169,51 @@ export const memberName = (team: TeamMember[], id: string | null | undefined) =>
   const m = team.find((t) => t.id === id)
   return m?.name || m?.email?.split('@')[0] || 'Teammate'
 }
+
+// ---------- Client care (keeping signed clients happy) ----------
+
+// Outcomes for a check in with a signed client. The first three set the client's health.
+export const CLIENT_OUTCOMES = [
+  { key: 'happy', label: 'Happy, all good' },
+  { key: 'neutral', label: 'Okay, has questions' },
+  { key: 'at_risk', label: 'At risk, unhappy' },
+  { key: 'no_answer', label: 'No answer, try again' },
+  { key: 'referral', label: 'Gave me a referral' },
+  { key: 'upsell', label: 'Wants more (upsell)' },
+]
+export const clientOutcomeLabel = (o: string | null) => CLIENT_OUTCOMES.find((x) => x.key === o)?.label ?? o ?? ''
+
+export const HEALTH: Record<string, { label: string; tone: 'good' | 'warn' | 'danger' }> = {
+  happy: { label: 'Happy', tone: 'good' },
+  neutral: { label: 'Okay', tone: 'warn' },
+  at_risk: { label: 'At risk', tone: 'danger' },
+}
+
+export type SalesClient = {
+  id: string
+  name: string
+  company: string | null
+  email: string | null
+  phone: string | null
+  instagram: string | null
+  services: string | null
+  status: string | null
+  owner_id: string | null
+  package: string | null
+  monthly: number | null
+  residual_pct: number | null
+  client_since: string | null
+  last_check_in: string | null
+  last_health: string | null
+  check_ins: number
+  cadence_days: number
+  next_check_in: string | null
+}
+
+// A rep's own clients (admins: everyone's, or one rep's).
+export async function loadMyClients(owner?: string | null): Promise<SalesClient[]> {
+  const { data } = await supabase.rpc('my_sales_clients', owner ? { p_owner: owner } : {})
+  return (data as SalesClient[]) ?? []
+}
+
+export const checkInDue = (c: SalesClient) => !c.next_check_in || c.next_check_in <= todayISO()

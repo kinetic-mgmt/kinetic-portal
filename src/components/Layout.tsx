@@ -25,6 +25,7 @@ import {
   GraduationCap,
   MessageSquareQuote,
   Coins,
+  HeartHandshake,
   Sun,
   LogOut,
 } from 'lucide-react'
@@ -37,6 +38,7 @@ type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: 
 
 const SALES_NAV: NavItem[] = [
   { to: '/my-day', label: 'My Day', icon: SunIcon },
+  { to: '/my-clients', label: 'My Clients', icon: HeartHandshake },
   { to: '/lead-bank', label: 'Lead Bank', icon: Database },
   { to: '/sales', label: 'Pipeline', icon: TrendingUp },
   { to: '/commissions', label: 'Commissions', icon: Coins },

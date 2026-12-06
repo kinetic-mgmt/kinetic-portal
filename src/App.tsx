@@ -21,13 +21,14 @@ import { Deals } from './pages/Deals'
 import { Sponsors } from './pages/Sponsors'
 import { Tasks } from './pages/Tasks'
 import { MyDay } from './pages/MyDay'
+import { MyClients } from './pages/MyClients'
 import { Commissions } from './pages/Commissions'
 import { Academy, Lesson } from './pages/Academy'
 import { Scripts } from './pages/Scripts'
 import { Spinner } from './components/ui'
 
 // Sales reps only see the sales side of the portal.
-const SALES_PATHS = ['/my-day', '/lead-bank', '/sales', '/commissions', '/academy', '/scripts']
+const SALES_PATHS = ['/my-day', '/my-clients', '/lead-bank', '/sales', '/commissions', '/academy', '/scripts']
 
 function Protected({ children, path }: { children: React.ReactNode; path?: string }) {
   const { session, loading, profile } = useAuth()
@@ -75,6 +76,7 @@ function AppInner() {
         <Route path="/sponsors" element={<Protected path="/sponsors"><Sponsors /></Protected>} />
         <Route path="/tasks" element={<Protected path="/tasks"><Tasks /></Protected>} />
         <Route path="/my-day" element={<Protected path="/my-day"><MyDay /></Protected>} />
+        <Route path="/my-clients" element={<Protected path="/my-clients"><MyClients /></Protected>} />
         <Route path="/commissions" element={<Protected path="/commissions"><Commissions /></Protected>} />
         <Route path="/academy" element={<Protected path="/academy"><Academy /></Protected>} />
         <Route path="/academy/:id" element={<Protected path="/academy"><Lesson /></Protected>} />

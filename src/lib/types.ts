@@ -2,6 +2,7 @@
 
 export type Client = {
   id: string
+  sales_owner_id?: string | null
   name: string
   company: string | null
   type: string | null
@@ -383,6 +384,7 @@ export type SalesDeal = {
   sign_on_bonus: number | null
   residual_pct: number | null
   sign_on_vest_date: string | null
+  client_id?: string | null
   client_email: string | null
   stage: SalesStage
   package: (typeof SALES_PACKAGES)[number] | null

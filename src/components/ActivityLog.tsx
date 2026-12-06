@@ -7,6 +7,8 @@ import {
   OUTCOMES,
   outcomeLabel,
   addDaysISO,
+  CLIENT_OUTCOMES,
+  clientOutcomeLabel,
   type ActivityKind,
   type SalesActivity,
 } from '../lib/sales'
@@ -44,17 +46,20 @@ const timeAgo = (iso: string) => {
 export function ActivityLog({
   lead,
   deal,
+  client,
   onChanged,
 }: {
   lead?: Partial<LeadBankItem>
   deal?: Partial<SalesDeal>
+  client?: { id: string; name: string }
   onChanged?: () => void
 }) {
+  const isClient = !!client
   const { session, profile } = useAuth()
   const me = session?.user.id ?? null
   const [items, setItems] = useState<SalesActivity[] | null>(null)
   const [kind, setKind] = useState<ActivityKind>('call')
-  const [outcome, setOutcome] = useState<string>(OUTCOMES.call[0].key)
+  const [outcome, setOutcome] = useState<string>(client ? 'happy' : OUTCOMES.call[0].key)
   const [notes, setNotes] = useState('')
   const [follow, setFollow] = useState<string>(addDaysISO(2))
   const [busy, setBusy] = useState(false)
@@ -62,31 +67,71 @@ export function ActivityLog({
 
   const load = () => {
     let q = supabase.from('sales_activities').select('*').order('created_at', { ascending: false }).limit(50)
-    if (lead?.id && deal?.id) q = q.or(`lead_bank_id.eq.${lead.id},deal_id.eq.${deal.id}`)
+    if (client?.id) q = q.eq('client_id', client.id)
+    else if (lead?.id && deal?.id) q = q.or(`lead_bank_id.eq.${lead.id},deal_id.eq.${deal.id}`)
     else if (lead?.id) q = q.eq('lead_bank_id', lead.id)
     else if (deal?.id) q = q.or(`deal_id.eq.${deal.id}${deal.lead_bank_id ? `,lead_bank_id.eq.${deal.lead_bank_id}` : ''}`)
     q.then(({ data }) => setItems((data as SalesActivity[]) ?? []))
   }
-  useEffect(load, [lead?.id, deal?.id])
+  useEffect(load, [lead?.id, deal?.id, client?.id])
 
   const pickKind = (k: ActivityKind) => {
     setKind(k)
-    setOutcome(OUTCOMES[k][0].key)
+    if (k === 'note') setOutcome('note')
+    else if (isClient) setOutcome((o) => (o === 'note' ? 'happy' : o))
+    else setOutcome(OUTCOMES[k][0].key)
   }
+  const outcomeOptions = isClient && kind !== 'note' ? CLIENT_OUTCOMES : OUTCOMES[kind]
 
   const save = async () => {
     setBusy(true)
     setMsg(null)
-    const { error } = await supabase.from('sales_activities').insert({
-      kind,
-      outcome,
-      notes: notes.trim() || null,
-      lead_bank_id: lead?.id ?? deal?.lead_bank_id ?? null,
-      deal_id: deal?.id ?? null,
-    })
+    if (isClient && outcome === 'at_risk' && !notes.trim()) {
+      setBusy(false)
+      return setMsg('Write what is wrong so Craig can help fix it.')
+    }
+    const { error } = await supabase.from('sales_activities').insert(
+      client
+        ? { kind, outcome, notes: notes.trim() || null, client_id: client.id }
+        : {
+            kind,
+            outcome,
+            notes: notes.trim() || null,
+            lead_bank_id: lead?.id ?? deal?.lead_bank_id ?? null,
+            deal_id: deal?.id ?? null,
+          },
+    )
     if (error) {
       setBusy(false)
       return setMsg(error.message)
+    }
+
+    // Client check in: no pipeline side effects. Flag trouble and wins to Craig.
+    if (client) {
+      let cnote = 'Check in logged. Nice work keeping them close.'
+      if (outcome === 'at_risk') {
+        await notifyAdmins({
+          title: `At risk: ${client.name}`,
+          body: `${profile?.name ?? 'A rep'}: ${notes.trim().slice(0, 140)}`,
+          kind: 'sales',
+          link: '/my-clients',
+        })
+        cnote = 'Logged and Craig has been alerted. Follow up again within 3 days.'
+      } else if (outcome === 'referral' || outcome === 'upsell') {
+        await notifyAdmins({
+          title: `${outcome === 'referral' ? 'Referral' : 'Upsell'} from ${client.name}`,
+          body: `${profile?.name ?? 'A rep'}: ${notes.trim().slice(0, 140) || 'see check in notes'}`,
+          kind: 'sales',
+          link: '/my-clients',
+        })
+        cnote = 'Logged and Craig has been told. Great catch.'
+      } else if (outcome === 'no_answer') cnote = 'Logged. Try a different channel tomorrow.'
+      setNotes('')
+      setBusy(false)
+      setMsg(cnote)
+      load()
+      onChanged?.()
+      return
     }
 
     const isTouch = kind !== 'note'
@@ -155,9 +200,9 @@ export function ActivityLog({
 
   return (
     <div className="rounded-[12px] border border-border bg-surface-2/50 p-4">
-      <div className="mb-3 text-[13px] font-semibold text-ink">Log a touch</div>
+      <div className="mb-3 text-[13px] font-semibold text-ink">{isClient ? 'Log a check in' : 'Log a touch'}</div>
       <div className="mb-3 flex flex-wrap gap-1.5">
-        {ACTIVITY_KINDS.map((k) => {
+        {ACTIVITY_KINDS.filter((k) => !isClient || k.key !== 'dm').map((k) => {
           const Icon = ICONS[k.key]
           const on = kind === k.key
           return (
@@ -174,13 +219,13 @@ export function ActivityLog({
           )
         })}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`grid gap-3 ${isClient ? '' : 'sm:grid-cols-2'}`}>
         <Select value={outcome} onChange={(e) => setOutcome(e.target.value)}>
-          {OUTCOMES[kind].map((o) => (
+          {outcomeOptions.map((o) => (
             <option key={o.key} value={o.key}>{o.label}</option>
           ))}
         </Select>
-        <div className="flex items-center gap-1.5">
+        {!isClient && (<div className="flex items-center gap-1.5">
           <Input type="date" value={follow} onChange={(e) => setFollow(e.target.value)} title="Next follow up" />
           {[
             ['2d', 2],
@@ -196,15 +241,23 @@ export function ActivityLog({
               {l}
             </button>
           ))}
-        </div>
+        </div>)}
       </div>
-      <div className="mt-1 text-[11px] text-faint">Date = when you will touch them next. Every open lead needs one.</div>
+      <div className="mt-1 text-[11px] text-faint">
+        {isClient
+          ? 'How did they sound? Your answer sets their health. The next check in date sets itself.'
+          : 'Date = when you will touch them next. Every open lead needs one.'}
+      </div>
       <Textarea
         rows={2}
         className="mt-3"
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        placeholder="What happened? What did you learn? (pain points, budget, decision maker, best time to reach)"
+        placeholder={
+          isClient
+            ? 'What did they say? Anything they love, anything bugging them, any wins to share with the team?'
+            : 'What happened? What did you learn? (pain points, budget, decision maker, best time to reach)'
+        }
       />
       <div className="mt-3 flex items-center justify-between gap-3">
         <span className="text-[12px] text-good">{msg}</span>
@@ -218,7 +271,7 @@ export function ActivityLog({
         {items == null ? (
           <Spinner />
         ) : items.length === 0 ? (
-          <div className="text-[12px] text-muted">No touches yet. The first one is the hardest. Go.</div>
+          <div className="text-[12px] text-muted">{isClient ? 'No check ins yet. Reach out and say hello.' : 'No touches yet. The first one is the hardest. Go.'}</div>
         ) : (
           <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
             {items.map((a) => {
@@ -229,7 +282,7 @@ export function ActivityLog({
                   <div className="min-w-0 flex-1">
                     <div className="text-ink">
                       <b className="font-semibold capitalize">{a.kind}</b>
-                      {a.kind !== 'note' && <> · {outcomeLabel(a.kind, a.outcome)}</>}
+                      {a.kind !== 'note' && <> · {a.client_id ? clientOutcomeLabel(a.outcome) : outcomeLabel(a.kind, a.outcome)}</>}
                       <span className="ml-2 text-faint">{timeAgo(a.created_at)}</span>
                     </div>
                     {a.notes && <div className="whitespace-pre-wrap text-muted">{a.notes}</div>}

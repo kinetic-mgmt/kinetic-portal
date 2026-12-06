@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Sun, PhoneCall, CalendarCheck, MessagesSquare, GraduationCap, ArrowRight, Flame, Trophy } from 'lucide-react'
+import { Sun, HeartHandshake, PhoneCall, CalendarCheck, MessagesSquare, GraduationCap, ArrowRight, Flame, Trophy } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import type { LeadBankItem, SalesDeal } from '../lib/types'
@@ -13,12 +13,16 @@ import {
   startOfToday,
   startOfWeek,
   todayISO,
+  loadMyClients,
+  checkInDue,
+  type SalesClient,
   type SalesActivity,
   type TeamMember,
 } from '../lib/sales'
 import { ALL_LESSONS } from '../lib/training'
 import { LeadBankForm } from './LeadBank'
 import { DealForm } from './SalesPipeline'
+import { ClientCare, HealthBadge, DueLabel } from './MyClients'
 import { Card, Badge, Spinner, Button, Avatar } from '../components/ui'
 
 const TIPS = [
@@ -66,6 +70,8 @@ export function MyDay() {
   const [doneLessons, setDoneLessons] = useState<Set<string>>(new Set())
   const [openLead, setOpenLead] = useState<LeadBankItem | null>(null)
   const [openDeal, setOpenDeal] = useState<SalesDeal | null>(null)
+  const [clients, setClients] = useState<SalesClient[]>([])
+  const [openClient, setOpenClient] = useState<SalesClient | null>(null)
 
   const load = () => {
     if (!me) return
@@ -76,7 +82,9 @@ export function MyDay() {
       supabase.from('sales_deals').select('*'),
       supabase.from('training_progress').select('lesson_id').eq('user_id', me),
       loadTeam(),
-    ]).then(([a, l, d, t, tm]) => {
+      loadMyClients(),
+    ]).then(([a, l, d, t, tm, cl]) => {
+      setClients(isAdmin ? cl.filter((c) => c.owner_id === me) : cl)
       setActs((a.data as SalesActivity[]) ?? [])
       setLeads((l.data as LeadBankItem[]) ?? [])
       setDeals((d.data as SalesDeal[]) ?? [])
@@ -110,6 +118,9 @@ export function MyDay() {
   const dealsDue = myDeals
     .filter((d) => d.stage !== 'Closed Won' && d.stage !== 'Closed Lost' && (!d.next_step_date || d.next_step_date <= today))
     .sort((a, b) => (a.next_step_date ?? '').localeCompare(b.next_step_date ?? ''))
+  const clientsDue = clients
+    .filter((c) => checkInDue(c) || c.last_health === 'at_risk')
+    .sort((a, b) => (a.last_health === 'at_risk' ? -1 : 0) - (b.last_health === 'at_risk' ? -1 : 0) || (a.next_check_in ?? '').localeCompare(b.next_check_in ?? ''))
   const nextLesson = ALL_LESSONS.find((l) => !doneLessons.has(l.id))
   const lessonPct = Math.round((ALL_LESSONS.filter((l) => doneLessons.has(l.id)).length / ALL_LESSONS.length) * 100)
 
@@ -143,9 +154,9 @@ export function MyDay() {
             {first ? `, ${first}` : ''}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {due.length + dealsDue.length === 0
+            {due.length + dealsDue.length + clientsDue.length === 0
               ? 'You are caught up. Claim new leads and start fresh conversations.'
-              : `You have ${due.length} follow up${due.length === 1 ? '' : 's'} and ${dealsDue.length} deal${dealsDue.length === 1 ? '' : 's'} waiting on you. Start at the top.`}
+              : `You have ${clientsDue.length ? `${clientsDue.length} client check in${clientsDue.length === 1 ? '' : 's'}, ` : ''}${due.length} follow up${due.length === 1 ? '' : 's'} and ${dealsDue.length} deal${dealsDue.length === 1 ? '' : 's'} waiting on you. Start at the top.`}
           </p>
         </div>
         <div className="flex gap-2">
@@ -170,6 +181,31 @@ export function MyDay() {
           <b>Today's tip:</b> {tip}
         </span>
       </div>
+
+      {clientsDue.length > 0 && (
+        <Card pad={false}>
+          <div className="flex items-center justify-between px-5 py-4">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <HeartHandshake size={16} className="text-accent" /> Client check ins due ({clientsDue.length})
+            </h2>
+            <Link to="/my-clients" className="text-[13px] font-medium text-accent hover:underline">All my clients →</Link>
+          </div>
+          <div className="divide-y divide-border border-t border-border">
+            {clientsDue.map((c) => (
+              <button key={c.id} onClick={() => setOpenClient(c)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-surface-2/60">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold text-ink">{c.company || c.name}</div>
+                  <div className="truncate text-[12px] text-muted">
+                    {c.name}{c.phone ? ` · ${c.phone}` : ''} · {c.last_check_in ? `last check in ${shortDate(c.last_check_in)}` : 'never checked in'}
+                  </div>
+                </div>
+                <HealthBadge health={c.last_health} />
+                <span className="w-20 text-right"><DueLabel c={c} /></span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Card pad={false} className="lg:col-span-3">
@@ -246,6 +282,16 @@ export function MyDay() {
                 <div className="text-faint">Clients closed</div>
                 <b className="text-lg text-good">{myDeals.filter((d) => d.stage === 'Closed Won').length}</b>
               </div>
+              <div>
+                <div className="text-faint">Active clients</div>
+                <b className="text-lg text-ink">{clients.length}</b>
+              </div>
+              <div>
+                <div className="text-faint">At risk</div>
+                <b className={`text-lg ${clients.some((c) => c.last_health === 'at_risk') ? 'text-danger' : 'text-ink'}`}>
+                  {clients.filter((c) => c.last_health === 'at_risk').length}
+                </b>
+              </div>
             </div>
             <Link to="/commissions" className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
               See your commissions <ArrowRight size={14} />
@@ -304,6 +350,16 @@ export function MyDay() {
           }}
           onSaved={() => {
             setOpenLead(null)
+            load()
+          }}
+          onChanged={() => {}}
+        />
+      )}
+      {openClient && (
+        <ClientCare
+          client={openClient}
+          onClose={() => {
+            setOpenClient(null)
             load()
           }}
           onChanged={() => {}}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Search, Plus, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { Client } from '../lib/types'
+import { loadTeam, type TeamMember } from '../lib/sales'
 import { compact } from '../lib/format'
 import { Card, Button, Badge, Avatar, Spinner, EmptyState, Modal, Field, Input, Select, Textarea } from '../components/ui'
 
@@ -12,7 +13,6 @@ const empty: Partial<Client> = {
   status: 'active',
   commission_rate: 15,
 }
-
 export function Clients() {
   const [clients, setClients] = useState<Client[]>([])
   const [loading, setLoading] = useState(true)
@@ -135,6 +135,10 @@ function ClientForm({
   onSaved: () => void
 }) {
   const [f, setF] = useState<Partial<Client>>(client)
+  const [reps, setReps] = useState<TeamMember[]>([])
+  useEffect(() => {
+    loadTeam().then((t) => setReps(t.filter((m) => m.team === 'sales')))
+  }, [])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const isNew = !client.id
@@ -174,6 +178,7 @@ function ClientForm({
       retainer: f.retainer ? Number(f.retainer) : null,
       next_action: f.next_action || null,
       notes: f.notes || null,
+      sales_owner_id: f.sales_owner_id || null,
     }
     const res = isNew
       ? await supabase.from('clients').insert(payload)
@@ -260,6 +265,14 @@ function ClientForm({
         </Field>
         <Field label="Monthly retainer ($)" hint="What this client pays you each month">
           <Input type="number" value={f.retainer ?? ''} onChange={(e) => set('retainer', e.target.value)} placeholder="1500" />
+        </Field>
+        <Field label="Sales rep" hint="The rep who checks in on this client and earns the residual">
+          <Select value={f.sales_owner_id ?? ''} onChange={(e) => set('sales_owner_id', e.target.value)}>
+            <option value="">None (house account)</option>
+            {reps.map((r) => (
+              <option key={r.id} value={r.id}>{r.name || r.email}</option>
+            ))}
+          </Select>
         </Field>
       </div>
       <div className="mt-4 grid gap-4">

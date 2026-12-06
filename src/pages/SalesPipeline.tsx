@@ -287,6 +287,16 @@ export function DealForm({
   const [f, setF] = useState<Partial<SalesDeal>>(deal)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [clientList, setClientList] = useState<{ id: string; name: string; company: string | null }[]>([])
+  useEffect(() => {
+    if (isAdmin && deal.stage === 'Closed Won')
+      supabase
+        .from('clients')
+        .select('id, name, company')
+        .neq('status', 'inactive')
+        .order('name')
+        .then(({ data }) => setClientList((data as { id: string; name: string; company: string | null }[]) ?? []))
+  }, [isAdmin, deal.stage])
   const isNew = !deal.id
   const set = (k: keyof SalesDeal, v: unknown) => setF((p) => ({ ...p, [k]: v }))
   const stage = (f.stage ?? 'Lead') as SalesStage
@@ -316,6 +326,7 @@ export function DealForm({
       payload.residual_pct = f.residual_pct ? Number(f.residual_pct) : null
       payload.sign_on_vest_date = f.sign_on_vest_date || null
       payload.commission_paid = f.commission_paid || 'Not yet'
+      if (deal.stage === 'Closed Won') payload.client_id = f.client_id || null
     }
     let id = deal.id
     if (isNew) {
@@ -458,6 +469,16 @@ export function DealForm({
           <div className="mb-3 text-[13px] font-semibold text-ink">Commission {isAdmin ? '(admin edits)' : ''}</div>
           {isAdmin ? (
             <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Field label="Client account" hint="Link the signed client. It then shows in this rep's My Clients so they can check in.">
+                  <Select value={f.client_id ?? ''} onChange={(e) => set('client_id', e.target.value || null)}>
+                    <option value="">Not linked yet</option>
+                    {clientList.map((c) => (
+                      <option key={c.id} value={c.id}>{c.company ? `${c.company} (${c.name})` : c.name}</option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
               <Field label="Sign on bonus $">
                 <Input type="number" value={f.sign_on_bonus ?? ''} onChange={(e) => set('sign_on_bonus', e.target.value)} />
               </Field>

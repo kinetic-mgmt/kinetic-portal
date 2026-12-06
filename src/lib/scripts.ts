@@ -218,6 +218,65 @@ Notes: [anything they care about, special requests, decision maker]`,
       },
     ],
   },
+  {
+    id: 'clients',
+    title: 'Client check ins',
+    scripts: [
+      {
+        id: 'ci_call',
+        title: 'Check in call',
+        when: 'Every 14 days in the first 90 days, then every 30. 5 to 10 minutes.',
+        text: `Hi [First name], it is [Your name] from Kinetic. Do you have 5 minutes? I just wanted to check in.
+
+How is everything feeling with Kinetic so far?
+[Listen. Do not interrupt. Write down their words.]
+
+By the way, [one win: "your post on Tuesday got twice your usual views" or "you picked up 40 new followers this month"].
+
+Is there anything you wish we were doing more of?
+
+Thank you, that really helps. I will pass it to the team, and I will check in again around [date].`,
+      },
+      {
+        id: 'ci_text',
+        title: 'Check in text',
+        when: 'For clients who prefer text, or after a missed call.',
+        text: `Hi [First name], [Your name] from Kinetic here. Just checking in. How is everything feeling with your content lately? Anything you wish we were doing more of?`,
+      },
+      {
+        id: 'ci_email',
+        title: 'Check in email',
+        when: 'When they are hard to reach by phone.',
+        text: `Subject: quick check in
+
+Hi [First name],
+
+Just checking in to see how everything is going. [One win, e.g. "Your reel last week was your best performing post this quarter."]
+
+Is there anything you wish we were doing more of? Even a one line reply helps.
+
+[Your name]
+Kinetic Management`,
+      },
+      {
+        id: 'ci_unhappy',
+        title: 'When they are unhappy',
+        when: 'Any complaint, frustration or talk of canceling. Log it as At risk.',
+        text: `Thank you for telling me. I am sorry it has felt that way, and I want to make it right.
+
+Can you tell me a little more about [the issue]?
+[Listen. Repeat it back so they know you heard it.]
+
+I am going to get this to Craig today, and one of us will follow up with you by [day]. Does that work?`,
+      },
+      {
+        id: 'ci_referral',
+        title: 'Referral ask (happy client)',
+        when: 'Only after they say something positive.',
+        text: `I am really glad to hear that. Most of our clients come from people like you, so I have to ask: is there another business owner you know who is stuck on their social? I would love an intro, and I promise to take great care of them.`,
+      },
+    ],
+  },
 ]
 
 export const OBJECTIONS: { objection: string; response: string }[] = [

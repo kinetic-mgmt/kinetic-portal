@@ -1215,6 +1215,107 @@ export const MODULES: Module[] = [
       },
     ],
   },
+  // ------------------------------------------------------------------ 11
+  {
+    id: 'm11',
+    title: 'Keeping Clients Happy',
+    blurb: 'Your job does not end at yes. Check ins keep clients signed, and every month they stay pays your residual.',
+    lessons: [
+      {
+        id: 'm11l1',
+        title: 'Why the check in is worth money',
+        minutes: 7,
+        summary: 'A client who leaves after 3 months is worth a fraction of one who stays 2 years. You are the person who makes them stay.',
+        sections: [
+          {
+            heading: 'The math',
+            body: [
+              'Your residual is paid every month the client keeps paying. A Growth client at $2,500 a month on a 5% residual is $125 a month to you. If they stay 24 months, that is $3,000 from one yes. If they leave after 3, it is $375.',
+              'Your sign on bonus also only vests after their third paid month. The first 90 days are the most important stretch of the whole relationship.',
+            ],
+          },
+          {
+            heading: 'Why clients leave',
+            bullets: [
+              'They feel forgotten. Nobody asked how it is going.',
+              'A small problem nobody heard about turned into a big one.',
+              'They cannot see the results, so the invoice feels like a cost instead of an investment.',
+              'Someone cheaper called them, and nobody had built a relationship strong enough to make that call bounce off.',
+            ],
+          },
+          {
+            heading: 'Your rhythm',
+            body: [
+              'The portal sets it for you. Every 14 days for the first 90 days, then every 30 days. Your due check ins show at the top of My Day and in My Clients. Never let one go late.',
+            ],
+          },
+        ],
+        takeaways: [
+          'Residuals are paid only while the client stays.',
+          'First 90 days: check in every 14 days. After that, every 30.',
+          'Clients leave when they feel forgotten or cannot see results.',
+        ],
+        action: 'Open My Clients and look at when each check in is due.',
+        quiz: [
+          { q: 'How often do you check in during the first 90 days?', options: ['Never, Craig handles it', 'Every 14 days', 'Once a quarter', 'Only when they complain'], answer: 1, why: 'Every 14 days early on, then every 30.' },
+          { q: 'The most common reason a client leaves is:', options: ['The weather', 'They feel forgotten or cannot see results', 'Too many posts', 'The logo'], answer: 1, why: 'Silence and invisible results drive churn.' },
+          { q: 'Your residual is paid:', options: ['Once, at signing', 'Every month the client keeps paying', 'Only in December', 'Only if you upsell'], answer: 1, why: 'It is monthly and stops when they leave.' },
+        ],
+      },
+      {
+        id: 'm11l2',
+        title: 'Running a great check in',
+        minutes: 8,
+        summary: 'A check in is a short, warm conversation. Listen more than you talk, share a win, catch problems early.',
+        sections: [
+          {
+            heading: 'The four step check in',
+            bullets: [
+              '1. Ask, then listen: "How is everything feeling with Kinetic so far?"',
+              '2. Share one win: a post that did well, a follower bump, a nice comment. Ask Craig if you need one.',
+              '3. Ask the magic question: "Is there anything you wish we were doing more of?"',
+              '4. Thank them, and tell them when you will check in next.',
+            ],
+            example: {
+              label: 'Example',
+              text: '"Hi Dana, it is Jordan from Kinetic. Just checking in, how is everything feeling so far? ... That is great to hear. By the way, your reel last Tuesday got more views than anything you posted last year. Is there anything you wish we were doing more of? ... Perfect, I will pass that to the team. Talk again in two weeks."',
+            },
+          },
+          {
+            heading: 'Log it and pick their health',
+            body: [
+              'Every check in gets logged in My Clients. Pick how they sounded: Happy, Okay, or At risk. That sets their health badge so Craig can see the whole book at a glance.',
+              'Got a referral or they want more? Log it as "Gave me a referral" or "Wants more". Craig is alerted right away, and referrals go into your Lead Bank like any lead.',
+            ],
+          },
+          {
+            heading: 'When a client is unhappy',
+            bullets: [
+              'Do not argue, do not promise fixes you cannot deliver, do not offer discounts.',
+              'Say: "Thank you for telling me. I want to make this right. Let me get Craig on it today."',
+              'Log it as At risk with exactly what they said. Craig gets an alert.',
+              'Follow up within 3 days to make sure it was handled.',
+            ],
+          },
+          {
+            heading: 'Do not be a pest',
+            body: ['A check in is 5 to 10 minutes, or a short text if they prefer. Match how they like to communicate. Never sell during a check in unless they ask for more.'],
+          },
+        ],
+        takeaways: [
+          'Ask, share a win, ask what they want more of, thank them.',
+          'Log every check in and pick their health.',
+          'Unhappy client: listen, log At risk, loop in Craig the same day.',
+        ],
+        action: 'Read the Client check ins scripts on the Scripts page.',
+        quiz: [
+          { q: 'A client says they are frustrated with slow edits. You:', options: ['Offer a discount', 'Explain why they are wrong', 'Thank them, log At risk, get Craig on it today', 'Wait until the next check in'], answer: 2, why: 'Listen, flag it, loop in Craig, follow up in 3 days.' },
+          { q: 'The magic question is:', options: ['"Want to upgrade?"', '"Is there anything you wish we were doing more of?"', '"Are you happy?"', '"Can you pay early?"'], answer: 1, why: 'It surfaces problems and upsell openings without pushing.' },
+          { q: 'A happy client mentions a friend who needs help. You:', options: ['Ignore it', 'Log a referral and ask for an intro', 'Tell the friend to google us', 'Ask for a finder fee'], answer: 1, why: 'Referrals are the warmest leads you will ever get.' },
+        ],
+      },
+    ],
+  },
 ]
 
 // Live role plays Craig signs off before a rep is certified.
