@@ -174,7 +174,7 @@ export function Academy() {
                       : it.kind === 'lesson'
                       ? findLesson(it.item_id)?.summary
                       : it.kind === 'drill'
-                        ? 'Five scenario questions on today\'s lessons.'
+                        ? 'Scenario questions on today\'s lessons.'
                         : it.kind === 'assignment'
                           ? 'Written. Craig reads it and approves it or sends it back.'
                           : it.kind === 'exam'

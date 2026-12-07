@@ -30,7 +30,7 @@ export const DAYS: BootDay[] = [
     "assignment": {
       "id": "a1",
       "title": "Your intro and your paycheck",
-      "prompt": "Write three things. 1) Your 30 second answer when an owner asks what Kinetic does, in your own words (not copied). 2) Exactly what you earn on your first Growth client: the sign on bonus, the monthly residual, and when the bonus vests. 3) What you earn in month 6 if you close 4 Growth clients by then and all of them stay.",
+      "prompt": "Write three things. 1) Your 30 second answer when an owner asks what Kinetic does, in your own words (not copied). 2) Exactly what you earn on your first Growth client: the sign on bonus, the monthly residual, and when the bonus vests. 3) If you close 4 Growth clients and all of them stay: your total monthly residual, and your total sign on bonuses once they all vest.",
       "minChars": 400
     },
     "roleplays": [
@@ -177,7 +177,7 @@ export const DAYS: BootDay[] = [
     "assignment": {
       "id": "a8",
       "title": "Objections and a handoff form",
-      "prompt": "Part 1: write your LAER answer, word for word, to: \"It is too expensive\", \"I need to think about it\", \"Send me some information\", \"We already have someone\" and \"Now is not a good time.\" Part 2: from this call, fill in a complete handoff (decision maker, best contact, wants, pain and why now, what one customer is worth, heard the price, timeline, leaning toward, concerns): Mike Torres owns Torres Roofing, 3 crews, about 280 Google reviews, average roof $14,000, pays a lead site about $3,000 a month and hates it, crews are slow December to February, he heard $1,500 to $4,000 and said Growth sounds right, he worries about getting locked into a contract, wants to start before spring, and his wife Ana does the books and wants to be on the call.",
+      "prompt": "Part 1: write your LAER answer, word for word, to: \"It is too expensive\", \"I need to think about it\", \"Send me some information\", \"We already have someone\" and \"Now is not a good time.\" Part 2: from this call, fill in a complete handoff (decision maker, best contact, wants, pain and why now, what one customer is worth, heard the price, timeline, leaning toward, concerns): Mike Torres owns Torres Roofing, 3 crews, about 210 Google reviews, average roof $14,000, pays a lead site about $3,000 a month and hates it, crews are slow December to February, he heard $1,500 to $4,000 and said Growth sounds right, he worries about getting locked into a contract, wants to start before spring, and his wife Linda does the books and wants to be on the call.",
       "minChars": 1200
     },
     "roleplays": [
@@ -260,7 +260,7 @@ export const ROLE_PLAYS: RolePlay[] = [
       "Acknowledged without agreeing or arguing",
       "Explored to find the real concern",
       "Responded with the right answer for that objection",
-      "Ended each one with a next step and a date"
+      "Moved the call toward a booked next step by the end"
     ]
   },
   {
@@ -268,7 +268,7 @@ export const ROLE_PLAYS: RolePlay[] = [
     "title": "Price pushback",
     "detail": "The owner loved the call, then says $2,500 is a lot. Hold value without discounting.",
     "criteria": [
-      "Said the range plainly, then stopped talking",
+      "Acknowledged the concern without defending or discounting",
       "Asked what one customer is worth and did the math with their numbers",
       "Stepped down a package only for a real budget reason",
       "Never invented a discount, term or free extra",
@@ -318,7 +318,7 @@ export const ROLE_PLAYS: RolePlay[] = [
     "criteria": [
       "Explained Kinetic in plain words in about 30 seconds",
       "Named who we help: founder led businesses like theirs",
-      "Used one real example (Bank on Brooke, OWL or SRS style)",
+      "Used one real example by type (a lender, a benefits firm, a roofer), no client names",
       "Turned it back to them with a question",
       "Asked for a next step without pushing"
     ]
@@ -440,4 +440,4 @@ export const WALKTHROUGH_TITLES: Record<string, string> = {
   "w6": "Walkthrough: My Clients and Commissions"
 }
 
-export const QUESTION_COUNTS: Record<string, number> = {"m1l1": 3, "m1l2": 3, "m1l3": 4, "d1": 5, "m2l1": 2, "m2l2": 3, "m2l3": 2, "d2": 5, "m3l1": 4, "m3l2": 2, "m3l3": 2, "d3": 5, "m4l0": 6, "m4l1": 3, "m4l2": 2, "m4l3": 6, "d4": 5, "m5l1": 3, "m5l2": 3, "m5l3": 3, "d5": 5, "m6l1": 3, "m6l2": 3, "d6": 5, "m7l1": 2, "m7l2": 1, "m8l1": 2, "d7": 5, "m8l2": 4, "m9l1": 4, "m9l2": 3, "d8": 5, "m9l3": 2, "m10l1": 2, "m10l2": 3, "m11l1": 3, "m11l2": 3, "d9": 5, "final_exam": 30}
+export const QUESTION_COUNTS: Record<string, number> = {"m1l1": 3, "m1l2": 3, "m1l3": 4, "d1": 7, "m2l1": 2, "m2l2": 3, "m2l3": 2, "d2": 5, "m3l1": 4, "m3l2": 2, "m3l3": 2, "d3": 5, "m4l0": 6, "m4l1": 3, "m4l2": 2, "m4l3": 6, "d4": 5, "m5l1": 3, "m5l2": 3, "m5l3": 3, "d5": 5, "m6l1": 3, "m6l2": 3, "d6": 5, "m7l1": 2, "m7l2": 1, "m8l1": 2, "d7": 5, "m8l2": 4, "m9l1": 4, "m9l2": 3, "d8": 5, "m9l3": 2, "m10l1": 2, "m10l2": 3, "m11l1": 3, "m11l2": 3, "d9": 5, "final_exam": 30}

@@ -37,6 +37,18 @@ export const MODULES: Module[] = [
             ],
           },
           {
+            heading: 'Our mission and values',
+            body: ['Mission: we give owners their time back, and keep their brand moving. Every call you make serves that.'],
+            bullets: [
+              'Done for you means done. The owner should not have to chase us.',
+              'Honest over easy. We never promise results we cannot control.',
+              'Specific beats clever. A true detail about their business beats any slogan.',
+              'Show up every day. Consistency is what we sell, so we live it.',
+              'Clients stay because they win. We earn the business every month.',
+              'Protect the people we serve. Their trust, their data and their name come first.',
+            ],
+          },
+          {
             heading: 'Who we help',
             body: [
               'Our best clients are established, OWNER LED businesses: the person who decides and pays is also the face of the business. Our three model clients show you exactly what to look for, in order of priority:',
@@ -392,7 +404,7 @@ export const MODULES: Module[] = [
             bullets: [
               '1. Owner led: the owner (or the producer whose name is the brand) makes the buying decisions.',
               '2. Established: in business 3 or more years. For companies, usually 5 to 100 employees and $1M to $20M a year. For producers, a proven track record (a loan officer closing 50 or more loans a year, an agent with a steady stream of deals).',
-              '3. Big ticket: one new customer is worth $5,000 or more (a roof, an HVAC system, a benefits contract, a year of bookkeeping).',
+              '3. Big ticket: one new customer is worth $4,000 or more (a closed loan, a roof, an HVAC system, a benefits contract, a year of bookkeeping).',
               '4. Trust based: customers buy because they trust the company. Reputation and referrals drive the business.',
               '5. Has a story to tell: real crews, real job sites, real results, real people, but nobody is showing it.',
               '6. Weak or stale social: posting rarely, no video, or the last post is months old.',
@@ -499,11 +511,11 @@ export const MODULES: Module[] = [
           {
             heading: 'Prioritize by fit score',
             bullets: [
-              '5 stars: looks just like OWL or SRS. Owner led, established, big ticket, weak social. Work these first.',
+              '5 stars: looks just like Bank on Brooke, OWL or SRS. Owner led, established, big ticket, weak social. Work these first.',
               '4 stars: owner led and established, but a smaller ticket or already posting a little.',
               '3 stars: decent. Work when the 4s and 5s are done.',
               '1 or 2 stars: missing something big (no owner access, no budget). Only with a strong angle.',
-              'Score your own leads the same way using the Ideal Client checklist in the next lesson.',
+              'Score your own leads the same way using the Ideal Client checklist from the previous lesson.',
             ],
           },
           {
@@ -698,9 +710,9 @@ export const MODULES: Module[] = [
           {
             heading: 'The ROI math owners understand',
             body: [
-              'Always tie the price to one customer. "Growth is $2,500 a month. You said an average roof is $14,000. If being visible online wins you one extra roof every few months, it has paid for itself several times over."',
+              'Always tie the price to one customer. "Growth is $2,500 a month. You said an average roof is $14,000. If being visible online wins you one extra roof every few months, it covers the whole cost."',
               'For Bank on Brooke style producers: "You said a closed loan pays you about $4,000. Two extra loans a quarter from past clients and partners who see you every week covers Growth."',
-              'For OWL style firms: "You said one new employer client is worth about $20,000 a year. One extra client a year covers the whole investment."',
+              'For OWL style firms: "You said one new employer client is worth about $20,000 a year. Two extra clients a year more than cover Growth."',
               'Never promise a number of jobs or clients. Show the math and let them decide.',
             ],
           },
@@ -813,12 +825,13 @@ export const MODULES: Module[] = [
             body: ['For businesses that live on Instagram, a DM can beat email. Follow them, engage genuinely with a post first (a real comment, not "nice!"), then DM. Keep it to 2 or 3 sentences with your angle and a question.'],
           },
           {
-            heading: 'The cadence: 3 touches, then done',
+            heading: 'The cadence: first touch plus two follow ups, then done',
             bullets: [
               'Day 0: first touch (email or call plus voicemail, then email).',
               'Day 4: follow up. Add something new: a quick idea, a question.',
               'Day 10: final follow up. A polite close the loop message.',
               'No reply after that: mark the lead Dead. Two follow ups max. We do not spam.',
+              'This rule is for cold leads. Once an owner has had a discovery call with you, keep working the deal until it is won or lost.',
             ],
           },
           {
@@ -863,8 +876,8 @@ export const MODULES: Module[] = [
               '2. Set the agenda (1 min): "I want to learn about your business and where social fits. If it makes sense I will share how we would help. If not, I will tell you. Sound good?"',
               '3. Situation (7 min): what they do, who their customer is, what they post now.',
               '4. Pain and impact (10 min): what is not working, and what it costs them.',
-              '5. Recommend (7 min): one package, tied to what they said.',
-              '6. Next step (3 min): a clear yes, or a booked follow up with a date.',
+              '5. Summarize and recommend (7 min): play back what they said, then one package tied to it.',
+              '6. Book Craig (3 min): book his closing call live and read the time back, or book a follow up with a date.',
             ],
           },
           {
@@ -873,7 +886,7 @@ export const MODULES: Module[] = [
           },
           {
             heading: 'After the call',
-            body: ['Within 10 minutes: log the call as a Meeting, write notes (goals, pain, budget, decision maker, timeline), set the next step and date, and send the recap email.'],
+            body: ['Within 1 hour: log the call as a Meeting, write notes (goals, pain, budget, decision maker, timeline), set the next step and date, and send the recap email.'],
           },
         ],
         takeaways: ['Prep for 10 minutes.', 'Six parts, every time.', 'They talk 70%.', 'Log and recap within 10 minutes.'],
@@ -1202,7 +1215,7 @@ export const MODULES: Module[] = [
           },
           {
             heading: 'Afternoon',
-            bullets: ['Discovery calls and follow up calls.', 'Research angles for tomorrow\'s new leads.', 'Claim new leads if you are under 30 open.'],
+            bullets: ['Discovery calls and follow up calls.', 'Research angles for tomorrow\'s new leads.', 'Claim new leads if you are under 50 open.'],
           },
           {
             heading: 'End of day (10 minutes)',
@@ -1305,7 +1318,7 @@ export const MODULES: Module[] = [
             heading: 'Log it and pick their health',
             body: [
               'Every check in gets logged in My Clients. Pick how they sounded: Happy, Okay, or At risk. That sets their health badge so Craig can see the whole book at a glance.',
-              'Got a referral or they want more? Log it as "Gave me a referral" or "Wants more". Craig is alerted right away, and referrals go into your Lead Bank like any lead.',
+              'Got a referral or they want more? Log it as "Gave me a referral" or "Wants more". Craig is alerted right away. Then add the referral to the Lead Bank yourself with Add lead, so it is yours.',
             ],
           },
           {

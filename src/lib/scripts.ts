@@ -74,7 +74,7 @@ My recommendation is [Package] at [price] a month, month to month:
 [Feature 2 tied to their pain]
 [Feature 3 tied to their goal]
 
-Next step: [the agreed next step and date]. If you want to get started, reply "let's go" and Craig, our founder, will send the agreement and set your start date for the 1st or the 15th.
+Next step: [the agreed next step and date]. Craig, our founder, will walk you through the plan and next steps on our call.
 
 [Your name]
 Kinetic Management`,
@@ -134,7 +134,7 @@ IF BUSY:
         id: 'call_gatekeeper',
         title: 'Getting past the front desk',
         when: 'Someone other than the owner answers.',
-        text: `"Hi, this is [Your name] with Kinetic Management. Could you help me out? I am trying to reach whoever handles your social media and marketing. Is that [Owner name], or someone else?"
+        text: `"Hi, this is [Your name] with Kinetic Management. Could you help me out? I am trying to reach [Owner name]. Is there a good time to catch them, or a direct line?"
 
 If they ask what it is about:
 "I had an idea about your Instagram and wanted to run it by the right person. When is the best time to catch them?"`,
