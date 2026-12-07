@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Sun, HeartHandshake, PhoneCall, CalendarCheck, MessagesSquare, Rocket, ArrowRight, Flame, Trophy } from 'lucide-react'
+import { Sun, HeartHandshake, PhoneCall, CalendarCheck, MessagesSquare, Rocket, ArrowRight, Flame, Trophy, Mic, Sparkles } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { T } from '../lib/practice'
 import { useAuth } from '../context/AuthContext'
@@ -20,7 +20,8 @@ import {
   type SalesActivity,
   type TeamMember,
 } from '../lib/sales'
-import { useBootcamp, currentDay, progress, itemTitle, fmtRetry, DAYS } from '../lib/bootcamp'
+import { useBootcamp, currentDay, progress, itemTitle, fmtRetry, DAYS, weeklyPractice, type WeeklyPractice } from '../lib/bootcamp'
+import { ROLE_PLAYS } from '../lib/bootcamp.gen'
 import { LeadBankForm } from './LeadBank'
 import { DealForm } from './SalesPipeline'
 import { ClientCare, HealthBadge, DueLabel } from './MyClients'
@@ -67,6 +68,11 @@ export function MyDay() {
   const boot = profile?.team === 'sales' ? bootAll : null
   const bootNext = boot?.items.find((i) => i.unlocked && !i.done && !i.retry_at)
   const bootRetry = boot?.items.find((i) => !i.done && i.retry_at)?.retry_at
+  const [practice, setPractice] = useState<WeeklyPractice | null>(null)
+  useEffect(() => {
+    if (boot?.certified) weeklyPractice().then(setPractice).catch(() => setPractice(null))
+  }, [boot?.certified])
+  const practiceRp = practice ? ROLE_PLAYS.find((r) => r.id === practice.rp_id) : null
   const [loading, setLoading] = useState(true)
   const [acts, setActs] = useState<SalesActivity[]>([])
   const [leads, setLeads] = useState<LeadBankItem[]>([])
@@ -298,6 +304,42 @@ export function MyDay() {
               ))}
             </div>
           </Card>
+
+          {boot?.certified && practice && practiceRp && (
+            <Card className={practice.passed ? '' : 'border-accent/50'}>
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Mic size={17} className="text-accent" /> This week's practice
+              </div>
+              <div className="mt-2 text-[14px] font-semibold text-ink">{practiceRp.title}</div>
+              <div className="mt-1 text-[13px] text-muted">{practiceRp.detail}</div>
+              <div className="mt-3 text-[13px]">
+                {practice.passed ? (
+                  <span className="text-good">Done this week, {Number(practice.best_avg).toFixed(1)} of 5. A new one comes Monday.</span>
+                ) : practice.tries > 0 ? (
+                  <span className="text-danger">Best this week {Number(practice.best_avg).toFixed(1)} of 5. Read the feedback and try again tomorrow.</span>
+                ) : (
+                  <span className="text-muted">One AI call a week keeps your skills sharp. About 10 minutes.</span>
+                )}
+              </div>
+              {!practice.passed && (
+                <Link to={`/academy/rp/${practice.rp_id}`} className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
+                  {practice.tries > 0 ? 'Read the feedback' : 'Start it'} <ArrowRight size={14} />
+                </Link>
+              )}
+            </Card>
+          )}
+
+          {boot?.certified && (
+            <Card>
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Sparkles size={17} className="text-accent" /> Stuck on what to say?
+              </div>
+              <div className="mt-1 text-[13px] text-muted">Ask Kinetic answers from Ignition and the Scripts page in seconds.</div>
+              <Link to="/ask" className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
+                Ask Kinetic <ArrowRight size={14} />
+              </Link>
+            </Card>
+          )}
 
           {boot && !boot.certified && (
             <Card className="border-accent/50">

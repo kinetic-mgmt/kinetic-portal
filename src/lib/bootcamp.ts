@@ -224,3 +224,25 @@ export async function completePractice(item: string): Promise<{ passed: boolean;
   if (error) throw new Error(msg(error))
   return data
 }
+
+// ---------------------------------------------------------------- after Ignition
+export type AskTurn = { role: 'user' | 'assistant'; text: string }
+/** Ask Kinetic: a quick answer from the Ignition lessons and scripts. Certified reps and Craig. */
+export const askKinetic = (question: string, history: AskTurn[]) =>
+  rpCall<{ answer: string }>({ action: 'ask', question, history: history.slice(-6) }).then((r) => r.answer)
+
+export type AskLogRow = { id: string; user_id: string; question: string; answer: string; created_at: string }
+/** Recent questions: a rep sees their own, Craig sees everyone's. */
+export async function askLog(limit = 50): Promise<AskLogRow[]> {
+  const { data, error } = await supabase.from('ask_kinetic_log').select('id, user_id, question, answer, created_at').order('created_at', { ascending: false }).limit(limit)
+  if (error) throw error
+  return (data ?? []) as AskLogRow[]
+}
+
+export type WeeklyPractice = { rp_id: string; week_start: string; tries: number; best_avg: number | null; passed: boolean }
+/** This week's practice role play for a certified rep; null before certification. */
+export async function weeklyPractice(): Promise<WeeklyPractice | null> {
+  const { data, error } = await supabase.rpc('weekly_practice')
+  if (error) throw error
+  return (data as WeeklyPractice | null) ?? null
+}

@@ -25,10 +25,11 @@ import { MyClients } from './pages/MyClients'
 import { Commissions } from './pages/Commissions'
 import { Academy, Lesson, RolePlay } from './pages/Academy'
 import { Scripts } from './pages/Scripts'
+import { AskKinetic } from './pages/AskKinetic'
 import { Spinner } from './components/ui'
 
 // Sales reps only see the sales side of the portal.
-const SALES_PATHS = ['/my-day', '/my-clients', '/lead-bank', '/sales', '/commissions', '/academy', '/scripts']
+const SALES_PATHS = ['/my-day', '/my-clients', '/lead-bank', '/sales', '/commissions', '/academy', '/scripts', '/ask']
 
 function Protected({ children, path }: { children: React.ReactNode; path?: string }) {
   const { session, loading, profile } = useAuth()
@@ -82,6 +83,7 @@ function AppInner() {
         <Route path="/academy/:id" element={<Protected path="/academy"><Lesson /></Protected>} />
         <Route path="/academy/rp/:id" element={<Protected path="/academy"><RolePlay /></Protected>} />
         <Route path="/scripts" element={<Protected path="/scripts"><Scripts /></Protected>} />
+        <Route path="/ask" element={<Protected path="/ask"><AskKinetic /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
