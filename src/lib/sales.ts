@@ -31,6 +31,9 @@ export const ADD_ONS = [
   { name: 'Website design and build', price: 'from $2,500 one time' },
   { name: 'Brand identity package', price: 'from $2,000 one time' },
   { name: 'Webinar or live event production', price: 'from $750 each' },
+  { name: 'Campaign, two weeks', price: '$850 plus ad spend' },
+  { name: 'Campaign, one month', price: '$1,500 plus ad spend' },
+  { name: 'Seasonal campaign, three months', price: '$3,500 plus ad spend' },
 ]
 
 export const BOOKING_LINK = 'https://calendly.com/craig-kinetic-mgmt/30min'

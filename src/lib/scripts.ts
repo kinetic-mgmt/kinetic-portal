@@ -413,7 +413,7 @@ export const OBJECTIONS: { objection: string; response: string }[] = [
   { objection: 'I do not want a long contract.', response: '"Good news, there is none. Every package is month to month. We earn your business every month."' },
   { objection: 'Now is not a good time.', response: '"Understood. When would be a better time to revisit?" Set that as the follow up. If a busy season is coming, starting before it is ideal.' },
   { objection: 'I need to talk to my partner.', response: '"Of course. Would it help if I joined that conversation so I can answer their questions directly?" Book it.' },
-  { objection: 'Can you do it cheaper?', response: '"Our pricing is the same for every client, which is fair to everyone. What I can do is match the package to your budget." Never invent a discount. Anything custom goes to Craig.' },
+  { objection: 'Can you do it cheaper?', response: '"Our pricing is the same for every client. What I can do is match the package to your budget, and anything custom is Craig\'s call." Never invent a discount. Anything custom goes to Craig.' },
 ]
 
 export const PACKAGE_PICKER = [

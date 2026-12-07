@@ -1055,7 +1055,7 @@ export const MODULES: Module[] = [
           { heading: '7. "I do not want a long contract."', body: ['"Good news, there is none. Every package is month to month. We earn your business every month."'] },
           { heading: '8. "Now is not a good time."', body: ['"Understood. When would be a better time to revisit?" Set that date as the follow up. If they have a launch or busy season coming, point out that starting before it is ideal.'] },
           { heading: '9. "I need to talk to my partner."', body: ['"Of course. Would it help if I joined that conversation so I can answer their questions directly?" Book it.'] },
-          { heading: '10. "Can you do it cheaper?"', body: ['"Our pricing is the same for every client, which is fair to everyone. What I can do is match the package to your budget." Never invent a discount. Anything custom goes to Craig.'] },
+          { heading: '10. "Can you do it cheaper?"', body: ['"Our pricing is the same for every client. What I can do is match the package to your budget, and anything custom is Craig\'s call." Never invent a discount. Anything custom goes to Craig.'] },
         ],
         takeaways: ['Every common objection has a proven answer.', 'Always end with a next step and a date.', 'Never invent discounts.'],
         action: 'Practice all 10 out loud. Ask Craig to fire them at you in a role play.',
