@@ -1,4 +1,4 @@
-// Sales Boot Camp: talks to the database functions in
+// Sales Ignition: talks to the database functions in
 // supabase/sales_bootcamp_2026-12-06.sql. Grading, unlocking, cooldowns and the
 // exam timer all happen on the server; this file only asks and displays.
 import { useCallback, useEffect, useState } from 'react'
@@ -77,7 +77,7 @@ export async function submitQuiz(item: string, answers: Record<number, number>):
   return data as QuizResult
 }
 
-/** Boot Camp videos: titles by item id. The file and length live in the database. */
+/** Ignition videos: titles by item id. The file and length live in the database. */
 export const VIDEO_TITLES: Record<string, string> = {
   v_welcome: 'Welcome: Why Kinetic exists',
   v1: 'Day 1 video: Who we are and how you get paid',

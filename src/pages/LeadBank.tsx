@@ -158,10 +158,10 @@ export function LeadBank() {
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-[12px] border border-warn/40 bg-warn-soft px-4 py-3 text-[13px] text-ink">
           <Lock size={16} className="shrink-0 text-warn" />
           <span className="flex-1">
-            <b>Locked until you are certified.</b> You can read every lead to research for Boot Camp, but claiming and adding leads opens when you
-            pass Boot Camp.
+            <b>Locked until you are certified.</b> You can read every lead to research for Ignition, but claiming and adding leads opens when you
+            finish Ignition.
           </span>
-          <Link to="/academy" className="font-semibold text-accent hover:underline">Go to Boot Camp</Link>
+          <Link to="/academy" className="font-semibold text-accent hover:underline">Go to Ignition</Link>
         </div>
       )}
 

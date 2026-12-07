@@ -22,7 +22,7 @@ import {
   Wallet,
   Moon,
   Sun as SunIcon,
-  GraduationCap,
+  Rocket,
   MessageSquareQuote,
   Coins,
   HeartHandshake,
@@ -89,7 +89,7 @@ const SALES_NAV: NavItem[] = [
   { to: '/sales', label: 'Pipeline', icon: TrendingUp },
   { to: '/commissions', label: 'Commissions', icon: Coins },
   { to: '/scripts', label: 'Scripts', icon: MessageSquareQuote },
-  { to: '/academy', label: 'Boot Camp', icon: GraduationCap },
+  { to: '/academy', label: 'Ignition', icon: Rocket },
 ]
 
 const NAV: NavItem[] = [

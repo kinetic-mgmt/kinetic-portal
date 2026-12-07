@@ -1,4 +1,4 @@
-// Boot Camp practice mode. Until a rep is certified, the sales screens read and write
+// Ignition practice mode. Until a rep is certified, the sales screens read and write
 // their private sandbox (practice_* tables) instead of the real CRM. Nothing in the
 // sandbox reaches Craig: no real leads, no real deals, no notifications.
 import { useSyncExternalStore } from 'react'
@@ -10,7 +10,7 @@ const subs = new Set<() => void>()
 const emit = () => subs.forEach((f) => f())
 const KEY = 'kp_practice'
 
-/** Called by the layout once Boot Camp status is known: practice is for uncertified reps only. */
+/** Called by the layout once Ignition status is known: practice is for uncertified reps only. */
 export function setPracticeAvailable(v: boolean) {
   if (v === available) return
   available = v
@@ -52,7 +52,7 @@ export async function seedSandbox(reset = false) {
 }
 
 const visited = new Set<string>()
-/** Boot Camp step 1 checks that a rep opened every sales page at least once. */
+/** Ignition step 1 checks that a rep opened every sales page at least once. */
 export async function recordVisit(page: string) {
   if (!available || visited.has(page)) return
   visited.add(page)

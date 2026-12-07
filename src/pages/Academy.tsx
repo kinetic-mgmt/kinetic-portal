@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  GraduationCap, CheckCircle2, Clock, ArrowLeft, ArrowRight, Award, Target, Lightbulb, Lock,
+  GraduationCap, Rocket, CheckCircle2, Clock, ArrowLeft, ArrowRight, Award, Target, Lightbulb, Lock,
   PenLine, Mic, FileCheck2, Timer, AlertTriangle, XCircle, Swords, PlayCircle, MousePointerClick,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -60,7 +60,7 @@ function dayState(s: BootStatus, day: number) {
 }
 
 // =====================================================================
-// Boot Camp home
+// Ignition home
 // =====================================================================
 export function Academy() {
   const { profile } = useAuth()
@@ -81,7 +81,7 @@ export function Academy() {
     <div className="anim-in mx-auto max-w-5xl space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-semibold text-ink">
-          <GraduationCap size={26} className="text-accent" /> Kinetic Sales Boot Camp
+          <Rocket size={26} className="text-accent" /> Kinetic Ignition
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
           Ten days. Every lesson, drill and the final exam needs {s.pass_score}% to pass. Craig reads every written assignment. Role plays
@@ -220,7 +220,7 @@ export function Academy() {
 }
 
 // =====================================================================
-// One Boot Camp item: lesson, drill, assignment or exam
+// One Ignition item: lesson, drill, assignment or exam
 // =====================================================================
 /** Keyed by item so each step (video, quiz, assignment) starts fresh when you move to the next. */
 export function Lesson() {
@@ -242,7 +242,7 @@ function LessonPage({ id }: { id: string }) {
   if (!it || it.kind === 'roleplay')
     return (
       <div className="text-sm text-muted">
-        Not found. <Link to="/academy" className="text-accent">Back to Boot Camp</Link>
+        Not found. <Link to="/academy" className="text-accent">Back to Ignition</Link>
       </div>
     )
 
@@ -256,7 +256,7 @@ function LessonPage({ id }: { id: string }) {
   return (
     <div className="anim-in mx-auto max-w-3xl space-y-6 pb-10">
       <Link to="/academy" className="inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink">
-        <ArrowLeft size={15} /> Boot Camp
+        <ArrowLeft size={15} /> Ignition
       </Link>
 
       <div>
@@ -632,7 +632,7 @@ function QuizBlock({
             </Button>
           ) : (
             <Link to="/academy">
-              <Button variant="outline">Back to Boot Camp</Button>
+              <Button variant="outline">Back to Ignition</Button>
             </Link>
           )
         ) : (
@@ -782,7 +782,7 @@ function ExamBlock({ it, status, onDone }: { it: BootItem; status: BootStatus; o
           )}
           {result ? (
             <Link to="/academy">
-              <Button variant="outline">Back to Boot Camp</Button>
+              <Button variant="outline">Back to Ignition</Button>
             </Link>
           ) : (
             <Button onClick={submit} disabled={busy}>
@@ -897,7 +897,7 @@ function AssignmentBlock({ it, onDone, onNext }: { it: BootItem; onDone: () => v
 }
 
 // =====================================================================
-// Admin: every rep's Boot Camp, assignment reviews and role play grading
+// Admin: every rep's Ignition, assignment reviews and role play grading
 // =====================================================================
 type Submission = { user_id: string; item_id: string; body: string; status: string; feedback: string | null; submitted_at: string }
 type Grade = { user_id: string; rp_id: string; avg: number; passed: boolean; notes: string | null; created_at: string }
@@ -1348,7 +1348,7 @@ function RolePlayPage({ id }: { id: string }) {
   )
 
   if (error) return <div className="text-sm text-danger">{error}</div>
-  if (!status || !rp) return rp ? <Loading /> : <div className="text-sm text-muted">Not found. <Link to="/academy" className="text-accent">Back to Boot Camp</Link></div>
+  if (!status || !rp) return rp ? <Loading /> : <div className="text-sm text-muted">Not found. <Link to="/academy" className="text-accent">Back to Ignition</Link></div>
   const it = status.items.find((i) => i.item_id === id)
   const day = DAYS.find((d) => d.day === it?.day)
   const lastGraded = past?.find((r) => r.status === 'graded')
@@ -1456,7 +1456,7 @@ function RolePlayPage({ id }: { id: string }) {
   return (
     <div className="anim-in mx-auto max-w-3xl space-y-6 pb-10">
       <Link to="/academy" className="inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-ink">
-        <ArrowLeft size={15} /> Boot Camp
+        <ArrowLeft size={15} /> Ignition
       </Link>
       <div>
         <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">
@@ -1473,7 +1473,7 @@ function RolePlayPage({ id }: { id: string }) {
           <div className="mt-5 flex flex-wrap gap-2">
             <Link to="/academy">
               <Button>
-                Back to Boot Camp <ArrowRight size={15} />
+                Back to Ignition <ArrowRight size={15} />
               </Button>
             </Link>
             {!result.passed && <span className="self-center text-[13px] text-muted">Read every note. This one opens again tomorrow.</span>}

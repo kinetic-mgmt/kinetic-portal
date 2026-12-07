@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Sun, HeartHandshake, PhoneCall, CalendarCheck, MessagesSquare, GraduationCap, ArrowRight, Flame, Trophy } from 'lucide-react'
+import { Sun, HeartHandshake, PhoneCall, CalendarCheck, MessagesSquare, Rocket, ArrowRight, Flame, Trophy } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { T } from '../lib/practice'
 import { useAuth } from '../context/AuthContext'
@@ -160,7 +160,7 @@ export function MyDay() {
           </h1>
           <p className="mt-1 text-sm text-muted">
             {boot && !boot.certified
-              ? 'Boot Camp comes first. Finish today\'s steps below. Until you are certified, your leads and deals here are practice.'
+              ? 'Ignition comes first. Finish today\'s steps below. Until you are certified, your leads and deals here are practice.'
               : due.length + dealsDue.length + clientsDue.length === 0
               ? 'You are caught up. Claim new leads and start fresh conversations.'
               : `You have ${clientsDue.length ? `${clientsDue.length} client check in${clientsDue.length === 1 ? '' : 's'}, ` : ''}${due.length} follow up${due.length === 1 ? '' : 's'} and ${dealsDue.length} deal${dealsDue.length === 1 ? '' : 's'} waiting on you. Start at the top.`}
@@ -169,7 +169,7 @@ export function MyDay() {
         <div className="flex gap-2">
           {boot && !boot.certified ? (
             <Link to="/academy">
-              <Button>Boot Camp</Button>
+              <Button>Ignition</Button>
             </Link>
           ) : (
             <Link to="/lead-bank">
@@ -302,7 +302,7 @@ export function MyDay() {
           {boot && !boot.certified && (
             <Card className="border-accent/50">
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <GraduationCap size={17} className="text-accent" /> Boot Camp · Day {currentDay(boot)} of {DAYS.length}
+                <Rocket size={17} className="text-accent" /> Ignition · Day {currentDay(boot)} of {DAYS.length}
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
                 <div className="h-full rounded-full [background-image:var(--grad)]" style={{ width: `${progress(boot).pct}%` }} />
