@@ -58,7 +58,9 @@ function Chat() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const end = useRef<HTMLDivElement>(null)
-  useEffect(() => end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [turns, busy])
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [turns, busy])
 
   async function send(q: string) {
     const question = q.trim()
