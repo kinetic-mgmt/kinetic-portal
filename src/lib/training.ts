@@ -158,7 +158,7 @@ export const MODULES: Module[] = [
               'Paid twice a month, on the 10th and the 25th, on money Kinetic has actually collected.',
               'Residual starts with the client\'s first paid month.',
               'Sign on bonus vests after three paid months. If a client cancels before then, no bonus on that client, but you keep residual already earned.',
-              'You are a 1099 independent contractor. No taxes are withheld, so set some aside.',
+              'You are a 1099 independent contractor. You set your own hours and methods, and you are paid on results. No taxes are withheld, so set some aside.',
               'Your signed agreement is the governing document. The Commissions page in the portal tracks all of this for you.',
             ],
           },
@@ -233,17 +233,17 @@ export const MODULES: Module[] = [
             },
           },
           {
-            heading: 'Your daily targets',
+            heading: 'The benchmarks that work',
             bullets: [
               '30 touches a day (any mix of calls, emails, texts, DMs)',
               '3 real conversations a day',
               '3 discovery calls booked a week',
             ],
-            body: ['My Day tracks these live. You control activity. You do not control who says yes. Hit the activity and the results come.'],
+            body: ['These are benchmarks, not requirements. You are an independent contractor: you set your own hours and methods, and you are paid on results. This is simply the pace that works. My Day tracks it live so you can see your own numbers. You control activity, not who says yes.'],
           },
         ],
-        takeaways: ['Results come from activity.', '30 touches, 3 conversations a day, 3 calls booked a week.', 'Track it in My Day every day.'],
-        action: 'Open My Day and look at your target bars. That is your scoreboard.',
+        takeaways: ['Results come from activity.', 'The pace that works: 30 touches and 3 conversations a day, 3 calls booked a week.', 'My Day shows your numbers live.'],
+        action: 'Open My Day and look at your activity bars. That is your scoreboard.',
       },
       {
         id: 'm2l3',
@@ -525,7 +525,7 @@ export const MODULES: Module[] = [
           {
             heading: 'Adding leads you find',
             body: [
-              'You are expected to find your own leads, not just work the Lead Bank. Found a great owner on Instagram, LinkedIn or Google? Click Add lead on the web, or Add a lead in the app. It is automatically yours and shows up in My Leads with a follow up for today.',
+              'The best reps find their own leads, not just work the Lead Bank. Found a great owner on Instagram, LinkedIn or Google? Click Add lead on the web, or Add a lead in the app. It is automatically yours and shows up in My Leads with a follow up for today.',
               'Every lead you add needs: the business name, the owner\'s name, a phone or email, the city and state (for their time zone), which client it looks like (Bank on Brooke, OWL or SRS), and your angle.',
               'The portal checks for duplicates. If the business is already in the Lead Bank and another rep owns it, hands off. If it is unclaimed, claim it from Up for grabs instead of adding it again.',
             ],
@@ -1344,7 +1344,7 @@ export const MODULES: Module[] = [
         id: 'm10l1',
         title: 'Your daily routine',
         minutes: 8,
-        summary: 'Run the same routine every day and you will never wonder what to do next.',
+        summary: 'You set your own hours. This is the routine top reps use; adapt it to your schedule so you never wonder what to do next.',
         sections: [
           {
             heading: 'Morning (15 minutes)',
