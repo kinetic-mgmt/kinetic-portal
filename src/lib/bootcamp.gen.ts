@@ -81,21 +81,23 @@ export const DAYS: BootDay[] = [
   },
   {
     "day": 4,
-    "title": "Finding the right leads",
-    "goal": "Spot a Bank on Brooke, OWL or SRS style owner fast and find a true angle in 5 minutes.",
+    "title": "Finding leads: build your list",
+    "goal": "Find owners yourself: build a real list of 25 in one niche and one city, and find a true angle in 5 minutes.",
     "lessons": [
       "m4l0",
       "m4l1",
       "m4l2",
-      "m4l3"
+      "m4l3",
+      "m4l4",
+      "m4l5"
     ],
     "drill": "d4",
     "exam": null,
     "assignment": {
       "id": "a4",
-      "title": "Research 5 real leads",
-      "prompt": "Find 5 real businesses on Google Maps or Instagram that look like our model clients (practice leads do not count). For each: the business and owner name, which model client they look like (Bank on Brooke, OWL or SRS) and why, one specific TRUE observation from their socials, reviews or website, and the one line angle you would open with. Craig will check that your observations are real.",
-      "minChars": 800
+      "title": "Build 25 real leads",
+      "prompt": "Run a power hour and build a list of 25 real leads in ONE niche and ONE city (practice leads do not count). Start with your niche and city on the first line. Then one line per lead: business name, owner name, style (Bank on Brooke, OWL or SRS), city and state, where you found them, the fit signals that passed, the published contact info and where it is published, and one true angle note. Finish with 5 names from your warm network you will ask for introductions. Craig spot checks your leads, so every one must be real.",
+      "minChars": 2500
     },
     "roleplays": [
       "rp_gatekeeper"
@@ -115,7 +117,7 @@ export const DAYS: BootDay[] = [
     "assignment": {
       "id": "a5",
       "title": "Your outreach kit",
-      "prompt": "Pick one of your 5 leads from Day 4 and write, word for word: the cold email (subject line included), your cold call opener, a voicemail under 20 seconds, a DM, and your close the loop message. Then list the dates of every touch in your cadence, starting today.",
+      "prompt": "Pick one of your 25 leads from Day 4 and write, word for word: the cold email (subject line included), your cold call opener, a voicemail under 20 seconds, a DM, and your close the loop message. Then list the dates of every touch in your cadence, starting today.",
       "minChars": 900
     },
     "roleplays": [
@@ -440,4 +442,4 @@ export const WALKTHROUGH_TITLES: Record<string, string> = {
   "w6": "Walkthrough: My Clients and Commissions"
 }
 
-export const QUESTION_COUNTS: Record<string, number> = {"m1l1": 10, "m1l2": 10, "m1l3": 10, "d1": 10, "m2l1": 10, "m2l2": 10, "m2l3": 10, "d2": 10, "m3l1": 10, "m3l2": 10, "m3l3": 10, "d3": 10, "m4l0": 10, "m4l1": 10, "m4l2": 10, "m4l3": 10, "d4": 10, "m5l1": 10, "m5l2": 10, "m5l3": 10, "d5": 10, "m6l1": 10, "m6l2": 10, "d6": 10, "m7l1": 10, "m7l2": 10, "m8l1": 10, "d7": 10, "m8l2": 10, "m9l1": 10, "m9l2": 10, "d8": 10, "m9l3": 10, "m10l1": 10, "m10l2": 10, "m11l1": 10, "m11l2": 10, "d9": 10, "final_exam": 50}
+export const QUESTION_COUNTS: Record<string, number> = {"m1l1": 10, "m1l2": 10, "m1l3": 10, "d1": 10, "m2l1": 10, "m2l2": 10, "m2l3": 10, "d2": 10, "m3l1": 10, "m3l2": 10, "m3l3": 10, "d3": 10, "m4l0": 10, "m4l1": 10, "m4l2": 10, "m4l3": 10, "m4l4": 10, "m4l5": 10, "d4": 13, "m5l1": 10, "m5l2": 10, "m5l3": 10, "d5": 10, "m6l1": 10, "m6l2": 10, "d6": 10, "m7l1": 10, "m7l2": 10, "m8l1": 10, "d7": 10, "m8l2": 10, "m9l1": 10, "m9l2": 10, "d8": 10, "m9l3": 10, "m10l1": 10, "m10l2": 10, "m11l1": 10, "m11l2": 10, "d9": 10, "final_exam": 50}

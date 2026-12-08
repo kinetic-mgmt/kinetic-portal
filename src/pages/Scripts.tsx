@@ -45,6 +45,8 @@ export function Scripts() {
         </p>
       </div>
 
+      <ProofSheet />
+
       <div className="flex flex-wrap gap-1.5">
         {TABS.map((t) => (
           <button
@@ -136,5 +138,26 @@ export function Scripts() {
         </>
       )}
     </div>
+  )
+}
+
+const PROOF_URL = new URL('proof/loan-officer.html', window.location.origin + import.meta.env.BASE_URL).href
+
+function ProofSheet() {
+  return (
+    <Card>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-base font-semibold text-ink">Proof sheet: a loan officer with a personal brand</div>
+          <div className="mt-1 text-[13px] text-muted">
+            Real results from one of our clients, name withheld: 16,194 views a month in May to 94,046 in October, 116 conversations a month, 100 percent positive mentions. Send it after a real conversation, never as a cold opener. Never say who the client is.
+          </div>
+          <a href={PROOF_URL} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[13px] font-semibold text-accent hover:underline">
+            Open the proof sheet
+          </a>
+        </div>
+        <CopyBtn text={PROOF_URL} />
+      </div>
+    </Card>
   )
 }

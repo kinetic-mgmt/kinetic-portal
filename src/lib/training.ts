@@ -382,7 +382,7 @@ export const MODULES: Module[] = [
   {
     id: 'm4',
     title: 'Finding the Right Leads',
-    blurb: 'Who to go after, how to use the Lead Bank and fit scores, and how to research an angle in 5 minutes.',
+    blurb: 'Who to go after, where to find them, how to build a list of 25 in an hour, and how to research an angle in 5 minutes.',
     lessons: [
       {
         id: 'm4l0',
@@ -720,6 +720,7 @@ export const MODULES: Module[] = [
             heading: 'Name drops: be careful',
             body: [
               'You can say "we work with a mortgage lender, a benefits advisory firm and a roofing company." Ask Craig before naming Bank on Brooke, OWL, SRS or any client to a prospect, and never share their numbers beyond an approved case study.',
+              'The approved case study is the proof sheet on the Scripts page: real results for a loan officer with a personal brand (16,194 monthly views in May to 94,046 in October, 116 conversations a month), with her name withheld. Send the link after a real conversation, never as a cold opener, and never say who she is.',
             ],
           },
         ],
@@ -731,6 +732,146 @@ export const MODULES: Module[] = [
           'Ask Craig before naming a client to a prospect.',
         ],
         action: 'Pick one Bank on Brooke style lead, one OWL style lead and one SRS style lead from your list. Write a first line for each using the examples above, and save them in the angle field.',
+      },
+      {
+        id: 'm4l4',
+        title: 'Building your own list: where owners hide',
+        minutes: 15,
+        summary: 'The Lead Bank is a head start, not a plan. The reps who earn the most build their own list, one niche and one city at a time. This lesson shows exactly where to look for each kind of client and how to tell in two minutes if a business belongs on your list.',
+        sections: [
+          {
+            heading: 'One niche, one city',
+            body: [
+              'Never build a random list. Pick ONE niche (for example loan officers) and ONE city (for example Charlotte), and fill your list from there.',
+              'Why: you learn the language of that niche fast, your angles get sharper, and every conversation teaches you something for the next one. You can also say something true and powerful: "I work with loan officers in Charlotte."',
+              'When you have worked a niche and city for a couple of weeks, move to a new city with the same niche, or a new niche in the same city.',
+            ],
+          },
+          {
+            heading: 'Bank on Brooke style: where to find producers',
+            bullets: [
+              'Instagram search: "[city] loan officer", "[city] mortgage", "[city] realtor". Open the accounts that are a real person, not a company logo.',
+              'Zillow: the lender and agent directories for a city. Sort by reviews. Lots of five star reviews means a proven producer.',
+              'NMLS Consumer Access (nmlsconsumeraccess.org): look up a loan officer by name to confirm they are licensed, active, and which company they work for.',
+              'Brokerage and mortgage company "Our team" pages: one page can list 20 producers with their photos and contact info.',
+              'One lead becomes three: every loan officer works with realtors, and every realtor works with a loan officer. Check who they tag, thank and co host events with.',
+              'Lean toward independent lenders, brokers and small mortgage companies. Officers at big national banks are often not allowed to run their own brand, so ask about that early.',
+            ],
+          },
+          {
+            heading: 'OWL style: where to find firms that sell to businesses',
+            bullets: [
+              'LinkedIn: search titles like Owner, Principal or President plus the niche ("benefits", "workers comp", "CPA") with a city filter.',
+              'Google Maps: "employee benefits broker [city]", "workers comp insurance [city]", "CPA firm [city]", "PEO [city]".',
+              'Chamber of commerce member directories, filtered by category.',
+              'Local business journal lists: Best Places to Work, Fastest Growing, 40 Under 40. Every name on those lists is an owner who cares about reputation.',
+              'BNI chapter member lists: these owners already pay to get referrals, so they know what a new client is worth.',
+            ],
+          },
+          {
+            heading: 'SRS style: where to find trades and home services',
+            bullets: [
+              'Google Maps: "[service] [city]", for example "roofing company Tulsa". Look for 50 or more reviews and 4.5 stars or better.',
+              'Facebook local groups: when homeowners ask "who do you recommend for a roof?", the names that come up again and again are busy, trusted owners.',
+              'Angi, HomeAdvisor and Thumbtack profiles: a business listed there is paying for leads. That cost is your angle.',
+              'Drive by proof: trucks with a logo, yard signs on job sites, a crew in matching shirts. All of it is content they are not using.',
+            ],
+          },
+          {
+            heading: 'Fit signals: does this one make the list?',
+            body: ['Give every business a two minute check. If it fails two or more of these, skip it and move on.'],
+            bullets: [
+              'You can find the owner by name.',
+              'It is established: real reviews, years in business, an active license.',
+              'One customer is big ticket: a loan, a roof, an employer account.',
+              'Their social is weak or stale: last post over a month ago, no video, no faces.',
+              'They do NOT already have an agency: no polished weekly video, no agency credit in the bio. If their social is already great, skip them.',
+            ],
+          },
+          {
+            heading: 'Contact info: public business info only',
+            body: [
+              'Use only contact info the business publishes: the website contact page, the phone on their Google listing, the email on their website or license listing, a LinkedIn message, or an Instagram DM to the business or brand account.',
+              'Never buy lists, never guess emails, and never use a personal cell number pulled from a people search site. If you cannot find a published way to reach the owner, DM them on the platform where they are active.',
+            ],
+          },
+          {
+            heading: 'Check before you add',
+            body: ['Search the Lead Bank before you add anyone. If another rep owns the business, hands off. If it is unclaimed, claim it from Up for grabs instead of adding it again.'],
+          },
+        ],
+        takeaways: [
+          'One niche, one city.',
+          'Every source above is free and public.',
+          'Two minute fit check: owner, established, big ticket, weak social, no agency.',
+          'Published business contact info only. Never buy lists or guess emails.',
+          'Search the Lead Bank before you add.',
+        ],
+        action: 'Pick your niche and your city. Write them down. That is your Day 4 list.',
+      },
+      {
+        id: 'm4l5',
+        title: 'Build 25 in an hour, then work your warm network',
+        minutes: 12,
+        summary: 'A full list is the difference between a rep who makes calls and a rep who makes excuses. Here is how to build 25 real leads in one focused hour, and how to turn the people you already know into introductions.',
+        sections: [
+          {
+            heading: 'The power hour',
+            bullets: [
+              'Phone away, one tab per source, timer on 60 minutes.',
+              'First 5 minutes: open your sources for your one niche and one city.',
+              'Next 50 minutes: about 2 minutes per business. Find the owner, run the fit check, grab the published contact info, write one quick note about what you saw. Then move on. Do not stop to research deeply or write messages yet.',
+              'Last 5 minutes: count your list. Under 25? Note where you stopped and finish tomorrow.',
+              'The full 5 minute angle research happens later, right before you reach out to each lead.',
+            ],
+          },
+          {
+            heading: 'Your list, one line per lead',
+            bullets: [
+              'Business name and owner name.',
+              'Style: Bank on Brooke, OWL or SRS.',
+              'City and state (for the time zone).',
+              'Where you found them (Zillow, Google Maps, LinkedIn and so on).',
+              'Fit signals: what passed the two minute check.',
+              'Contact: the published phone, email or account, and where it is published.',
+              'A quick angle note: one true thing you noticed.',
+            ],
+          },
+          {
+            heading: 'Your warm network: leads you already have',
+            body: [
+              'Before you cold call a single stranger, write down 20 people you already know who own a business or work closely with owners.',
+              'Think: the loan officer or agent who helped you buy your home, your insurance agent, the contractor who fixed your roof, your accountant, family friends who own a company, former bosses.',
+              'You are not asking them to buy. You are asking for an introduction. People love to help, and an introduction from a friend gets answered when a cold email does not.',
+            ],
+            example: {
+              label: 'Warm network text',
+              text: '"Hey Sam, I started doing sales for Kinetic Management. We run social media for business owners, start to finish. Who is the best loan officer or contractor you know who is great at what they do but invisible online? I would love an introduction."',
+            },
+          },
+          {
+            heading: 'Ask for a referral every time',
+            body: [
+              'At the end of every real conversation, even a no, ask one question: "Who else do you know who is great at what they do but nobody sees it online?"',
+              'A no today is often a yes to that question. Add every name you get to the Lead Bank with Add lead, and put the person who referred you in your angle: "Mike at Summit Roofing said I should reach out."',
+            ],
+          },
+          {
+            heading: 'Keep the list full',
+            body: [
+              'Keep at least 25 open leads at all times, never more than the 50 you are allowed to hold. When you drop below 25, run another power hour.',
+              'An empty list is the number one reason new reps miss their numbers. You cannot make your daily touches with nobody to touch.',
+            ],
+          },
+        ],
+        takeaways: [
+          'Power hour: 60 minutes, about 2 minutes per lead, 25 leads.',
+          'Build the list first. Deep research comes right before outreach.',
+          'Write down 20 people you know and ask them for introductions.',
+          'End every conversation, even a no, with a referral ask.',
+          'Never drop below 25 open leads.',
+        ],
+        action: 'Run your first power hour today. Your Day 4 assignment is that list of 25.',
       },
     ],
   },
