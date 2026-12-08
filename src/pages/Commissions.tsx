@@ -8,13 +8,6 @@ import { money, shortDate } from '../lib/format'
 import { TIERS, tierFor, PACKAGE_PRICES, loadTeam, type TeamMember } from '../lib/sales'
 import { Card, Stat, Badge, Spinner, Select, Input } from '../components/ui'
 
-const nextPayday = () => {
-  const d = new Date()
-  const day = d.getDate()
-  if (day < 10) return new Date(d.getFullYear(), d.getMonth(), 10)
-  if (day < 25) return new Date(d.getFullYear(), d.getMonth(), 25)
-  return new Date(d.getFullYear(), d.getMonth() + 1, 10)
-}
 
 export function Commissions() {
   const { session, profile } = useAuth()
@@ -77,7 +70,7 @@ export function Commissions() {
             <Wallet size={24} className="text-good" /> Commissions
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Sign on bonus once a client completes 3 paid months, plus residual every month they stay. Paid on the 10th and 25th on collected revenue.
+            Sign on bonus once a client completes 3 paid months, plus residual every month they stay. Sent the same day Kinetic receives the client's payment, usually in your account 1 to 3 days later.
           </p>
         </div>
         {isAdmin && (
@@ -96,7 +89,7 @@ export function Commissions() {
         <Stat label="Current tier" value={`Tier ${current.tier}`} sub={toNext ? `${toNext} more client${toNext === 1 ? '' : 's'} to Tier ${current.tier + 1}` : 'Top tier'} tone="accent" />
         <Stat label="Monthly residual" value={money(residualMo)} sub={`From ${count} client${count === 1 ? '' : 's'}`} tone="good" />
         <Stat label="Bonuses vesting" value={money(pendingBonus)} sub="Waiting on 3 paid months" tone="warn" />
-        <Stat label="Next payday" value={nextPayday().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} sub={vestedUnpaid ? `${money(vestedUnpaid)} vested, not yet paid` : 'Commission run'} />
+        <Stat label="Vested, not yet paid" value={money(vestedUnpaid)} sub="Sent when the client's next payment arrives" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

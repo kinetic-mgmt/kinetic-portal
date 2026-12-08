@@ -155,7 +155,7 @@ export const MODULES: Module[] = [
           {
             heading: 'The rules',
             bullets: [
-              'Paid twice a month, on the 10th and the 25th, on money Kinetic has actually collected.',
+              'Paid on money Kinetic has actually collected: your commission is sent the same day the client\'s payment comes in, and usually lands in your account 1 to 3 days later. There is no fixed payday.',
               'Residual starts with the client\'s first paid month.',
               'Sign on bonus vests after three paid months. If a client cancels before then, no bonus on that client, but you keep residual already earned.',
               'You are a 1099 independent contractor. You set your own hours and methods, and you are paid on results. No taxes are withheld, so set some aside.',
