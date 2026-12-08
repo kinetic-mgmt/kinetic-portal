@@ -889,7 +889,7 @@ export const MODULES: Module[] = [
             body: ['Within 1 hour: log the call as a Meeting, write notes (goals, pain, budget, decision maker, timeline), set the next step and date, and send the recap email.'],
           },
         ],
-        takeaways: ['Prep for 10 minutes.', 'Six parts, every time.', 'They talk 70%.', 'Log and recap within 10 minutes.'],
+        takeaways: ['Prep for 10 minutes.', 'Six parts, every time.', 'They talk 70%.', 'Log and recap within 1 hour.'],
         action: 'Read the full Discovery Call script on the Scripts page twice.',
       },
       {

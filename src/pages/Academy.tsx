@@ -132,7 +132,7 @@ export function Academy() {
           <li>Fail a quiz and it locks until tomorrow. Use the time to reread.</li>
           <li>A new day opens the morning after you finish the one before.</li>
           <li>When you fail, you see which answers were wrong, not the right ones.</li>
-          <li>Final exam: 30 questions, {s.exam_minutes} minutes, one sitting.</li>
+          <li>Final exam: 50 questions, {s.exam_minutes} minutes, one sitting.</li>
           <li>Every day ends with an AI role play. Pass it (average {s.roleplay_pass_avg} out of 5, nothing below {s.roleplay_min}) to finish the day.</li>
           <li>Craig can send any assignment back. A redo blocks the next day until it is fixed.</li>
         </ul>
@@ -178,7 +178,7 @@ export function Academy() {
                         : it.kind === 'assignment'
                           ? 'Written. Craig reads it and approves it or sends it back.'
                           : it.kind === 'exam'
-                            ? `30 scenario questions across everything. ${s.exam_minutes} minutes.`
+                            ? `50 scenario questions across everything. ${s.exam_minutes} minutes.`
                             : findRolePlay(it.item_id)?.detail
                   const inner = (
                     <>
@@ -739,7 +739,7 @@ function ExamBlock({ it, status, onDone }: { it: BootItem; status: BootStatus; o
       <Card>
         <h2 className="mb-2 text-base font-semibold text-ink">Before you start</h2>
         <ul className="mb-4 space-y-1.5 text-[14px] text-ink/90">
-          <li>30 scenario questions from all ten days, in random order.</li>
+          <li>50 scenario questions from all ten days, in random order.</li>
           <li>{s.exam_minutes} minutes. The clock runs on the server, so refreshing or closing the page does not stop it.</li>
           <li>When time runs out, whatever you have answered is submitted.</li>
           <li>{s.pass_score}% to pass. That is 27 of 30.</li>
