@@ -24,6 +24,7 @@ function Bar({ pct }: { pct: number }) {
   )
 }
 
+const RP_TRIES_PER_DAY = 2
 const KIND_ICON = { video: PlayCircle, lesson: GraduationCap, drill: Target, assignment: PenLine, exam: FileCheck2, roleplay: Mic, practice: MousePointerClick }
 
 function Loading() {
@@ -1352,8 +1353,11 @@ function RolePlayPage({ id }: { id: string }) {
   const it = status.items.find((i) => i.item_id === id)
   const day = DAYS.find((d) => d.day === it?.day)
   const lastGraded = past?.find((r) => r.status === 'graded')
-  const failedToday =
-    profile?.role !== 'admin' && !!lastGraded && !lastGraded.passed && new Date(lastGraded.graded_at ?? lastGraded.created_at).toDateString() === new Date().toDateString()
+  // Two tries a day: locked after the second failed attempt on the same ET day (matches the roleplay function).
+  const etDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
+  const gradedRuns = past?.filter((r) => r.status === 'graded') ?? []
+  const failsToday = gradedRuns.filter((r) => !r.passed && etDay(new Date(r.graded_at ?? r.created_at)) === etDay(new Date())).length
+  const failedToday = profile?.role !== 'admin' && !gradedRuns.some((r) => r.passed) && failsToday >= RP_TRIES_PER_DAY
   const repTurns = turns.filter((t) => t.role === 'rep').length
 
   const speak = (s: string) => {
@@ -1476,7 +1480,7 @@ function RolePlayPage({ id }: { id: string }) {
                 Back to Ignition <ArrowRight size={15} />
               </Button>
             </Link>
-            {!result.passed && <span className="self-center text-[13px] text-muted">Read every note. This one opens again tomorrow.</span>}
+            {!result.passed && <span className="self-center text-[13px] text-muted">Read every note. You get two tries a day on each role play.</span>}
           </div>
         </Card>
       ) : session ? (
@@ -1529,13 +1533,13 @@ function RolePlayPage({ id }: { id: string }) {
             <li>An AI plays {id === 'rp_portal' ? 'Craig' : 'a real business owner'}. It stays in character and reacts like a person would. Push too hard and it will hang up.</li>
             <li>Type what you would say, or tap Talk and say it out loud. Keep it short, like a real call.</li>
             <li>When the call ends, click End and get graded. You get a score and a note on every line of the scorecard.</li>
-            <li>Pass with an average of {BOOTCAMP.roleplayPassAvg} and nothing below {BOOTCAMP.roleplayMin}. Miss it and you can try again tomorrow. Craig sees every transcript.</li>
+            <li>Pass with an average of {BOOTCAMP.roleplayPassAvg} and nothing below {BOOTCAMP.roleplayMin}. You get two tries a day. Miss both and it opens again tomorrow. Craig sees every transcript.</li>
           </ul>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {it && !it.unlocked && !it.done ? (
               <Badge tone="neutral"><Lock size={12} /> Opens when the rest of Day {it.day} is done</Badge>
             ) : failedToday ? (
-              <Badge tone="danger" dot>Not passed today. It opens again tomorrow. Read your feedback below first.</Badge>
+              <Badge tone="danger" dot>Both tries used today. It opens again tomorrow. Read your feedback below first.</Badge>
             ) : (
               <Button onClick={start} disabled={!!busy || past === null}>
                 {busy === 'start' ? <Spinner className="h-4 w-4" /> : <Mic size={15} />} {it?.done ? 'Practice again' : lastGraded ? 'Try again' : 'Start the role play'}
