@@ -30,6 +30,9 @@ import { Spinner } from './components/ui'
 import { OffScript, OffScriptAdmin } from './pages/OffScript'
 import { ClientLayout } from './components/ClientLayout'
 import { ClientHome, useClientAccounts } from './pages/ClientHome'
+import { isShowBrowser, OffScriptLogin, OffScriptSetPassword } from './pages/OffScriptAuth'
+import { supabase } from './lib/supabase'
+import { useEffect, useState } from 'react'
 
 // Sales reps only see the sales side of the portal.
 const SALES_PATHS = ['/my-day', '/my-clients', '/lead-bank', '/sales', '/commissions', '/academy', '/scripts', '/ask']
@@ -65,7 +68,7 @@ function ClientRoute({ page }: { page: 'home' | 'show' }) {
         <Spinner className="h-7 w-7" />
       </div>
     )
-  if (!session) return <Navigate to="/login" replace />
+  if (!session) return <Navigate to={page === 'show' ? '/login?show=offscript' : '/login'} replace />
   if (profile?.role !== 'client') return <Navigate to={page === 'show' ? '/offscript' : '/'} replace />
   // The show page carries its own Off Script header, with sign out.
   if (page === 'show') return <OffScript onSignOut={signOut} />
@@ -80,17 +83,34 @@ function DevShow() {
 }
 
 function LoginRoute() {
-  const { session, loading } = useAuth()
+  const { session, loading, linkError } = useAuth()
   if (loading) return null
   if (session) return <Navigate to="/" replace />
-  return <Login />
+  return isShowBrowser() ? <OffScriptLogin linkError={linkError} /> : <Login />
+}
+
+/** Invite and reset links: Off Script hosts get the show's own screen, everyone else the Kinetic one. */
+function RecoveryScreen() {
+  const { recovery, clearRecovery } = useAuth()
+  const [show, setShow] = useState<boolean | null>(isShowBrowser() ? true : null)
+  useEffect(() => {
+    if (show !== null) return
+    supabase.rpc('osr_load_me').then(({ error }) => setShow(!error || /not open yet/i.test(error.message)))
+  }, [show])
+  if (show === null)
+    return (
+      <div className="grid h-full place-items-center">
+        <Spinner className="h-7 w-7" />
+      </div>
+    )
+  return show ? <OffScriptSetPassword invite={recovery === 'invite'} onDone={clearRecovery} /> : <ResetPassword />
 }
 
 function AppInner() {
   const { recovery } = useAuth()
   // Arriving from a password-reset email puts us in recovery mode — force the
   // set-new-password screen regardless of route.
-  if (recovery) return <ResetPassword />
+  if (recovery) return <RecoveryScreen />
   return (
     <HashRouter>
       <Routes>
@@ -123,6 +143,8 @@ function AppInner() {
         <Route path="/home" element={<ClientRoute page="home" />} />
         <Route path="/show" element={<ClientRoute page="show" />} />
         {import.meta.env.DEV && <Route path="/dev/show/:as" element={<DevShow />} />}
+        {import.meta.env.DEV && <Route path="/dev/welcome" element={<OffScriptSetPassword invite onDone={() => {}} />} />}
+        {import.meta.env.DEV && <Route path="/dev/signin" element={<OffScriptLogin linkError={null} />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

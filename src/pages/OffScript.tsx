@@ -115,10 +115,30 @@ const CSS = `
 .osr .event .date{font-family:var(--serif);font-style:italic;font-weight:700;font-size:20px;color:var(--rasp);min-width:140px}
 .osr .preview-banner{background:var(--card);border:1px dashed var(--teal);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:16px;color:var(--teal)}
 .osr select.st{border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}
+
+.osr.auth{display:flex;flex-direction:column;min-height:100vh}
+.osr .authtop{background:var(--teal);border-bottom:6px solid var(--rasp);height:14px}
+.osr .authwrap{flex:1;display:grid;place-items:center;padding:40px 20px}
+.osr .authcard{width:100%;max-width:400px}
+.osr .authbrand{text-align:center;margin-bottom:22px}
+.osr .authbrand .mark{font-family:var(--serif);font-style:italic;font-weight:700;font-size:46px;line-height:1;color:var(--teal)}
+.osr .authbrand .with{display:inline-block;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:600;font-size:13px;color:var(--teal)}
+.osr .authbrand .with b{color:var(--rasp)}
+.osr .authbrand h1{font-family:var(--serif);font-style:italic;font-weight:700;font-size:26px;color:var(--teal);margin:22px 0 4px}
+.osr .authbrand p{color:var(--soft);font-size:14px;margin:0}
+.osr .authform{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.osr .authform label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:0 0 4px}
+.osr .authform input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font:inherit;color:var(--ink);margin-bottom:14px;outline:none}
+.osr .authform input:focus{border-color:var(--teal)}
+.osr .authform .go{width:100%;border:0;border-radius:999px;padding:11px 16px;background:var(--teal);color:var(--cream);font-weight:600;font-size:15px;cursor:pointer}
+.osr .authform .link2{display:block;width:100%;margin-top:12px;border:0;background:transparent;color:var(--teal);font-weight:600;font-size:13px;cursor:pointer}
+.osr .authform .bad{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.osr .authform .good{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.osr .authfoot{text-align:center;margin-top:18px;font-size:12px;color:var(--soft)}
 @media (max-width:720px){.osr .hosts,.osr .links{grid-template-columns:1fr} .osr .item h2{font-size:21px} .osr .steps .lbl{font-size:11px}}
 `
 
-function useShowStyle() {
+export function useShowStyle() {
   useEffect(() => {
     if (!document.getElementById('osr-fonts')) {
       const l = document.createElement('link')
@@ -127,12 +147,13 @@ function useShowStyle() {
       l.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap'
       document.head.appendChild(l)
     }
-    if (!document.getElementById('osr-css')) {
-      const s = document.createElement('style')
+    let s = document.getElementById('osr-css')
+    if (!s) {
+      s = document.createElement('style')
       s.id = 'osr-css'
-      s.textContent = CSS
       document.head.appendChild(s)
     }
+    if (s.textContent !== CSS) s.textContent = CSS
   }, [])
 }
 
@@ -195,6 +216,20 @@ export function OffScript({ previewAs, fixture, onSignOut }: { previewAs?: Host;
     load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewAs, fixture])
+
+  // A host's browser remembers the show, so her sign in page is the Off Script one next time.
+  useEffect(() => {
+    if (data && !data.me.previewing && !data.me.is_admin && !fixture) localStorage.setItem('kp-brand', 'offscript')
+  }, [data, fixture])
+
+  useEffect(() => {
+    if (previewAs) return
+    const prev = document.title
+    document.title = 'Off Script'
+    return () => {
+      document.title = prev
+    }
+  }, [previewAs])
 
   useEffect(() => {
     if (!toastMsg) return
