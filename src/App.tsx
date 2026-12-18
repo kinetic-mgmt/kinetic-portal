@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { HashRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { Layout } from './components/Layout'
@@ -27,6 +27,9 @@ import { Academy, Lesson, RolePlay } from './pages/Academy'
 import { Scripts } from './pages/Scripts'
 import { AskKinetic } from './pages/AskKinetic'
 import { Spinner } from './components/ui'
+import { OffScript, OffScriptAdmin } from './pages/OffScript'
+import { ClientLayout } from './components/ClientLayout'
+import { ClientHome, useClientAccounts } from './pages/ClientHome'
 
 // Sales reps only see the sales side of the portal.
 const SALES_PATHS = ['/my-day', '/my-clients', '/lead-bank', '/sales', '/commissions', '/academy', '/scripts', '/ask']
@@ -40,8 +43,42 @@ function Protected({ children, path }: { children: React.ReactNode; path?: strin
       </div>
     )
   if (!session) return <Navigate to="/login" replace />
+  if (!profile)
+    return (
+      <div className="grid h-full place-items-center">
+        <Spinner className="h-7 w-7" />
+      </div>
+    )
+  // Clients never see the staff side.
+  if (profile.role === 'client') return <Navigate to="/home" replace />
   if (profile?.team === 'sales' && path && !SALES_PATHS.some((p) => path.startsWith(p))) return <Navigate to="/my-day" replace />
   return <Layout>{children}</Layout>
+}
+
+/** Client logins: only their own accounts, in the client shell. */
+function ClientRoute({ page }: { page: 'home' | 'show' }) {
+  const { session, loading, profile } = useAuth()
+  const accounts = useClientAccounts()
+  if (loading || (session && !profile))
+    return (
+      <div className="grid h-full place-items-center">
+        <Spinner className="h-7 w-7" />
+      </div>
+    )
+  if (!session) return <Navigate to="/login" replace />
+  if (profile?.role !== 'client') return <Navigate to={page === 'show' ? '/offscript' : '/'} replace />
+  const tabs = (accounts ?? []).filter((a) => a.ready).map((a) => ({ to: a.to, label: a.label }))
+  return <ClientLayout accounts={tabs}>{page === 'show' ? <OffScript /> : <ClientHome accounts={accounts} />}</ClientLayout>
+}
+
+/** Local only: the client screens on exported real data, for screenshots. Not in production builds. */
+function DevShow() {
+  const as = (useParams().as === 'robin' ? 'robin' : 'brooke') as 'brooke' | 'robin'
+  return (
+    <ClientLayout accounts={[]}>
+      <OffScript key={as} fixture={as} />
+    </ClientLayout>
+  )
 }
 
 function LoginRoute() {
@@ -84,6 +121,10 @@ function AppInner() {
         <Route path="/academy/rp/:id" element={<Protected path="/academy"><RolePlay /></Protected>} />
         <Route path="/scripts" element={<Protected path="/scripts"><Scripts /></Protected>} />
         <Route path="/ask" element={<Protected path="/ask"><AskKinetic /></Protected>} />
+        <Route path="/offscript" element={<Protected path="/offscript"><OffScriptAdmin /></Protected>} />
+        <Route path="/home" element={<ClientRoute page="home" />} />
+        <Route path="/show" element={<ClientRoute page="show" />} />
+        {import.meta.env.DEV && <Route path="/dev/show/:as" element={<DevShow />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

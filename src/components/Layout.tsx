@@ -29,6 +29,7 @@ import {
   HeartHandshake,
   Sun,
   LogOut,
+  Mic,
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
@@ -101,6 +102,7 @@ const NAV: NavItem[] = [
   { to: '/production', label: 'Content Production', icon: Clapperboard },
   { to: '/approvals', label: 'Content Approvals', icon: CheckCircle2 },
   { to: '/episodes', label: 'Shows & Episodes', icon: Radio },
+  { to: '/offscript', label: 'Off Script', icon: Mic },
   { to: '/reels', label: 'Promo Reels', icon: Film },
   { to: '/media-pitches', label: 'Media Pitches', icon: Newspaper },
   { to: '/broll', label: 'B-Roll Library', icon: Video },

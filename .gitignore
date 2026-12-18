@@ -25,3 +25,6 @@ dist-ssr
 
 # Internal planning docs — keep out of the public repo
 MONDAY_MIGRATION_SPEC.md
+
+# Local screenshot fixtures (real show data), never commit
+public/__fixtures/
