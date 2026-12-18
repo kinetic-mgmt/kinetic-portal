@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -40,8 +41,24 @@ function Protected({ children, path }: { children: React.ReactNode; path?: strin
       </div>
     )
   if (!session) return <Navigate to="/login" replace />
+  if (!profile)
+    return (
+      <div className="grid h-full place-items-center">
+        <Spinner className="h-7 w-7" />
+      </div>
+    )
+  // Client logins go to the client portal (the same one the app shows), never the staff side.
+  if (profile?.role === 'client') return <GoTo href="client/client.html" />
   if (profile?.team === 'sales' && path && !SALES_PATHS.some((p) => path.startsWith(p))) return <Navigate to="/my-day" replace />
   return <Layout>{children}</Layout>
+}
+
+/** Leaves the React app for a page beside it on the same site (shares the sign in). */
+function GoTo({ href }: { href: string }) {
+  useEffect(() => {
+    window.location.replace(import.meta.env.BASE_URL + href)
+  }, [href])
+  return null
 }
 
 function LoginRoute() {
@@ -60,6 +77,7 @@ function AppInner() {
     <HashRouter>
       <Routes>
         <Route path="/login" element={<LoginRoute />} />
+        <Route path="/offscript" element={<Protected path="/offscript"><GoTo href="client/client.html?as=brooke" /></Protected>} />
         <Route path="/" element={<Protected path="/"><Dashboard /></Protected>} />
         <Route path="/pipeline" element={<Protected path="/pipeline"><Leads /></Protected>} />
         <Route path="/lead-bank" element={<Protected path="/lead-bank"><LeadBank /></Protected>} />

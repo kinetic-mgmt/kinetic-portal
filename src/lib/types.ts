@@ -118,6 +118,7 @@ export type Profile = {
   role: 'admin' | 'client' | 'staff'
   avatar_url: string | null
   team?: string | null
+  client_id?: string | null
 }
 
 // ---- Media Pitches (Qwoted / Connectively) ----

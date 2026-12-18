@@ -36,7 +36,7 @@ import { Avatar } from './ui'
 import { NotificationBell } from './NotificationBell'
 import { useBootcamp } from '../lib/bootcamp'
 import { setPracticeAvailable, setPracticeOn, usePractice, seedSandbox, recordVisit } from '../lib/practice'
-import { FlaskConical } from 'lucide-react'
+import { FlaskConical, Mic } from 'lucide-react'
 
 const VISIT_PAGES: Record<string, string> = {
   '/my-day': 'my-day', '/lead-bank': 'lead-bank', '/sales': 'sales', '/my-clients': 'my-clients',
@@ -101,6 +101,7 @@ const NAV: NavItem[] = [
   { to: '/production', label: 'Content Production', icon: Clapperboard },
   { to: '/approvals', label: 'Content Approvals', icon: CheckCircle2 },
   { to: '/episodes', label: 'Shows & Episodes', icon: Radio },
+  { to: '/offscript', label: 'Off Script portal', icon: Mic },
   { to: '/reels', label: 'Promo Reels', icon: Film },
   { to: '/media-pitches', label: 'Media Pitches', icon: Newspaper },
   { to: '/broll', label: 'B-Roll Library', icon: Video },
