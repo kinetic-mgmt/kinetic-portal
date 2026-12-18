@@ -57,7 +57,7 @@ function Protected({ children, path }: { children: React.ReactNode; path?: strin
 
 /** Client logins: only their own accounts, in the client shell. */
 function ClientRoute({ page }: { page: 'home' | 'show' }) {
-  const { session, loading, profile } = useAuth()
+  const { session, loading, profile, signOut } = useAuth()
   const accounts = useClientAccounts()
   if (loading || (session && !profile))
     return (
@@ -67,18 +67,16 @@ function ClientRoute({ page }: { page: 'home' | 'show' }) {
     )
   if (!session) return <Navigate to="/login" replace />
   if (profile?.role !== 'client') return <Navigate to={page === 'show' ? '/offscript' : '/'} replace />
+  // The show page carries its own Off Script header, with sign out.
+  if (page === 'show') return <OffScript onSignOut={signOut} />
   const tabs = (accounts ?? []).filter((a) => a.ready).map((a) => ({ to: a.to, label: a.label }))
-  return <ClientLayout accounts={tabs}>{page === 'show' ? <OffScript /> : <ClientHome accounts={accounts} />}</ClientLayout>
+  return <ClientLayout accounts={tabs}><ClientHome accounts={accounts} /></ClientLayout>
 }
 
 /** Local only: the client screens on exported real data, for screenshots. Not in production builds. */
 function DevShow() {
   const as = (useParams().as === 'robin' ? 'robin' : 'brooke') as 'brooke' | 'robin'
-  return (
-    <ClientLayout accounts={[]}>
-      <OffScript key={as} fixture={as} />
-    </ClientLayout>
-  )
+  return <OffScript key={as} fixture={as} onSignOut={() => {}} />
 }
 
 function LoginRoute() {
