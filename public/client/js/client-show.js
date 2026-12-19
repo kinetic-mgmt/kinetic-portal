@@ -23,7 +23,7 @@ window.KineticShow = (function () {
     ['Instagram', '@offscriptpodco', 'https://www.instagram.com/offscriptpodco'],
     ['TikTok', '@off.script.podcas29', 'https://www.tiktok.com/@off.script.podcas29'],
     ['YouTube', '@offscriptpodco', 'https://www.youtube.com/@offscriptpodco'],
-    ['Facebook', '@offscriptpodco', 'https://www.facebook.com/offscriptpodco'],
+    // Facebook is left out until the page's name is changed from its placeholder.
     ['Threads', '@offscriptpodco', 'https://www.threads.net/@offscriptpodco'],
     ['Linktree', 'linktr.ee/offscriptpodco', 'https://linktr.ee/offscriptpodco'],
   ];
@@ -182,10 +182,12 @@ window.KineticShow = (function () {
     const src = previewSrc(it.current.preview_url);
     const locked = it.status === 'approved';
     const mine = it[me()];
-    const roundsLeft = it.rounds_limit - it.rounds_used;
-    const hint = it.current_has_changes || roundsLeft > 0
-      ? `Asking for revisions uses round ${Math.min(it.rounds_used + (it.current_has_changes ? 0 : 1), it.rounds_limit)} of ${it.rounds_limit}.`
-      : `Revisions are used up on this piece, so another round is $${state.extra_round_fee}.`;
+    const nextRound = it.rounds_used + 1;
+    const hint = it.current_has_changes
+      ? 'This joins the revision round already open on this version.'
+      : nextRound > it.rounds_limit
+        ? `This starts revision round ${nextRound}, past the ${it.rounds_limit} included, at $${state.extra_round_fee}.`
+        : `This uses revision round ${nextRound} of ${it.rounds_limit}.`;
     body.innerHTML = `
       <div class="os-item-head">
         <div class="os-item-big">${esc(it.title)}</div>
@@ -203,7 +205,7 @@ window.KineticShow = (function () {
           <div>${decisionLabel(it[h.key])}</div>
           ${h.key === me() && !locked && !state.me.previewing ? `
             <div class="os-acts">
-              <button class="os-btn ok" data-act="approve">${mine === 'approve' ? 'Approved' : 'Approve'}</button>
+              <button class="os-btn ok" data-act="approve"${mine === 'approve' ? ' disabled' : ''}>${mine === 'approve' ? 'Approved' : 'Approve'}</button>
               <button class="os-btn warn" data-act="revise">Request revisions</button>
               <button class="os-btn bad" data-act="reject">Reject</button>
             </div>
