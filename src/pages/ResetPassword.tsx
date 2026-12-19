@@ -11,7 +11,7 @@ import { Button, Input, Field } from '../components/ui'
  */
 export function ResetPassword() {
   const { clearRecovery, recovery, emailLink } = useAuth()
-  const invite = (emailLink?.type ?? recovery) === 'invite'
+  const invite = emailLink ? emailLink.welcome : recovery === 'invite'
   const [pw, setPw] = useState('')
   const [show, setShow] = useState(false)
   const [err, setErr] = useState<string | null>(null)

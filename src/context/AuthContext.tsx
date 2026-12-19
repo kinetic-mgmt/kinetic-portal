@@ -10,7 +10,7 @@ type Ctx = {
   recovery: false | 'invite' | 'recovery'
   /** An invite or reset link that has not been used yet. It is only used when the person taps the button,
    *  so a bank's email scanner opening the link cannot use it up first. */
-  emailLink: { tokenHash: string; type: 'invite' | 'recovery' } | null
+  emailLink: { tokenHash: string; type: 'invite' | 'recovery'; welcome: boolean } | null
   linkError: string | null
   clearRecovery: () => void
   signOut: () => Promise<void>
@@ -32,7 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const tokenHash = qs.get('token_hash')
     const type = qs.get('type')
     if (tokenHash && (type === 'invite' || type === 'recovery')) {
-      setEmailLink({ tokenHash, type })
+      // welcome=1 shows the first sign in wording on a reset link, for people whose login was made ahead of time.
+      setEmailLink({ tokenHash, type, welcome: type === 'invite' || qs.get('welcome') === '1' })
       window.history.replaceState(null, '', window.location.pathname + '#/')
     }
     supabase.auth.getSession().then(({ data }) => {
