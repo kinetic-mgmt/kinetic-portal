@@ -598,7 +598,6 @@
     el.innerHTML = `<div class="view-spinner">Loading invoices…</div>`;
     try {
       const data = await KineticAPI.getMyDashboard();
-      const handles = await getPaymentHandles();
       if (!data || !data.invoices.length) {
         el.innerHTML = `<div class="view-empty"><div class="ic">${Icons.receipt()}</div>No invoices yet.</div>`;
         return;
@@ -612,7 +611,7 @@
             <div class="sub">${data.invoices.length} invoice${data.invoices.length === 1 ? '' : 's'} on file</div>
           </div>
 
-          ${data.invoices.map(inv => invoiceCardHtml(inv, handles)).join('')}
+          ${data.invoices.map(inv => invoiceCardHtml(inv)).join('')}
         </div>
       `;
     } catch (err) {
@@ -621,10 +620,8 @@
     }
   }
 
-  function invoiceCardHtml(inv, handles) {
-    const paypalLink = buildPaypalLink(handles.paypal_handle, inv.amount);
-    const cashLink = handles.cashapp_handle ? `https://cash.app/${handles.cashapp_handle.replace(/^\$/, '$')}/${inv.amount}` : null;
-    const venmoLink = handles.venmo_handle ? `https://venmo.com/${handles.venmo_handle.replace(/^@/, '')}?txn=pay&amount=${inv.amount}` : null;
+  // PayPal is closed; invoices are paid through Novo links (Dec 2026).
+  function invoiceCardHtml(inv) {
     return `
       <div class="project-snapshot" style="margin-bottom:14px; padding:18px">
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px">
@@ -633,13 +630,9 @@
         </div>
         <div style="font-size:32px; font-weight:800; color:var(--cy); margin-bottom:4px; letter-spacing:-0.5px">${fmtCurrency(inv.amount)}</div>
         ${inv.due_date ? `<div style="font-size:12px; color:var(--mu); margin-bottom:14px">Due ${fmtDate(inv.due_date)}</div>` : ''}
-        ${inv.status === 'unpaid' ? `
-          <div class="pay-buttons">
-            ${paypalLink ? `<a class="pay-btn" href="${paypalLink}" target="_blank" rel="noopener">PayPal</a>` : ''}
-            ${cashLink ? `<a class="pay-btn" href="${cashLink}" target="_blank" rel="noopener">Cash App</a>` : ''}
-            ${venmoLink ? `<a class="pay-btn" href="${venmoLink}" target="_blank" rel="noopener">Venmo</a>` : ''}
-          </div>
-        ` : ''}
+        ${inv.status === 'unpaid' ? (inv.pay_link
+          ? `<a class="auth-btn" style="display:block;text-align:center" href="${escapeHtml(inv.pay_link)}" target="_blank" rel="noopener">Pay with Novo</a>`
+          : `<div style="font-size:13px; color:var(--mu)">Craig will email you a secure payment link.</div>`) : ''}
       </div>
     `;
   }
