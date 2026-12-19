@@ -3,8 +3,8 @@
 // token review page and Craig's admin view read.
 window.KineticShow = (function () {
   const HOSTS = [
-    { key: 'brooke', name: 'Brooke', color: '#C0275F' },
-    { key: 'robin', name: 'Robin', color: '#1F8A92' },
+    { key: 'brooke', name: 'Brooke', color: '#C0275F', soft: '#f6e1e8' },
+    { key: 'robin', name: 'Robin', color: '#1F8A92', soft: '#e3eeee' },
   ];
   const STEPS = [
     ['recorded', 'Recorded'],
