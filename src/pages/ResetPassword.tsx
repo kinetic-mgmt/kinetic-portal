@@ -77,7 +77,7 @@ export function ResetPassword() {
                 <div className="text-[13px] text-muted">and the password you just chose.</div>
               </div>
               <p className="text-[13px] leading-relaxed text-muted">
-                To get back here, go to kinetic-mgmt.com and tap Login, or use the Kinetic app.
+                To get back here, go to kinetic-mgmt.com and tap Login.
               </p>
               <Button className="w-full" onClick={goIn}>
                 Go to my portal
