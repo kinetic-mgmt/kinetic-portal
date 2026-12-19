@@ -207,7 +207,6 @@ window.KineticShow = (function () {
             <div class="os-acts">
               <button class="os-btn ok" data-act="approve"${mine === 'approve' ? ' disabled' : ''}>${mine === 'approve' ? 'Approved' : 'Approve'}</button>
               <button class="os-btn warn" data-act="revise">Request revisions</button>
-              <button class="os-btn bad" data-act="reject">Reject</button>
             </div>
             <div class="os-form" hidden>
               <textarea class="inp" rows="3" placeholder="What should change?"></textarea>
@@ -243,7 +242,7 @@ window.KineticShow = (function () {
         if (b.dataset.act === 'approve') return send('approve');
         pending = b.dataset.act;
         form.hidden = false;
-        form.querySelector('textarea').placeholder = pending === 'reject' ? 'Why are you rejecting this?' : 'What should change?';
+        form.querySelector('textarea').placeholder = 'What should change?';
         form.querySelector('textarea').focus();
       })
     );
