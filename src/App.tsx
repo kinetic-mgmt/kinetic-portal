@@ -27,6 +27,7 @@ import { Commissions } from './pages/Commissions'
 import { Academy, Lesson, RolePlay } from './pages/Academy'
 import { Scripts } from './pages/Scripts'
 import { AskKinetic } from './pages/AskKinetic'
+import { OffScriptReview } from './pages/OffScriptReview'
 import { Spinner } from './components/ui'
 
 // Sales reps only see the sales side of the portal.
@@ -77,7 +78,7 @@ function AppInner() {
     <HashRouter>
       <Routes>
         <Route path="/login" element={<LoginRoute />} />
-        <Route path="/offscript" element={<Protected path="/offscript"><GoTo href="client/client.html?as=brooke" /></Protected>} />
+        <Route path="/offscript" element={<Protected path="/offscript"><OffScriptReview /></Protected>} />
         <Route path="/" element={<Protected path="/"><Dashboard /></Protected>} />
         <Route path="/pipeline" element={<Protected path="/pipeline"><Leads /></Protected>} />
         <Route path="/lead-bank" element={<Protected path="/lead-bank"><LeadBank /></Protected>} />
