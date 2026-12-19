@@ -8,6 +8,9 @@ type Ctx = {
   profile: Profile | null
   loading: boolean
   recovery: false | 'invite' | 'recovery'
+  /** An invite or reset link that has not been used yet. It is only used when the person taps the button,
+   *  so a bank's email scanner opening the link cannot use it up first. */
+  emailLink: { tokenHash: string; type: 'invite' | 'recovery' } | null
   linkError: string | null
   clearRecovery: () => void
   signOut: () => Promise<void>
@@ -20,27 +23,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
   const [recovery, setRecovery] = useState<false | 'invite' | 'recovery'>(false)
-  const [linkError, setLinkError] = useState<string | null>(null)
+  const [linkError] = useState<string | null>(null)
+  const [emailLink, setEmailLink] = useState<Ctx['emailLink']>(null)
 
   useEffect(() => {
     // Invite and reset emails link here as ?token_hash=...&type=invite|recovery.
     const qs = new URLSearchParams(window.location.search)
     const tokenHash = qs.get('token_hash')
     const type = qs.get('type')
-    const fromEmail = tokenHash && (type === 'invite' || type === 'recovery')
-    const start = fromEmail
-      ? supabase.auth.verifyOtp({ token_hash: tokenHash, type }).then(({ error }) => {
-          window.history.replaceState(null, '', window.location.pathname + window.location.hash)
-          if (error) setLinkError('That link has expired or was already used. Ask Craig to send a new one.')
-          else setRecovery(type)
-        })
-      : Promise.resolve()
-    start.then(() =>
-      supabase.auth.getSession().then(({ data }) => {
-        setSession(data.session)
-        setLoading(false)
-      }),
-    )
+    if (tokenHash && (type === 'invite' || type === 'recovery')) {
+      setEmailLink({ tokenHash, type })
+      window.history.replaceState(null, '', window.location.pathname + '#/')
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      setLoading(false)
+    })
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
       if (event === 'PASSWORD_RECOVERY') setRecovery('recovery')
@@ -67,7 +65,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthCtx.Provider
-      value={{ session, profile, loading, recovery, linkError, clearRecovery: () => setRecovery(false), signOut }}
+      value={{
+        session, profile, loading, recovery, emailLink, linkError,
+        clearRecovery: () => { setRecovery(false); setEmailLink(null) },
+        signOut,
+      }}
     >
       {children}
     </AuthCtx.Provider>

@@ -69,10 +69,10 @@ function LoginRoute() {
 }
 
 function AppInner() {
-  const { recovery } = useAuth()
+  const { recovery, emailLink } = useAuth()
   // Arriving from a password-reset email puts us in recovery mode — force the
   // set-new-password screen regardless of route.
-  if (recovery) return <ResetPassword />
+  if (recovery || emailLink) return <ResetPassword />
   return (
     <HashRouter>
       <Routes>
