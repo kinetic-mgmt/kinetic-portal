@@ -196,3 +196,4 @@ body.is-show .app-tab.active { border-radius: 22px; } body.is-show .app-tabs { b
 body.is-show [style*="Cormorant Garamond"] { font-family: 'Playfair Display', Georgia, serif !important; font-style: italic; font-weight: 700 !important; color: #0E4F55; }
 body.is-show #view-projects .list-card { border: 0; background: transparent; }
 body.is-show #view-projects .list-row { background: var(--card); border: 1px solid var(--bdr); border-radius: 18px; margin-bottom: 10px; }
+body.is-show a.os-email { text-decoration: none; color: inherit; }

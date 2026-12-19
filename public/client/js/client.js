@@ -105,7 +105,8 @@
   const showDash = isShow ? await KineticAPI.getMyDashboard().catch(() => null) : null;
   const hasBilling = !!(showDash && (showDash.invoices.length || showDash.contracts.length));
   const TABS = isShow
-    ? ['overview', 'approvals', 'projects', ...(hasBilling ? ['billing'] : []), 'messages']
+    // The hosts prefer email, so the show has no Messages tab; Home has an Email Craig card instead.
+    ? ['overview', 'approvals', 'projects', ...(hasBilling ? ['billing'] : [])]
     : ['overview', 'projects', 'invoices', 'messages', 'contracts'];
   document.querySelector('.app-tabs').style.gridTemplateColumns = `repeat(${TABS.length}, 1fr)`;
   $$('.app-tab').forEach((b) => (b.hidden = !TABS.includes(b.dataset.tab)));
@@ -337,7 +338,6 @@
     if (c && c.mine) cards.push({ icon: 'check', bg: 'linear-gradient(135deg,#C0275F,var(--or))', title: `${c.mine} piece${c.mine === 1 ? '' : 's'} waiting on your approval`, sub: 'Reels, covers and brand pieces', go: 'approvals' });
     if (unpaid[0]) cards.push({ icon: 'dollar', bg: 'linear-gradient(135deg,var(--am),var(--or))', title: `Invoice due: ${fmtCurrency(unpaid[0].amount)}`, sub: unpaid[0].due_date ? `Due ${fmtDate(unpaid[0].due_date)}` : 'Awaiting payment', go: 'billing' });
     if (unsigned) cards.push({ icon: 'signature', bg: 'linear-gradient(135deg,var(--pk),var(--or))', title: 'Contract ready to review', sub: unsigned.title || 'Open in Billing', go: 'billing' });
-    if (data.unreadCount > 0) cards.push({ icon: 'message', bg: 'linear-gradient(135deg,var(--cy),var(--pk))', title: `${data.unreadCount} new message${data.unreadCount === 1 ? '' : 's'} from Craig`, sub: 'Tap to read', go: 'messages' });
     const open = data.projects.filter((p) => p.status !== 'Complete');
 
     el.innerHTML = `
@@ -358,10 +358,12 @@
             <div class="ps-meta"><span><b>${p.progress || 0}%</b> complete</span><span>${p.deadline ? `Due ${fmtShortDate(p.deadline)}` : ''}</span></div>
           </div>`).join('')}` : ''}
         ${show ? KineticShow.homeBlocks() : ''}
+        <div class="sec-label">Questions</div>
+        <a class="attention-card os-email" href="mailto:craig@kinetic-mgmt.com?subject=Off%20Script"><div class="ac-icon" style="background:linear-gradient(135deg,#0E4F55,#C0275F)">${iconFor('message')}</div>
+          <div class="ac-body"><div class="ac-title">Email Craig</div><div class="ac-sub">craig@kinetic-mgmt.com</div></div><span class="ac-chev">›</span></a>
       </div>`;
     $$('[data-go]', el).forEach((x) => x.addEventListener('click', () => switchTab(x.dataset.go)));
     $$('[data-open-project]', el).forEach((x) => x.addEventListener('click', () => openProjectPanel(x.dataset.openProject)));
-    updateUnreadBadge(data.unreadCount);
     updateApprovalBadge(c ? c.mine : 0);
   }
 
