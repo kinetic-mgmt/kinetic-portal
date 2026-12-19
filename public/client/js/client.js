@@ -335,7 +335,7 @@
     const unpaid = data.invoices.filter((i) => i.status === 'unpaid');
     const unsigned = data.contracts.find((k) => k.status !== 'Fully Signed');
     const cards = [];
-    if (c && c.mine) cards.push({ icon: 'check', bg: 'linear-gradient(135deg,#C0275F,var(--or))', title: `${c.mine} piece${c.mine === 1 ? '' : 's'} waiting on your approval`, sub: 'Reels, covers and brand pieces', go: 'approvals' });
+    if (c && c.mine) cards.push({ icon: 'check', bg: 'linear-gradient(135deg,#C0275F,var(--or))', title: `${c.mine} piece${c.mine === 1 ? '' : 's'} waiting on your approval`, sub: 'Reels, the full episode and brand pieces', go: 'approvals' });
     if (unpaid[0]) cards.push({ icon: 'dollar', bg: 'linear-gradient(135deg,var(--am),var(--or))', title: `Invoice due: ${fmtCurrency(unpaid[0].amount)}`, sub: unpaid[0].due_date ? `Due ${fmtDate(unpaid[0].due_date)}` : 'Awaiting payment', go: 'billing' });
     if (unsigned) cards.push({ icon: 'signature', bg: 'linear-gradient(135deg,var(--pk),var(--or))', title: 'Contract ready to review', sub: unsigned.title || 'Open in Billing', go: 'billing' });
     const open = data.projects.filter((p) => p.status !== 'Complete');
